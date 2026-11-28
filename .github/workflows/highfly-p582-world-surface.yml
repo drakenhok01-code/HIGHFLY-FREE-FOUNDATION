@@ -1,4 +1,4 @@
-name: HIGHFLY P5.8.2 — WORLD SURFACE PERFECTION
+name: HIGHFLY P5.8.2 — WORLD SURFACE PERFECTION R2
 on:
   push:
     branches: [p582-world-surface-20261128]

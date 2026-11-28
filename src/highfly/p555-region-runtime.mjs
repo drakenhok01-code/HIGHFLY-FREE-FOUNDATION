@@ -224,6 +224,17 @@ export async function installP555Regions(game,{pipe,terrain,water,forest=globalT
   if(active&&edgeDistance(active.p,x,z)>850)clear();
  });
  function nearSeat(pos,yaw){if(!active||busy||!pos)return null;let best=null,dist=1.12;for(const s of active.seats){const dx=s.x-pos.x,dz=s.z-pos.z,d=Math.hypot(dx,dz);if(d<dist&&Math.abs(s.ground-pos.y)<.55&&(d<.25||!Number.isFinite(yaw)||dx*Math.sin(yaw)+dz*Math.cos(yaw)>d*.20)){best=s;dist=d}}return best}
+ // Direct BVH query: never call floorBelow here, because it itself checks walkways.
+ const deckRay=new THREE.Ray();
+ game.world.hfRegionSolidFloor=(x,yFrom,z,maxDrop=.85)=>{
+  if(!active||!inBounds(active.p,x,z))return -Infinity;
+  deckRay.origin.set(x,yFrom,z);deckRay.direction.set(0,-1,0);let best=-Infinity;
+  for(const s of solids){if(x<s.box.min.x||x>s.box.max.x||z<s.box.min.z||z>s.box.max.z)continue;
+   const hit=s.bvh.raycastFirst(deckRay,THREE.DoubleSide,0,maxDrop);
+   if(hit&&hit.point.y>best)best=hit.point.y;
+  }
+  return best;
+ };
  game.world.hfRegionWalkway=(point)=>{if(!active||!point||!inBounds(active.p,point.x,point.z))return null;const p=active.p,q=active.integrated.sampler.walkwayAt((point.x-p.x)/p.scale,(point.z-p.z)/p.scale);if(!q)return null;const y=p.base+q.y*p.scale;return Math.abs(point.y-y)<1.05?{y,kind:q.w.kind}:null};
  function qaIntegrity(){if(new URLSearchParams(location.search).get('hfqa')!=='1'||!active)return null;const g=active.integrated.grid,{nx,nz,pos,b}=g;let wet=0,dry=0,mismatch=0;const samples=[];for(let j=1;j<nz;j+=Math.max(1,Math.floor(nz/24)))for(let i=1;i<nx;i+=Math.max(1,Math.floor(nx/24))){const k=j*(nx+1)+i,x=pos[k*3],z=pos[k*3+2],h=active.integrated.gridHeight(x,z),w=active.integrated.gridWater(x,z),actual=game.world.waterLevel(x,z);if(Number.isFinite(w)){wet++;if(samples.length<6)samples.push({x,z,h,w})}else dry++;if(w!==actual||!Number.isFinite(h)||Number.isFinite(w)&&w<h)mismatch++}
  const seat=active.seats.find(q=>Math.abs(q.y-q.ground)<1.3);const ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0),origin=new THREE.Vector3(),surface=active.integrated.group.children.filter(m=>m.material===nativeMaterials.ground),waterMeshes=waterRoot.children;let checkedDry=0,wetOnDry=0,missingTerrain=0;for(const t of active.d.tiles){if(t.ground==='water'||checkedDry>=48)continue;const x=active.p.x+t.x*active.p.scale,z=active.p.z+t.z*active.p.scale,h=active.integrated.gridHeight(x,z);if(!Number.isFinite(h)||Number.isFinite(active.integrated.gridWater(x,z)))continue;origin.set(x,h+100,z);ray.set(origin,down);const groundHit=ray.intersectObjects(surface,false)[0],wetHit=ray.intersectObjects(waterMeshes,false)[0];checkedDry++;if(!groundHit||Math.abs(groundHit.point.y-h)>.08)missingTerrain++;if(wetHit&&wetHit.point.y>h+.02)wetOnDry++}return {checkedDry,wetOnDry,missingTerrain,globalWaterClipped:water.material.uniforms.uHFRegionClip.value===1,seed:active.p.seed,wet,dry,mismatch,samples,seat:seat??null,stairs:(active.d.stairs??[]).length,nativeCover:!!regionCover,materials:[...new Set(active.integrated.group.children.map(o=>o.material?.name).filter(Boolean))],waterMeshes:waterRoot.children.length,groundedFurniture:active.groundedFurniture,steepFurniture:active.steepFurniture,seatCount:active.seats.length,waterUsesNative:waterRoot.children.every(m=>m.material===nativeMaterials.water)&&nativeMaterials.water.vertexShader===water.material.vertexShader&&water.material.uniforms.uHFRegionClip.value===1}}
@@ -234,7 +245,7 @@ export async function installP555Regions(game,{pipe,terrain,water,forest=globalT
    const ways=all.filter(w=>w.kind===kind);const chosen=ways.length<=3?ways:[ways[0],ways[Math.floor(ways.length/2)],ways.at(-1)];
    for(const w of chosen){syncSectors(p.x+(w.ax+w.bx)*.5*p.scale,p.z+(w.az+w.bz)*.5*p.scale,true);
     for(const t of [.15,.5,.85]){const x=p.x+(w.ax+(w.bx-w.ax)*t)*p.scale,z=p.z+(w.az+(w.bz-w.az)*t)*p.scale,y=p.base+(w.ay+(w.by-w.ay)*t)*p.scale;
-     const floor=game.world.floorBelow(x,y+.45,z,1.2);samples.push({kind,t,x,z,y,floor:Number.isFinite(floor)?floor:null,error:Number.isFinite(floor)?Math.abs(floor-y):null});}
+     const floor=game.world.hfRegionSolidFloor(x,y+.45,z,1.2);samples.push({kind,t,x,z,y,floor:Number.isFinite(floor)?floor:null,error:Number.isFinite(floor)?Math.abs(floor-y):null});}
    }
   }
   syncSectors(origin.x,origin.z,true);

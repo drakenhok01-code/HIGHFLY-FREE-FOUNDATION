@@ -13,7 +13,7 @@ assert.equal(roadSurfaceKind({ground:'paved',walkway:true,terrainY:0,deckY:2}),'
 const w={kind:'deck',ax:0,az:0,ay:2,bx:5,bz:0,by:3,half:1};
 assert.equal(walkwayProjection(2.5,0,w).y,2.5);assert.equal(walkwayProjection(5.4,0,w),null);assert.equal(walkwayProjection(2,1.4,w),null);
 assert(isMaritime('kaykit-medieval/building_bridge_A'));assert(isMaritime('kaykit-hexagon/building-bridge-b'));assert(!isMaritime('kaykit-hexagon/building-house'));
-const world={hfRegionWalkway:()=>({kind:'deck',y:3}),floorBelow:()=>3};
+const world={hfRegionWalkway:()=>({kind:'deck',y:3}),hfRegionSolidFloor:()=>3,floorBelow:()=>{throw Error('Recursive floor query')}};
 assert.equal(p495StairTread(world,10,10,3).id,'regional-deck');
-assert.equal(p495StairTread({...world,floorBelow:()=>0},10,10,3),null);
+assert.equal(p495StairTread({...world,hfRegionSolidFloor:()=>0},10,10,3),null);
 console.log('P582 surface policy PASS');
