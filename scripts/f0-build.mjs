@@ -644,6 +644,9 @@ const freeHeroStart=[
 ].join('\n');
 patch('src/main.js',nativeHero,freeHeroStart);
 
+patch('src/engine/pipeline.js',"uniform vec3 uHFVisualSunDir;", "uniform float uHFTowerFloor;\nuniform vec3 uHFVisualSunDir;");
+patch('src/engine/pipeline.js',"uHFMoonPhase: { value: 0.5 },", "uHFMoonPhase: { value: 0.5 },\n      uHFTowerFloor: { value: new URLSearchParams(location.search).get('hftower')==='1' && new URLSearchParams(location.search).get('hffloor')==='2' ? 1 : 0 },");
+patch('src/engine/pipeline.js',"  float hfFacing=pow(max(0.0,dot(rd,uHFVisualSunDir)),8.0);", "  // T0.1: original procedural worlds, no textures or extra render pass.\n  if(uHFTowerFloor>0.5 && rd.y>0.04){\n    vec3 pd=normalize(vec3(0.66,0.45,-0.43));\n    vec3 pr=normalize(cross(vec3(0.0,1.0,0.0),pd));\n    vec3 pu=cross(pd,pr);\n    float pm=dot(rd,pd);\n    if(pm>0.965){\n      vec2 uv=vec2(dot(rd,pr),dot(rd,pu))/0.112;\n      float rr=dot(uv,uv);\n      float disc=1.0-smoothstep(0.96,1.02,rr);\n      float band=0.5+0.5*sin(uv.y*31.0+sin(uv.x*5.0)*0.9);\n      float light=0.48+0.52*sqrt(max(0.0,1.0-rr));\n      vec3 pcol=mix(vec3(0.29,0.32,0.64),vec3(0.89,0.64,0.48),band)*light;\n      col=mix(col,pcol,disc*(0.40+0.58*hfNight));\n    }\n    vec3 sd=normalize(vec3(0.70,0.63,0.36));\n    float sm=dot(rd,sd);\n    if(sm>0.997){\n      float disc=smoothstep(0.9984,0.9988,sm);\n      float relief=0.77+0.16*sin(rd.x*230.0+sin(rd.y*130.0))*sin(rd.z*190.0);\n      col=mix(col,vec3(0.67,0.80,0.94)*relief,disc*(0.38+0.60*hfNight));\n    }\n  }\n  float hfFacing=pow(max(0.0,dot(rd,uHFVisualSunDir)),8.0);");
 // Keep Unsung's physical player and world unchanged. Prevent the camera
 // from penetrating the much taller terrain cliffs with a safety volume.
 patch('src/game/camera.js',"import * as THREE from 'three';",
