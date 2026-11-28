@@ -11,6 +11,7 @@ const finite=Number.isFinite;
 export function p495StairTread(world,x,z,yFrom=Infinity){
  if(!world||!finite(x)||!finite(z))return null;
  const regional=finite(yFrom)?world.hfRegionWalkway?.({x,y:yFrom,z}):null;if(regional?.kind==='stairs')return {id:'regional-stairs',x,z,y:regional.y};
+ if(regional?.kind==='deck'&&typeof world.floorBelow==='function'){const f=world.floorBelow(x,regional.y+.4,z,.85);if(Number.isFinite(f)&&Math.abs(f-regional.y)<.28)return {id:'regional-deck',x,z,y:f};}
  const s=P495_STAIR;
  // The flight points toward world -X; centreline fixed in the native site.
  const along=s.x-x,cross=z-s.z;

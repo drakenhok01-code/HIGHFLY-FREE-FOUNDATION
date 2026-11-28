@@ -1,3 +1,4 @@
+import {walkwayProjection} from './p581-road-conform.mjs';
 /* P553 continuous native terrain sampler. No hex surface is rendered.
  * Preserve tile heights at occupied centres; interpolate between centres.
  * Water beds and level remain source-derived; physical navigation not baked.
@@ -12,10 +13,10 @@ export function makeRegionSampler(d,p,native){
  const bucket=R*2,key=(x,z)=>Math.floor(x/bucket)+','+Math.floor(z/bucket);
  function register(grid,a,b,pad,value){for(let x=Math.floor((Math.min(a.x,b.x)-pad)/bucket);x<=Math.floor((Math.max(a.x,b.x)+pad)/bucket);x++)for(let z=Math.floor((Math.min(a.z,b.z)-pad)/bucket);z<=Math.floor((Math.max(a.z,b.z)+pad)/bucket);z++){const k=x+','+z;if(!grid.has(k))grid.set(k,[]);grid.get(k).push(value)}}
  for(const river of d.rivers??[])for(let i=1;i<(river.tiles??[]).length;i++){const a=byIndex.get(river.tiles[i-1]),b=byIndex.get(river.tiles[i]);if(a?.ground==='water'&&b?.ground==='water')register(riverGrid,a,b,R,{a,b});}
- for(const w of [...(d.stairs??[]),...(d.bridges??[]).flatMap(b=>b.legs??[])]){if(![w.ax,w.az,w.ay,w.bx,w.bz,w.by,w.half].every(Number.isFinite))continue;register(walkGrid,{x:w.ax,z:w.az},{x:w.bx,z:w.bz},w.half+R*.2,w);const len=Math.hypot(w.bx-w.ax,w.bz-w.az);if(len<.01)continue;for(const side of [0,1]){const x=side?w.bx:w.ax,z=side?w.bz:w.az,y=side?w.by:w.ay,dx=(side?1:-1)*(w.bx-w.ax)/len,dz=(side?1:-1)*(w.bz-w.az)/len,L=Math.min(R*1.3,Math.max(2.2,w.half*2.5));const a={x,z},b={x:x+dx*L,z:z+dz*L};register(approachGrid,a,b,w.half+.7,{a,b,y,half:w.half,L,kind:w.kind});}}
+ for(const w of [...(d.stairs??[]),...(d.bridges??[]).flatMap(b=>b.legs??[]),...(d.decks??[])]){if(![w.ax,w.az,w.ay,w.bx,w.bz,w.by,w.half].every(Number.isFinite))continue;register(walkGrid,{x:w.ax,z:w.az},{x:w.bx,z:w.bz},w.half+R*.2,w);const len=Math.hypot(w.bx-w.ax,w.bz-w.az);if(len<.01)continue;for(const side of [0,1]){const x=side?w.bx:w.ax,z=side?w.bz:w.az,y=side?w.by:w.ay,dx=(side?1:-1)*(w.bx-w.ax)/len,dz=(side?1:-1)*(w.bz-w.az)/len,L=Math.min(R*1.8,Math.max(3.2,w.half*3.4));const a={x,z},b={x:x+dx*L,z:z+dz*L};register(approachGrid,a,b,w.half+.7,{a,b,y,half:w.half,L,kind:w.kind});}}
  function segment(x,z,ax,az,bx,bz){const dx=bx-ax,dz=bz-az,n=dx*dx+dz*dz,t=n?clamp(((x-ax)*dx+(z-az)*dz)/n,0,1):0;return {t,dist:Math.hypot(x-ax-dx*t,z-az-dz*t)}}
  function riverAt(x,z){let best=null;for(const {a,b} of riverGrid.get(key(x,z))??[]){const v=segment(x,z,a.x,a.z,b.x,b.z);if(!best||v.dist<best.dist){const level=t=>Math.max(-.05,t.top-.14);best={dist:v.dist,level:level(a)+(level(b)-level(a))*v.t}}}return best}
- function walkwayAt(x,z){let best=null;for(const w of walkGrid.get(key(x,z))??[]){const v=segment(x,z,w.ax,w.az,w.bx,w.bz);if(v.dist<=w.half+.12&&(!best||v.dist<best.dist))best={...v,w,y:w.ay+(w.by-w.ay)*v.t};}return best}
+ function walkwayAt(x,z){let best=null;for(const w of walkGrid.get(key(x,z))??[]){const v=walkwayProjection(x,z,w,.06);if(v&&(!best||v.dist<best.dist))best=v;}return best}
  const centre=(q,r)=>[Math.sqrt(3)*R*(q+r/2),1.5*R*r];
  function nearest(x,z){const q=Math.round((Math.sqrt(3)*x/3-z/3)/R),r=Math.round(2*z/(3*R));let best=null,dist=Infinity;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const t=table.get(axkey(q+i,r+j));if(!t)continue;const dd=Math.hypot(t.x-x,t.z-z);if(dd<dist){best=t;dist=dd}}return {t:best,dist,q,r}}
  function source(x,z){

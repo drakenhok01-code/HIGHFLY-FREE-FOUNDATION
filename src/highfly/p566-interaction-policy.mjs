@@ -1,5 +1,5 @@
 export const isSeat=id=>['kenney-graveyard/bench','kaykit-dungeon/stool'].includes(id);
-export const isMaritime=id=>['kenney-pirate/structure-platform','kenney-pirate/boat-row-small','kenney-pirate/boat-row-large','kenney-pirate/ship-small'].includes(id);
+export const isMaritime=id=>['kenney-pirate/structure-platform','kenney-pirate/boat-row-small','kenney-pirate/boat-row-large','kenney-pirate/ship-small'].includes(id)||/(?:^|\/)building[-_]bridge[-_][ab]$/i.test(id);
 // Independent compact road mask rasterized from actual source triangles.
 export function roadMask(paths,p,b,{step=.65,pad=.8,maxSide=2048}={}){
  const w=Math.max(2,Math.min(maxSide,Math.ceil((b.maxX-b.minX)/step))),h=Math.max(2,Math.min(maxSide,Math.ceil((b.maxZ-b.minZ)/step)));

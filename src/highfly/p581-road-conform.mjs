@@ -33,3 +33,16 @@ export function conformRoadTriangle(tri,grid,offset=.018){
  }
  return out;
 }
+
+export function roadSurfaceKind({ground,wet,walkway,terrainY,deckY}){
+ if(wet||walkway&&Number.isFinite(deckY)&&deckY>terrainY+.055)return 'skip';
+ return ground==='paved'?'stone':'dirt';
+}
+export function walkwayProjection(x,z,w,pad=.04){
+ const dx=w.bx-w.ax,dz=w.bz-w.az,n=dx*dx+dz*dz;if(n<1e-8)return null;
+ const t=((x-w.ax)*dx+(z-w.az)*dz)/n,slack=pad/Math.sqrt(n);
+ if(t< -slack||t>1+slack)return null;
+ const dist=Math.abs((x-w.ax)*dz-(z-w.az)*dx)/Math.sqrt(n);
+ if(dist>w.half+pad)return null;
+ const u=Math.max(0,Math.min(1,t));return {t:u,dist,w,y:w.ay+(w.by-w.ay)*u};
+}

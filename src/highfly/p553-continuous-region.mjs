@@ -1,4 +1,4 @@
-import {conformRoadTriangle} from './p581-road-conform.mjs';
+import {conformRoadTriangle,roadSurfaceKind} from './p581-road-conform.mjs';
 import {thinRegionPlants} from './p559-vegetation-policy.mjs';
 /* P553 editor-only replacement of hex surfaces by a single continuous native mesh.
  * Source buildings, roads and bridges retain X/Z. Replant exact source tree positions
@@ -55,16 +55,25 @@ export function makeContinuousRegion(nativeVisuals,elevation,overview,nativeWate
    for(const c of chunks.values()){const m=mesh(c.v,null,material,null,depths?c.d:null);if(material===waterMat&&options.nativeMaterials)m.userData.regionWater=true;group.add(m)}
   }
   addSurfaceTriangles(water,waterMat,depth);
-  const path=[],grid={nx,nz,pos,b};let clippedRoads=0,retainedDeckRoads=0;
+  const gridHeight=(x,z)=>{const u=(x-b.minX)/(b.maxX-b.minX)*nx,v=(z-b.minZ)/(b.maxZ-b.minZ)*nz;if(u<0||u>nx||v<0||v>nz)return elevation(x,z);const i=Math.min(nx-1,Math.floor(u)),j=Math.min(nz-1,Math.floor(v)),a=u-i,c=v-j,k=j*(nx+1)+i;const h=n=>pos[n*3+1];return a+c<=1?h(k)+(h(k+1)-h(k))*a+(h(k+nx+1)-h(k))*c:h(k+nx+2)+(h(k+nx+1)-h(k+nx+2))*(1-a)+(h(k+1)-h(k+nx+2))*(1-c)};
+  const gridWater=(x,z)=>{const u=(x-b.minX)/(b.maxX-b.minX)*nx,v=(z-b.minZ)/(b.maxZ-b.minZ)*nz;if(u<0||u>nx||v<0||v>nz)return -Infinity;const i=Math.min(nx-1,Math.floor(u)),j=Math.min(nz-1,Math.floor(v)),a=u-i,c=v-j,k=j*(nx+1)+i;const interp=field=>a+c<=1?wet[k][field]+(wet[k+1][field]-wet[k][field])*a+(wet[k+nx+1][field]-wet[k][field])*c:wet[k+nx+2][field]+(wet[k+nx+1][field]-wet[k+nx+2][field])*(1-a)+(wet[k+1][field]-wet[k+nx+2][field])*(1-c);const h=gridHeight(x,z),level=interp('y');return interp('f')>0&&level>h+.025?level:h<nativeSea-.025?nativeSea:-Infinity};
+  const path=[],stone=[],grid={nx,nz,pos,b};let clippedRoads=0,retainedDeckRoads=0,skippedRoadFragments=0;
   for(let i=0;i<d.paths.length;i+=9){
    if(i%1800===0)yield 'road conform';
-   const verts=[];let elevated=false;
-   for(let j=0;j<9;j+=3){const lx=d.paths[i+j],lz=d.paths[i+j+2],x=p.x+lx*S,z=p.z+lz*S,q=sampler.sample(x,z),w=sampler.walkwayAt(lx,lz);if(w||q.water>.30)elevated=true;verts.push([x,p.base+d.paths[i+j+1]*S,z]);}
-   if(elevated){for(const v of verts)path.push(...v);retainedDeckRoads++;continue}
-   const conform=conformRoadTriangle(verts.map(v=>[v[0],v[2]]),grid);
-   for(const v of conform)path.push(v);clippedRoads++;
+   const tri=[0,3,6].map(j=>[p.x+d.paths[i+j]*S,p.z+d.paths[i+j+2]*S]);
+   const cx=(tri[0][0]+tri[1][0]+tri[2][0])/3,cz=(tri[0][1]+tri[1][1]+tri[2][1])/3;
+   const ground=sampler.nearest((cx-p.x)/S,(cz-p.z)/S).t?.ground;
+   const conform=conformRoadTriangle(tri,grid,.025);clippedRoads++;
+   for(let k=0;k<conform.length;k+=9){
+    const x=(conform[k]+conform[k+3]+conform[k+6])/3,z=(conform[k+2]+conform[k+5]+conform[k+8])/3,y=gridHeight(x,z);
+    const w=sampler.walkwayAt((x-p.x)/S,(z-p.z)/S),kind=roadSurfaceKind({ground,wet:Number.isFinite(gridWater(x,z)),walkway:w,terrainY:y,deckY:w?p.base+w.y*S:NaN});
+    if(kind==='skip'){skippedRoadFragments++;if(w)retainedDeckRoads++;continue}
+    const dest=kind==='stone'&&options.nativeMaterials?.paving?stone:path;
+    for(let j=0;j<9;j++)dest.push(conform[k+j]);
+   }
   }
   addSurfaceTriangles(path,road,null);
+  addSurfaceTriangles(stone,options.nativeMaterials?.paving??road,null);
   // Local species mix based on actual Unsung trees around this site.
   const nearby=(overview?.trees??[]).filter(t=>t[0]>b.minX-150&&t[0]<b.maxX+150&&t[1]>b.minZ-150&&t[1]<b.maxZ+150);
   const counts=species.map((_,i)=>nearby.filter(t=>(kinds[t[3]]??4)===i).length),total=counts.reduce((a,b)=>a+b,0)||1;
@@ -95,9 +104,7 @@ export function makeContinuousRegion(nativeVisuals,elevation,overview,nativeWate
    for(const child of model.children){const kind=species.indexOf(list[0].name),mat=child.name==='unsung_original_leaf_cards'&&kind>=0?nativeLeaves?.mats?.[kind]??child.material:child.material;const m=new THREE.InstancedMesh(child.geometry,mat,list.length);for(let i=0;i<list.length;i++){const t=list[i],s=t.h/Math.max(.1,size.y);dummy.position.set(t.x,t.y-box.min.y*s,t.z);dummy.rotation.set(0,t.rot,0);dummy.scale.setScalar(s);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix)}m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();if(options.runtime){m.userData.regionVegetation=true;m.userData.regionRadius=list[0].name==='shrub'?85:190;}group.add(m)}
   }
   }
-  const gridHeight=(x,z)=>{const u=(x-b.minX)/(b.maxX-b.minX)*nx,v=(z-b.minZ)/(b.maxZ-b.minZ)*nz;if(u<0||u>nx||v<0||v>nz)return elevation(x,z);const i=Math.min(nx-1,Math.floor(u)),j=Math.min(nz-1,Math.floor(v)),a=u-i,c=v-j,k=j*(nx+1)+i;const h=n=>pos[n*3+1];return a+c<=1?h(k)+(h(k+1)-h(k))*a+(h(k+nx+1)-h(k))*c:h(k+nx+2)+(h(k+nx+1)-h(k+nx+2))*(1-a)+(h(k+1)-h(k+nx+2))*(1-c)};
-  const gridWater=(x,z)=>{const u=(x-b.minX)/(b.maxX-b.minX)*nx,v=(z-b.minZ)/(b.maxZ-b.minZ)*nz;if(u<0||u>nx||v<0||v>nz)return -Infinity;const i=Math.min(nx-1,Math.floor(u)),j=Math.min(nz-1,Math.floor(v)),a=u-i,c=v-j,k=j*(nx+1)+i;const interp=field=>a+c<=1?wet[k][field]+(wet[k+1][field]-wet[k][field])*a+(wet[k+nx+1][field]-wet[k][field])*c:wet[k+nx+2][field]+(wet[k+nx+1][field]-wet[k+nx+2][field])*(1-a)+(wet[k+1][field]-wet[k+nx+2][field])*(1-c);const h=gridHeight(x,z),level=interp('y');return interp('f')>0&&level>h+.025?level:h<nativeSea-.025?nativeSea:-Infinity};
-  return {group,sampler,gridHeight,gridWater,grid:{nx,nz,pos,soil,wet,b},plants:plant,stats:{...sourceScaleAudit(d,assets),density:density.counts,replaced:plant.filter(t=>t.source==='guildhall').length,recycled:plant.filter(t=>t.source==='native-recycled').length,added:plant.filter(t=>t.source==='native-added').length,gridVertices:pos.length/3,clippedRoads,retainedDeckRoads,roadTriangles:path.length/9}};
+  return {group,sampler,gridHeight,gridWater,grid:{nx,nz,pos,soil,wet,b},plants:plant,stats:{...sourceScaleAudit(d,assets),density:density.counts,replaced:plant.filter(t=>t.source==='guildhall').length,recycled:plant.filter(t=>t.source==='native-recycled').length,added:plant.filter(t=>t.source==='native-added').length,gridVertices:pos.length/3,clippedRoads,retainedDeckRoads,roadTriangles:(path.length+stone.length)/9,stoneTriangles:stone.length/9,dirtTriangles:path.length/9,skippedRoadFragments}};
  }
  function build(d,p,assets){const it=buildSteps(d,p,assets);let r;do{r=it.next()}while(!r.done);return r.value;}
  async function buildAsync(d,p,assets,onProgress=()=>{}){const it=buildSteps(d,p,assets);let r,last=performance.now();do{r=it.next();if(!r.done&&performance.now()-last>10){onProgress(r.value);await new Promise(resolve=>setTimeout(resolve,0));last=performance.now()}}while(!r.done);return r.value;}

@@ -11,5 +11,17 @@ export function nativeRegionMaterials(terrain,water){
  const ground=new THREE.ShaderMaterial({vertexShader:vert,fragmentShader:frag,defines:{...native.defines},uniforms:native.uniforms,side:THREE.DoubleSide});
  ground.name='P565_NATIVE_UNSUNG_REGION';
  const road=ground.clone();road.uniforms=ground.uniforms;road.vertexShader=vert.replace('vRegionSoil=aRegionSoil;','vRegionSoil=1.0;');road.fragmentShader=replace(frag,'float path = vRegionSoil * (1.0 - cliff);','float path = 0.88 * (1.0 - cliff);');road.polygonOffset=true;road.polygonOffsetFactor=-1;road.polygonOffsetUnits=-1;road.name='P565_NATIVE_UNSUNG_ROAD';
- const regionalWater=water.material.clone();regionalWater.uniforms={...water.material.uniforms};regionalWater.name='HF571_NATIVE_REGIONAL_WATER';return {ground,road,water:regionalWater};
+ const paving=road.clone();paving.uniforms=ground.uniforms;paving.name='P582_NATIVE_COBBLE';
+ const stoneAnchor='alb = mix(alb, vec3(0.44, 0.34, 0.215) * (0.55 + 1.9 * dot(A.rgb, vec3(0.3, 0.6, 0.1))), path * flat_ * 0.62);';
+ paving.fragmentShader=replace(road.fragmentShader,stoneAnchor,stoneAnchor+`
+   vec2 hfStone=xz/vec2(.37,.23);
+   hfStone.x+=mod(floor(hfStone.y),2.0)*.5;
+   vec2 hfCell=floor(hfStone),hfF=fract(hfStone);
+   float hfEdge=min(min(hfF.x,1.0-hfF.x),min(hfF.y,1.0-hfF.y));
+   float hfAA=max(.015,fwidth(hfEdge));
+   float hfBlock=smoothstep(.045-hfAA,.075+hfAA,hfEdge);
+   float hfTone=fract(sin(dot(hfCell,vec2(127.1,311.7)))*43758.5453);
+   alb=mix(vec3(.16,.15,.13),mix(vec3(.30,.28,.24),vec3(.55,.52,.46),hfTone),hfBlock);
+ `);
+ const regionalWater=water.material.clone();regionalWater.uniforms={...water.material.uniforms};regionalWater.name='HF571_NATIVE_REGIONAL_WATER';return {ground,road,paving,water:regionalWater};
 }
