@@ -1,0 +1,108 @@
+name: HIGHFLY T0.1 — PHOENIX TOWER isolated lab
+on:
+  push:
+    branches: [experiment/phoenix-tower-t01-20261128]
+    paths: ['.github/workflows/highfly-t01-tower.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: highfly-t01-tower
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-p581-build
+          run-id: 46076242014
+          github-token: ${{ github.token }}
+          path: backup
+      - name: Prepare image dependencies and test source
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/highfly-python"
+          "$RUNNER_TEMP/highfly-python/bin/python" -m pip install --quiet pillow==12.0.0 numpy==2.3.4 cairosvg==2.8.2
+          echo "HIGHFLY_ICON_PYTHON=$RUNNER_TEMP/highfly-python/bin/python" >> "$GITHUB_ENV"
+          node --check src/highfly/p580-native-population.mjs
+          node --check src/highfly/p580-character-forge.mjs
+          node --check src/highfly/stylize-kaykit-free.mjs
+          node --check src/highfly/p570-living-world.mjs
+          node --check src/highfly/kaykit-material.mjs
+          node --check scripts/p582-surface-browser.mjs
+          node --check scripts/t01-tower-browser.mjs
+          node --check src/highfly/p555-region-runtime.mjs
+          node --check scripts/f0-build.mjs
+          node scripts/p581-reforged-policy.test.mjs
+          node scripts/p582-surface-policy.test.mjs
+          node scripts/p570-living-policy.test.mjs
+          node scripts/p568-flight-policy.test.mjs
+          node scripts/p568-resource-policy.test.mjs
+          node scripts/p568-naval-policy.test.mjs
+          node --test tests/p48-gear-stacking-frame.test.mjs tests/rpg-core.test.mjs tests/rpg-equipment.test.mjs
+      - name: Rebuild source with P580 integration and unchanged P575 terrain data
+        run: |
+          set -euo pipefail
+          test -s backup/play-p581.html
+          test -s backup/highfly/living-p580/index.json
+          jq -e '.population==1457 and (.regions|length)==8' backup/highfly/living-p580/index.json
+          HIGHFLY_PAGES_BASE=/HIGHFLY-FREE-FOUNDATION/preview-tower/ npm run build
+          mkdir -p dist/highfly/regions dist/highfly/regions-p575 dist/highfly/p564-p575 dist/highfly/living-p580
+          cp -a backup/highfly/regions/. dist/highfly/regions/
+          cp -a backup/highfly/regions-p575/. dist/highfly/regions-p575/
+          cp -a backup/highfly/p564-p575/. dist/highfly/p564-p575/
+          cp -a backup/highfly/living-p580/. dist/highfly/living-p580/
+          cp scripts/p560-android-lab.js dist/highfly/p560-android-lab.js
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('dist/index.html').read_text()
+          assert '<head>' in s and '</body>' in s
+          boot="<script>(function(){const u=new URL(location.href);if(u.searchParams.get('hftower')!=='1'){u.searchParams.set('hftower','1');u.searchParams.set('hffloor','1');history.replaceState(null,'',u.href)}const store=window.localStorage,p=Storage.prototype,pre='hf-tower-t01:',get=p.getItem,set=p.setItem,remove=p.removeItem,key=p.key,clear=p.clear;p.getItem=function(k){return get.call(this,this===store?pre+String(k):k)};p.setItem=function(k,v){return set.call(this,this===store?pre+String(k):k,v)};p.removeItem=function(k){return remove.call(this,this===store?pre+String(k):k)};p.clear=function(){if(this!==store)return clear.call(this);const keys=[];for(let i=0;i<this.length;i++){const k=key.call(this,i);if(k&&k.startsWith(pre))keys.push(k)}for(const k of keys)remove.call(this,k)};})();</script>"
+          s=s.replace('<head>','<head>'+boot,1).replace('</body>','<script type="module" src="./highfly/p560-android-lab.js"></script></body>',1)
+          Path('dist/play-tower.html').write_text(s)
+          PY
+          test -s dist/play-tower.html
+          grep -q 'uHFTowerFloor' dist/assets/*.js
+          jq -e '.population==1457' dist/highfly/living-p580/index.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highfly-t01-tower-build
+          path: dist/
+          retention-days: 14
+          if-no-files-found: error
+  qa:
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-t01-tower-build
+          path: dist
+      - name: Browser QA
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+          mkdir -p test-site/HIGHFLY-FREE-FOUNDATION
+          ln -s "$PWD/dist" test-site/HIGHFLY-FREE-FOUNDATION/preview-tower
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory test-site >/tmp/hf-tower.log 2>&1 &
+          node scripts/t01-tower-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-t01-tower-qa
+          path: |
+            tower-qa.json
+            tower-floor-*.png
+          if-no-files-found: warn
