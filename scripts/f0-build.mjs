@@ -68,9 +68,9 @@ for(const rel of ['world/core_h.bin','world/region_h.bin','world/world.json','mo
  if(!fs.existsSync(f))throw Error('Missing required world/model '+rel);
  records.push({id:'unsung:'+rel,path:rel,source:'https://github.com/Leonxlnx/unsung-vale/blob/'+SHA+'/public/'+rel,commit:SHA,bytes:fs.statSync(f).size,sha256:hash(f),license:'MIT (original Unsung)',decision:'ALLOW',commercial:true,redistribution:true,attributionRequired:true});
 }
-patch('src/world/terrain.js',"fetch('/world/world.json')","fetch(import.meta.env.BASE_URL + 'world/world.json')");
+patch('src/world/terrain.js',"fetch('/world/world.json')","fetch(import.meta.env.BASE_URL + (typeof location!=='undefined'&&new URLSearchParams(location.search).get('hftower')==='1'?('highfly/tower/floor-'+(new URLSearchParams(location.search).get('hffloor')==='2'?'2':'1')+'/')+'world.json':'world/world.json'))");
 patch('src/world/terrain.js',"loadHeights('/world/core_h.bin', meta.core)","loadHeights(import.meta.env.BASE_URL + 'world/core_h.bin', meta.core)");
-patch('src/world/terrain.js',"loadHeights('/world/region_h.bin', meta.region)","loadHeights(import.meta.env.BASE_URL + 'world/region_h.bin', meta.region)");
+patch('src/world/terrain.js',"loadHeights('/world/region_h.bin', meta.region)","loadHeights(import.meta.env.BASE_URL + (typeof location!=='undefined'&&new URLSearchParams(location.search).get('hftower')==='1'?('highfly/tower/floor-'+(new URLSearchParams(location.search).get('hffloor')==='2'?'2':'1')+'/')+'region_h.bin':'world/region_h.bin'), meta.region)");
 patch('src/main.js',"fetch('/models/hero.glb', { method: 'HEAD' })","fetch(import.meta.env.BASE_URL + 'models/hero.glb', { method: 'HEAD' })");
 patch('src/anim/hero.js',"url = '/models/hero.glb'","url = import.meta.env.BASE_URL + 'models/hero.glb'");
 patch('src/anim/hero.js',"const HERO_VERT = /* glsl */ `","export const HERO_VERT = /* glsl */ `");
@@ -611,7 +611,7 @@ patch('src/main.js',"import { installHighflyWorldForge, worldForgeTreeClearings 
 patch('src/main.js',"window.__hfP521Resume=installHighflyResume(game);",
  "window.__hfP555Pending=installP555Regions(game,{pipe,terrain,water}).then(api=>window.__hfP555Regions=api).catch(e=>console.error('P555 regions',e));");
 patch('src/main.js',"const hfWFClearTree=worldForgeTreeClearings({search:location.search});",
- "const hfRegionPlacements=await fetch(import.meta.env.BASE_URL+'highfly/regions/placements.json').then(r=>{if(!r.ok)throw Error('P555 placements missing');return r.json()});\nconst hfWFPrevious=worldForgeTreeClearings({search:location.search});\nconst hfWFClearTree=(x,z)=>hfWFPrevious(x,z)||hfRegionPlacements.placements.some(p=>x>p.bounds.minX&&x<p.bounds.maxX&&z>p.bounds.minZ&&z<p.bounds.maxZ);");
+ "const hfRegionPlacements=await fetch(import.meta.env.BASE_URL+(typeof location!=='undefined'&&new URLSearchParams(location.search).get('hftower')==='1'?('highfly/tower/floor-'+(new URLSearchParams(location.search).get('hffloor')==='2'?'2':'1')+'/')+'placements.json':'highfly/regions/placements.json')).then(r=>{if(!r.ok)throw Error('P555 placements missing');return r.json()});\nconst hfWFPrevious=worldForgeTreeClearings({search:location.search});\nconst hfWFClearTree=(x,z)=>hfWFPrevious(x,z)||hfRegionPlacements.placements.some(p=>x>p.bounds.minX&&x<p.bounds.maxX&&z>p.bounds.minZ&&z<p.bounds.maxZ);");
 patch('src/main.js',"const offLimits = (x, z) => onRoute(x, z) || clear.some(",
  "const offLimits = (x, z) => hfWFClearTree(x,z) || onRoute(x, z) || clear.some(");
 // Reset TAA history whenever the dynamic-resolution governor changes pixel count.
@@ -647,6 +647,10 @@ patch('src/main.js',nativeHero,freeHeroStart);
 patch('src/engine/pipeline.js',"uniform vec3 uHFVisualSunDir;", "uniform float uHFTowerFloor;\nuniform vec3 uHFVisualSunDir;");
 patch('src/engine/pipeline.js',"uHFMoonPhase: { value: 0.5 },", "uHFMoonPhase: { value: 0.5 },\n      uHFTowerFloor: { value: new URLSearchParams(location.search).get('hftower')==='1' && new URLSearchParams(location.search).get('hffloor')==='2' ? 1 : 0 },");
 patch('src/engine/pipeline.js',"  float hfFacing=pow(max(0.0,dot(rd,uHFVisualSunDir)),8.0);", "  // T0.1: original procedural worlds, no textures or extra render pass.\n  if(uHFTowerFloor>0.5 && rd.y>0.04){\n    vec3 pd=normalize(vec3(0.66,0.45,-0.43));\n    vec3 pr=normalize(cross(vec3(0.0,1.0,0.0),pd));\n    vec3 pu=cross(pd,pr);\n    float pm=dot(rd,pd);\n    if(pm>0.965){\n      vec2 uv=vec2(dot(rd,pr),dot(rd,pu))/0.112;\n      float rr=dot(uv,uv);\n      float disc=1.0-smoothstep(0.96,1.02,rr);\n      float band=0.5+0.5*sin(uv.y*31.0+sin(uv.x*5.0)*0.9);\n      float light=0.48+0.52*sqrt(max(0.0,1.0-rr));\n      vec3 pcol=mix(vec3(0.29,0.32,0.64),vec3(0.89,0.64,0.48),band)*light;\n      col=mix(col,pcol,disc*(0.40+0.58*hfNight));\n    }\n    vec3 sd=normalize(vec3(0.70,0.63,0.36));\n    float sm=dot(rd,sd);\n    if(sm>0.997){\n      float disc=smoothstep(0.9984,0.9988,sm);\n      float relief=0.77+0.16*sin(rd.x*230.0+sin(rd.y*130.0))*sin(rd.z*190.0);\n      col=mix(col,vec3(0.67,0.80,0.94)*relief,disc*(0.38+0.60*hfNight));\n    }\n  }\n  float hfFacing=pow(max(0.0,dot(rd,uHFVisualSunDir)),8.0);");
+patch("src/world/layout.js","regionSize: 16384,","regionSize: (typeof location!=='undefined'&&new URLSearchParams(location.search).get('hftower')==='1')?4096:16384,");
+patch("src/world/layout.js","  return out;","  return (typeof location!=='undefined'&&new URLSearchParams(location.search).get('hftower')==='1')?out.filter(m=>Math.max(Math.abs(m.x),Math.abs(m.z))+m.r*1.5<1820):out;");
+patch("src/world/arch/sites.js","    this.citadelOn(byId.elder,","    if(byId.elder)this.citadelOn(byId.elder,");
+patch("src/main.js","forest.addGreatTree(2750, terrain.heightAt(2750, 1480) - 6, 1480);","if(!(typeof location!=='undefined'&&new URLSearchParams(location.search).get('hftower')==='1'))forest.addGreatTree(2750, terrain.heightAt(2750, 1480) - 6, 1480);");
 // Keep Unsung's physical player and world unchanged. Prevent the camera
 // from penetrating the much taller terrain cliffs with a safety volume.
 patch('src/game/camera.js',"import * as THREE from 'three';",
@@ -740,7 +744,7 @@ patch('src/game/input.js',"  lockPointer() {","  lockPointer() {\n    if (this.h
 patch('src/game/input.js',"    canvas.addEventListener('mousedown', (e) => {","    canvas.addEventListener('mousedown', (e) => {\n      if (this.highflyTouch) return; // never turn touch into native mouse attack");
 
 const changed=capture('git',['diff','--name-only'],origin).split('\n').filter(Boolean);
-const allowed=new Set(['index.html','src/engine/pipeline.js','src/engine/governor.js','src/engine/post.js','src/engine/sky.js','src/game/camera.js','src/game/people.js','src/world/terrain.js','src/world/arch/sites.js','src/world/flora/grass.js','src/world/flora/forest.js','src/main.js','src/anim/hero.js','src/audio/audio.js','src/ui/ui.js','src/game/input.js','src/game/game.js','src/game/quests.js','src/game/player.js','src/game/enemies.js','src/game/collision.js']);
+const allowed=new Set(['index.html','src/engine/pipeline.js','src/engine/governor.js','src/engine/post.js','src/engine/sky.js','src/game/camera.js','src/game/people.js','src/world/terrain.js','src/world/layout.js','src/world/arch/sites.js','src/world/flora/grass.js','src/world/flora/forest.js','src/main.js','src/anim/hero.js','src/audio/audio.js','src/ui/ui.js','src/game/input.js','src/game/game.js','src/game/quests.js','src/game/player.js','src/game/enemies.js','src/game/collision.js']);
 if(changed.some(x=>!allowed.has(x)))throw Error('Original Unsung world source modified illegally');
 // Exact, single-line opt-in filter in original Unsung forest. Fail closed for any extra edits.
 const forestDiff=capture('git',['diff','--','src/world/flora/forest.js'],origin);
