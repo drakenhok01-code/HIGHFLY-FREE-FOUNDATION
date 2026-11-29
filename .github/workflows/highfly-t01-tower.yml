@@ -1,4 +1,4 @@
-name: HIGHFLY T0.2 R2 — PHOENIX TOWER compact worlds
+name: HIGHFLY T0.2 R3 — PHOENIX TOWER compact worlds
 on:
   push:
     branches: [experiment/phoenix-tower-t01-20261128]
@@ -44,7 +44,7 @@ jobs:
           node --check src/highfly/p555-region-runtime.mjs
           node --check scripts/f0-build.mjs
           node --check scripts/p522-native-world-export.mjs
-          "$HIGHFLY_ICON_PYTHON" -m py_compile scripts/t02-compact-worlds.py
+          "$RUNNER_TEMP/highfly-python/bin/python" -m py_compile scripts/t02-compact-worlds.py
           node scripts/p581-reforged-policy.test.mjs
           node scripts/p582-surface-policy.test.mjs
           node scripts/p570-living-policy.test.mjs
