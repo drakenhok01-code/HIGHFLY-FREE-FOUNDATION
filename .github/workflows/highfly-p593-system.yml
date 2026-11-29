@@ -1,0 +1,87 @@
+name: HIGHFLY P5.9.3 — Phoenix System
+on:
+  push:
+    branches: [experiment/p590-monolith-ascension]
+    paths: ['scripts/p593-*', '.github/workflows/highfly-p593-system.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: highfly-p593-system
+  cancel-in-progress: false
+jobs:
+  system:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-p581-build
+          run-id: 46076242014
+          github-token: ${{ github.token }}
+          path: r3
+      - name: Build original HUD and RPG on compact floor
+        run: |
+          set -euo pipefail
+          jq -e '.testedCommit=="7f6db1ad2b55be656038e044584867f3d8dec086"' r3/highfly/release-p581.json
+          node --check scripts/p593-build.mjs
+          node --check scripts/p593-avatar.mjs
+          node --check scripts/p593-system.mjs
+          node scripts/p593-build.mjs
+      - name: Install browser
+        working-directory: .work/floor03
+        run: npx playwright install --with-deps chromium
+      - name: Validate real HUD, menu, portrait, inventory and floor map
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory site/preview-p55 >evidence/server.log 2>&1 &
+          cd .work/floor03
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:960,height:540},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+          const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+          let report={scope:'original HUD and RPG menu, same actor, synthetic save in isolated browser only; no real Android benchmark'};
+          try{
+            await page.addInitScript(()=>{if(!localStorage.getItem('highfly-rpg-f014-v1'))localStorage.setItem('highfly-rpg-f014-v1',JSON.stringify({items:{hp_potion:7,mp_potion:3},coins:123,slots:36,skillSlots:['dash','attack',null,null,null,null]}))});
+            await page.goto('http://127.0.0.1:4173/floor01-p593/index.html?q=low&hftravel=1',{waitUntil:'domcontentloaded',timeout:120000});
+            await page.waitForFunction(()=>window.__MW?.ready&&window.__MW.hfSystem?.ready&&window.__MW.hfAvatar.frames>5,{},{timeout:480000});
+            report.initial=await page.evaluate(()=>{const w=window.__MW,g=w.hfSystem.game;return {coins:w.hfSystem.api.state.coins,items:w.hfSystem.api.state.items,skillSlots:w.hfSystem.api.state.skillSlots,actor:g.hero.actor.name,touch:!!g.input.highflyTouch,targets:w.hfSystem.targets,originalHUD:!!document.querySelector('#hf-touch'),oldHUD:!!document.querySelector('#hf592-hud')}});
+            assert.equal(report.initial.coins,123);assert.equal(report.initial.items.hp_potion,7);assert.ok(report.initial.touch&&report.initial.originalHUD&&!report.initial.oldHUD);assert.equal(report.initial.targets.length,3);
+            await page.screenshot({path:'../../evidence/real-hud.png',timeout:60000});
+            await page.locator('#hf-touch [data-a="rpg-menu"]').tap();
+            await page.waitForFunction(()=>window.__highflyRpg.opened&&window.__game.state==='menu',{},{timeout:30000});
+            await page.screenshot({path:'../../evidence/character.png',timeout:60000});
+            await page.locator('#hf-rpg .hf-rpg-nav [data-hf-tab="bolsa"]').tap();
+            await page.screenshot({path:'../../evidence/inventory.png',timeout:60000});
+            await page.locator('#hf-rpg .hf-rpg-nav [data-hf-tab="mapa"]').tap();
+            await page.waitForFunction(()=>document.querySelector('#hf-rpg .hf-rpg-map-native')?.naturalWidth>0,{},{timeout:30000});
+            await page.screenshot({path:'../../evidence/floor-map.png',timeout:60000});
+            await page.locator('#hf-rpg .hf-rpg-close').tap();
+            await page.waitForFunction(()=>!window.__highflyRpg.opened&&window.__game.state==='playing'&&window.__game.input.enabled,{},{timeout:30000});
+            await page.locator('#hf-touch .jump').tap();
+            await page.waitForFunction(()=>window.__MW.hfAvatar.events.includes('jump'),{},{timeout:30000});
+            report.after=await page.evaluate(()=>({state:window.__game.state,actorCount:window.__MW.ctx.scene.children.filter(o=>o.name==='HIGHFLY_ONE_KAYKIT_ACTOR').length,coins:window.__highflyRpg.state.coins,events:window.__MW.hfAvatar.events,errors:window.__MW.errors}));
+            assert.equal(report.after.actorCount,1);assert.equal(report.after.coins,123);assert.deepEqual(report.after.errors,[]);assert.deepEqual(errors,[]);report.success=true;
+          }catch(e){report.failure=String(e);report.context=await page.evaluate(()=>({ready:window.__MW?.ready,modules:window.__MW?.modules,errors:window.__MW?.errors,game:window.__game?.state,system:!!window.__MW?.hfSystem})).catch(()=>null);await page.screenshot({path:'../../evidence/failure.png',timeout:15000}).catch(()=>{});throw e}
+          finally{fs.writeFileSync('../../evidence/system.json',JSON.stringify({...report,pageErrors:errors},null,2));console.log('HF593_SYSTEM '+JSON.stringify({...report,pageErrors:errors}));await browser.close()}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-p593-system-evidence
+          path: evidence/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highfly-p593-system-standalone
+          path: site/preview-p55/floor01-p593/
+          retention-days: 14
+          if-no-files-found: error
