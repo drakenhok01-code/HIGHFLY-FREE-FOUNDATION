@@ -441,6 +441,7 @@ export function attachHighflyTouch(input){
      if(action&&skillReady(p,action))t.pressed.add(action);
      return;
    }
+   if(a==='interact'&&globalThis.__hfTower?.near?.()&&globalThis.__hfTower.activate())return;
    const chosen=a==='context'?resolveHighflyContext(globalThis.__game?.player).action:a==='interact'?resolveHighflyUse(globalThis.__game?.player).action:a;
    if(a==='sprint'){
     const flying=globalThis.__game?.player?._hfGlide?.free;if(flying){t.airTurbo=!t.airTurbo;b.dataset.active=t.airTurbo?'1':'0';b.textContent='TURBO'}else{t.sprintOn=!t.sprintOn;b.dataset.active=t.sprintOn?'1':'0';b.textContent='CORRER'}
