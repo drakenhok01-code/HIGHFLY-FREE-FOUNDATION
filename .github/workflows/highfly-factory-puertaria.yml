@@ -1,0 +1,230 @@
+name: HIGHFLY WORLD FACTORY — Puertaria pilot W0.1
+on:
+  push:
+    branches: [experiment/unsung-world-factory-puertaria-pilot]
+    paths: ['.github/workflows/highfly-factory-puertaria.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  deployments: read
+  pages: write
+  id-token: write
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-p581-build
+          run-id: 46076242014
+          github-token: ${{ github.token }}
+          path: backup
+      - name: Generate new geography with original native generator
+        run: |
+          set -euo pipefail
+          test -s backup/play-p581.html
+          git clone --quiet https://github.com/Leonxlnx/unsung-vale.git native
+          git -C native checkout --quiet 9f61b0d80b18c6cf661f72372545b3f9214fb455
+          python3 scripts/world-factory/puertaria-layout.py native
+          cp scripts/world-factory/puertaria-main.js native/src/pilot-main.js
+          cp scripts/world-factory/puertaria.html native/index.html
+          node --check native/src/pilot-main.js
+          node --check scripts/world-factory/portal-addon.js
+          cd native
+          npm ci --no-audit --no-fund
+          npm run world
+          jq -e '.region.size==4096 and .core.size==2048' public/world/world.json
+          # This environmental prototype uses no externally licensed audio.
+          rm -rf public/audio
+          npm run build -- --base=/HIGHFLY-FREE-FOUNDATION/preview-p55/world-factory-puertaria/
+          cd ..
+          mkdir -p overlay/world-factory-puertaria overlay/highfly
+          cp -a native/dist/. overlay/world-factory-puertaria/
+          cp native/tools/out/region.png overlay/world-factory-puertaria/map-preview.png
+          cp native/LICENSE overlay/world-factory-puertaria/LICENSE
+          cp scripts/world-factory/portal-addon.js overlay/highfly/world-factory-portal.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json,os
+          base=Path('backup');out=Path('overlay');new=out/'world-factory-puertaria'
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          for name in ['core_h.bin','region_h.bin']:
+              assert sha(base/'world'/name)!=sha(new/'world'/name),name
+          original=(base/'play-p581.html').read_text()
+          addon='<script defer src="./highfly/world-factory-portal.js"></script>'
+          html=original.replace('</body>',addon+'</body>',1)
+          assert html.replace(addon,'')==original and html!=original
+          (out/'play-p581-factory.html').write_text(html)
+          (new/'release.json').write_text(json.dumps({'version':'W0.1','commit':os.environ['GITHUB_SHA'],'seed':782631,'newHeightfields':True,'regionSize':4096,'coreSize':2048,'floor1ExactExecutable':True,'environmentalPilot':True,'hashes':{n:sha(new/'world'/n) for n in ['world.json','core_h.bin','region_h.bin']}}))
+          PY
+          mkdir preview
+          cp -a backup/. preview/
+          cp -an overlay/. preview/
+          cmp backup/play-p581.html preview/play-p581.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highfly-factory-puertaria-build
+          path: preview/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highfly-factory-puertaria-overlay
+          path: overlay/
+          retention-days: 14
+  qa:
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-factory-puertaria-build
+          path: dist
+      - name: Validate independent native world and real render
+        run: |
+          set -euo pipefail
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+          mkdir -p test-site/HIGHFLY-FREE-FOUNDATION
+          ln -s "$PWD/dist" test-site/HIGHFLY-FREE-FOUNDATION/preview-p55
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory test-site >/tmp/factory.log 2>&1 &
+          node scripts/world-factory/qa.mjs
+          python3 -m venv "$RUNNER_TEMP/visual"
+          "$RUNNER_TEMP/visual/bin/python" -m pip install --quiet pillow==12.0.0 numpy==2.3.4
+          "$RUNNER_TEMP/visual/bin/python" - <<'PY'
+          import json,numpy as np
+          from PIL import Image
+          from pathlib import Path
+          p=Path('factory-qa.json');r=json.loads(p.read_text());checks={}
+          for name in ['factory-lookout','factory-survey']:
+              im=np.array(Image.open(name+'.png').convert('RGB'),dtype=np.float32)
+              h,w=im.shape[:2];c=im[int(.25*h):int(.68*h),int(.25*w):int(.75*w)]
+              checks[name]={'std':float(c.mean(2).std()),'lit':float((c.mean(2)>30).mean()),'colors':int(len(np.unique(c.astype(np.uint8).reshape(-1,3),axis=0)))}
+          ok=all(v['std']>8 and v['lit']>.2 and v['colors']>120 for v in checks.values())
+          r['visual']={'ok':ok,'screenshots':checks};p.write_text(json.dumps(r,indent=2))
+          print('FACTORY_VISUAL',json.dumps(checks));assert ok
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-factory-puertaria-qa
+          path: |
+            factory-qa.json
+            factory-*.png
+          if-no-files-found: warn
+  publish:
+    needs: [package, qa]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    concurrency:
+      group: highfly-p555-pages
+      cancel-in-progress: false
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-factory-puertaria-overlay
+          path: overlay
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-factory-puertaria-qa
+          path: evidence
+      - name: Recover exact last successful published site, fail closed if unavailable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          jq -e '(.errors|length)==0 and .row.size==4096 and .row.bridges>=1 and .visual.ok==true' evidence/factory-qa.json
+          repo="$GITHUB_REPOSITORY"
+          sha=""
+          for dep in $(gh api "repos/$repo/deployments?environment=highfly-free-preview&per_page=30" --jq '.[].id'); do
+            status=$(gh api "repos/$repo/deployments/$dep/statuses?per_page=1" --jq '.[0].state // ""')
+            if [ "$status" = success ]; then
+              sha=$(gh api "repos/$repo/deployments/$dep" --jq .sha); break
+            fi
+          done
+          test -n "$sha"
+          id=""
+          for run in $(gh api "repos/$repo/actions/runs?head_sha=$sha&status=success&per_page=30" --jq '.workflow_runs[].id'); do
+            id=$(gh api "repos/$repo/actions/runs/$run/artifacts?per_page=100" --jq '[.artifacts[]|select(.expired==false and (.name|test("(^github-pages$|pages$)")))]|sort_by(.created_at)|last|.id // empty')
+            [ -z "$id" ] || break
+          done
+          test -n "$id"
+          gh api "repos/$repo/actions/artifacts/$id/zip" > previous.zip
+          unzip -q previous.zip -d previous
+          TAR=$(find previous -name artifact.tar -type f -print -quit)
+          test -n "$TAR"
+          mkdir site; tar -xf "$TAR" -C site
+          test -s site/index.html
+          BASE=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION
+          curl -fsSL "$BASE/?tower581=$GITHUB_RUN_ID" -o live-index.html
+          cmp site/index.html live-index.html
+          verified=0
+          for version in p581 p582; do
+            if curl -fsSL "$BASE/preview-p55/play-$version.html?t02=$GITHUB_RUN_ID" -o "live-$version.html"; then
+              cmp "site/preview-p55/play-$version.html" "live-$version.html"
+              verified=1
+            fi
+          done
+          test "$verified" = 1
+          test -s site/preview-p55/world/core_h.bin
+          test -s site/preview-p55/play-p582.html
+          test -s site/preview-p55/highfly/regions-p575/asset-audit.json
+          test -s site/preview-p55/highfly/living-p580/index.json
+          test -s site/preview-p55/highfly/p560-android-lab.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,shutil
+          root=Path('site/preview-p55')
+          for p in Path('overlay').rglob('*'):
+              if not p.is_file():continue
+              dst=root/p.relative_to('overlay')
+              if dst.exists():
+                  assert hashlib.sha256(dst.read_bytes()).digest()==hashlib.sha256(p.read_bytes()).digest(),f'Protected file conflict: {dst}'
+                  continue
+              dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dst)
+          shutil.copy2('evidence/factory-qa.json',root/'world-factory-puertaria/qa.json')
+          PY
+          test "$(du -sb site | cut -f1)" -lt 950000000
+          touch site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: highfly-factory-puertaria-pages
+          path: site
+      - name: Wait for uploaded artifact to become visible to Pages API
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 40); do
+            N=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name=="highfly-factory-puertaria-pages" and .expired==false)] | length' 2>/dev/null || echo 0)
+            if [ "$N" = 1 ]; then sleep 20; exit 0; fi
+            sleep 6
+          done
+          exit 1
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: highfly-factory-puertaria-pages
+      - name: Verify independent pilot and preserved stable entry
+        run: |
+          set -euo pipefail
+          BASE=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION/preview-p55
+          for i in $(seq 1 20); do
+            if curl -fsSL "$BASE/world-factory-puertaria/release.json?v=$GITHUB_RUN_ID" | jq -e --arg sha "$GITHUB_SHA" '.commit==$sha and .newHeightfields==true' >/dev/null && curl -fsSL "$BASE/play-p581-factory.html?v=$GITHUB_RUN_ID" -o /tmp/floor1.html && curl -fsSL "$BASE/world-factory-puertaria/index.html?v=$GITHUB_RUN_ID" -o /tmp/floor2.html && curl -fsSL "$BASE/play-p581.html?v=$GITHUB_RUN_ID" -o /tmp/stable.html; then exit 0; fi
+            sleep 10
+          done
+          exit 1
