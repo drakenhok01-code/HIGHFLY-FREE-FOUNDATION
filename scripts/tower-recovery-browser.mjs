@@ -26,9 +26,8 @@ async function city(floor){
 }
 async function gate(){
  await terrace();await page.evaluate(()=>{const g=window.__game;g.player.spawn(-503,210.52,-70,Math.PI/2);g.player.grounded=true;g.rig.snap(g.player)});
- await page.waitForFunction(()=>window.__hfTower.near(),{},{timeout:30000});
- const b=await page.locator('#hf-tower-gate').boundingBox();if(!b)throw Error('No portal button');
- await page.mouse.click(b.x+b.width/2,b.y+b.height/2);
+ const button=page.locator('#hf-tower-gate');
+ try{await page.waitForFunction(()=>window.__hfTower.near()&&document.querySelector('#hf-tower-gate')?.getBoundingClientRect().width>0,{},{timeout:60000});await button.waitFor({state:'visible',timeout:30000});await button.click({timeout:30000,noWaitAfter:true});}catch(e){console.error('PORTAL_CONTEXT',JSON.stringify(await page.evaluate(()=>({floor:window.__hfTower.floor,near:window.__hfTower.near(),pos:window.__game.player.pos.toArray(),grounded:window.__game.player.grounded,state:window.__game.state,cine:!!window.__game.cine,button:document.querySelector('#hf-tower-gate')?.outerHTML}))));throw e;}
 }
 async function arrival(){
  await page.waitForFunction(()=>!new URLSearchParams(location.search).has('hfarrival')&&Math.hypot(window.__game.player.pos.x+505,window.__game.player.pos.z+70)<4,{},{timeout:30000});
