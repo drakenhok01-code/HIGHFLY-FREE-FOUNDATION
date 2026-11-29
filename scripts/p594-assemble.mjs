@@ -14,4 +14,4 @@ fs.writeFileSync(path.join(root,'play-p594.html'),wrap(r3,'./highfly/p594-gate.j
 const index=path.join(floor,'index.html');
 fs.writeFileSync(index,wrap(fs.readFileSync(index,'utf8'),'../highfly/p594-gate.js'));
 if(hash(original)!==originalHash)throw Error('Stable HTML changed');
-fs.writeFileSync(path.join(root,'highfly/release-p594.json'),JSON.stringify({version:'5.9.4',revision:2,r3Commit:'7f6db1ad2b55be656038e044584867f3d8dec086',r3Artifact:15235316549,floorArtifact:15317970051,stableHtmlSHA256:originalHash,scope:'Native starting-area portal only; actual bidirectional navigation; no Guildhall regional gate; publication gated on actual roundtrip'},null,2));
+fs.writeFileSync(path.join(root,'highfly/release-p594.json'),JSON.stringify({version:'5.9.4',revision:3,r3Commit:'7f6db1ad2b55be656038e044584867f3d8dec086',r3Artifact:15235316549,floorArtifact:15317970051,stableHtmlSHA256:originalHash,scope:'Native starting-area portal only; actual bidirectional navigation; no Guildhall regional gate; publication gated on actual roundtrip'},null,2));

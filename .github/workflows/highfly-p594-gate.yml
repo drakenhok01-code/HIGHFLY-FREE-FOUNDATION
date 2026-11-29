@@ -1,4 +1,4 @@
-name: HIGHFLY P5.9.4 R2 — Dimensional Gate & protected Pages
+name: HIGHFLY P5.9.4 R3 — Touch-safe Gate & protected Pages
 on:
   push:
     branches: [experiment/p590-monolith-ascension]
@@ -79,7 +79,18 @@ jobs:
             console.log('HF594 native portal active');
             report.before=await snapshot();
             await page.screenshot({path:'evidence/aetheria-portal.png',timeout:60000});
+            {
+            const hit=await page.evaluate(()=>{
+              const b=document.querySelector('#hf594-gate'),r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+              const el=document.elementFromPoint(x,y);
+              const legacy=[...document.querySelectorAll('button')].find(e=>e.textContent.includes('Viaje · 5.8.1'));
+              const t=legacy?.getBoundingClientRect();
+              return {target:el?.id??null,ok:el===b||b.contains(el),overlap:!!t&&r.left<t.right&&r.right>t.left&&r.top<t.bottom&&r.bottom>t.top,rect:{x:r.x,y:r.y,w:r.width,h:r.height},viewport:{w:innerWidth,h:innerHeight},interceptor:el?.textContent?.slice(0,100)};
+            });
+            console.log('HF594_PORTAL_HIT '+JSON.stringify(hit));
+            assert.ok(hit.ok&&!hit.overlap,'Portal obscured: '+JSON.stringify(hit));
             await page.locator('#hf594-gate').tap({timeout:60000});
+            }
             await page.waitForURL('**/floor01-p594/index.html?*',{timeout:120000,waitUntil:'domcontentloaded'});
             await page.waitForFunction(()=>window.__hf594Arrival?.world==='floor_01',{},{timeout:480000});
             report.floor=await snapshot();
@@ -87,7 +98,18 @@ jobs:
             assert.equal(report.floor.coins,report.before.coins);assert.deepEqual(report.floor.items,report.before.items);assert.deepEqual(report.floor.slots,report.before.slots);assert.deepEqual(report.floor.appearance,report.before.appearance);assert.equal(report.floor.xp,report.before.xp);
             await page.screenshot({path:'evidence/floor-portal.png',timeout:60000});
             await page.waitForFunction(()=>{const b=document.querySelector('#hf594-gate');return b&&!b.hidden&&!b.disabled},{},{timeout:90000});
+            {
+            const hit=await page.evaluate(()=>{
+              const b=document.querySelector('#hf594-gate'),r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+              const el=document.elementFromPoint(x,y);
+              const legacy=[...document.querySelectorAll('button')].find(e=>e.textContent.includes('Viaje · 5.8.1'));
+              const t=legacy?.getBoundingClientRect();
+              return {target:el?.id??null,ok:el===b||b.contains(el),overlap:!!t&&r.left<t.right&&r.right>t.left&&r.top<t.bottom&&r.bottom>t.top,rect:{x:r.x,y:r.y,w:r.width,h:r.height},viewport:{w:innerWidth,h:innerHeight},interceptor:el?.textContent?.slice(0,100)};
+            });
+            console.log('HF594_PORTAL_HIT '+JSON.stringify(hit));
+            assert.ok(hit.ok&&!hit.overlap,'Portal obscured: '+JSON.stringify(hit));
             await page.locator('#hf594-gate').tap({timeout:60000});
+            }
             await page.waitForFunction(()=>location.pathname.endsWith('/play-p594.html')&&window.__hf594Arrival?.world==='aetheria',{},{timeout:540000});
             report.after=await snapshot();
             assert.equal(report.after.state,'playing');assert.equal(report.after.overlay,false);assert.equal(report.after.coins,report.before.coins);assert.deepEqual(report.after.items,report.before.items);assert.deepEqual(report.after.slots,report.before.slots);assert.deepEqual(report.after.appearance,report.before.appearance);assert.equal(report.after.xp,report.before.xp);
@@ -95,6 +117,9 @@ jobs:
             assert.ok(Math.abs(report.after.pos[1]-report.before.pos[1])<1.5);
             assert.equal(await page.evaluate(()=>sessionStorage.getItem('hf594-dimensional-gate-v1')),null);
             assert.deepEqual(errors,[]);
+            const touches=stages.filter(s=>s.startsWith('HF594_GATE {')).map(s=>JSON.parse(s.slice('HF594_GATE '.length))).filter(s=>s.phase==='portal-pointer');
+            assert.ok(touches.some(s=>s.world==='aetheria'&&s.trusted&&s.hit==='hf594-gate')&&touches.some(s=>s.world==='floor_01'&&s.trusted&&s.hit==='hf594-gate'),'Real portal touch not verified');
+            report.portalTouches=touches;
             await page.screenshot({path:'evidence/aetheria-return.png',timeout:60000});
             report.success=true;
           }catch(e){
@@ -192,7 +217,7 @@ jobs:
                       dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(f,dst)
           assert digest(root/'play-p581.html')==digest(src/'play-p581.html')
           rel=root/'highfly/release-p594.json'
-          release=json.loads(rel.read_text());assert release['revision']==2
+          release=json.loads(rel.read_text());assert release['revision']==3
           release['roundtripValidated']=True
           rel.write_text(json.dumps(release,indent=2))
           PY
@@ -201,7 +226,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          name: highfly-p594-r2-pages
+          name: highfly-p594-r3-pages
           path: site
       - name: Wait for Pages artifact index
         env:
@@ -209,7 +234,7 @@ jobs:
         run: |
           set -euo pipefail
           for attempt in $(seq 1 40); do
-            N=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name=="highfly-p594-r2-pages" and .expired==false)] | length' 2>/dev/null || echo 0)
+            N=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name=="highfly-p594-r3-pages" and .expired==false)] | length' 2>/dev/null || echo 0)
             if [ "$N" = 1 ]; then sleep 20; exit 0; fi
             sleep 6
           done
@@ -217,13 +242,13 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
         with:
-          artifact_name: highfly-p594-r2-pages
+          artifact_name: highfly-p594-r3-pages
       - name: Verify new public links and stable page
         run: |
           set -euo pipefail
           BASE=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION/preview-p55
           for i in $(seq 1 20); do
-            if curl -fsSL "$BASE/highfly/release-p594.json?v=$GITHUB_RUN_ID" | jq -e '.version=="5.9.4" and .revision==2 and .roundtripValidated==true' >/dev/null && curl -fsSL "$BASE/play-p594.html?v=$GITHUB_RUN_ID" -o /tmp/p594.html && curl -fsSL "$BASE/floor01-p594/index.html?v=$GITHUB_RUN_ID" -o /tmp/floor.html && curl -fsSL "$BASE/play-p581.html?v=$GITHUB_RUN_ID" -o /tmp/stable.html && cmp /tmp/stable.html candidate/preview-p55/play-p581.html; then exit 0; fi
+            if curl -fsSL "$BASE/highfly/release-p594.json?v=$GITHUB_RUN_ID" | jq -e '.version=="5.9.4" and .revision==3 and .roundtripValidated==true' >/dev/null && curl -fsSL "$BASE/play-p594.html?v=$GITHUB_RUN_ID" -o /tmp/p594.html && curl -fsSL "$BASE/floor01-p594/index.html?v=$GITHUB_RUN_ID" -o /tmp/floor.html && curl -fsSL "$BASE/play-p581.html?v=$GITHUB_RUN_ID" -o /tmp/stable.html && cmp /tmp/stable.html candidate/preview-p55/play-p581.html; then exit 0; fi
             sleep 10
           done
           exit 1

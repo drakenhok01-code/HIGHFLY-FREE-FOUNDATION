@@ -17,7 +17,15 @@ function store(t){sessionStorage.setItem(KEY,JSON.stringify(t));if(read(sessionS
 function validGround(g,p){if(!finite(p))return false;const y=g.world.floorBelow(p.x,p.y+2.5,p.z,11),w=g.world.waterLevel(p.x,p.z);return Number.isFinite(y)&&Math.abs(y-p.y)<1.5&&(!Number.isFinite(w)||p.y>=w+.05)}
 function safe(g){const p=g.player;return g.state==='playing'&&!g.cine&&!g.people?.talk&&p?.grounded&&p.state==='move'&&!p.inCombat&&p.health>0&&validGround(g,snap(p))}
 function nativeStart(g){const lock=g.input.lockPointer;g.input.lockPointer=()=>{};try{g.start()}finally{g.input.lockPointer=lock}}
-function button(label){const b=document.createElement('button');b.id='hf594-gate';b.textContent=label;b.hidden=true;b.style.cssText='position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:10000;border:1px solid #bc9bef;border-radius:9px;background:#241735ee;color:#fff;font:600 13px system-ui;padding:11px 17px;touch-action:manipulation';document.body.append(b);return b}
+function button(label){
+ const b=document.createElement('button');b.id='hf594-gate';b.type='button';b.textContent=label;b.hidden=true;
+ // Dedicated center lane below the native P555 regional travel strip. Above HUD,
+ // below all loading/error overlays. Never change the legacy travel button.
+ b.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 72px);transform:translateX(-50%);z-index:100100;max-width:76vw;box-sizing:border-box;border:1px solid #bc9bef;border-radius:9px;background:#241735ee;color:#fff;font:600 13px system-ui;padding:10px 15px;touch-action:manipulation;pointer-events:auto;min-height:44px;white-space:normal;text-align:center';
+ document.body.append(b);
+ b.addEventListener('pointerdown',e=>log('portal-pointer',{world:floor?'floor_01':'aetheria',pointerType:e.pointerType,trusted:e.isTrusted,hit:document.elementFromPoint(e.clientX,e.clientY)?.id??null}));
+ return b
+}
 function fail(e){console.error('HF594_GATE_FAILURE',e);log('error',{message:String(e)});reveal();const b=document.createElement('div');b.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#171025;color:white;display:grid;place-content:center;gap:16px;text-align:center;padding:24px;font:16px system-ui';b.textContent='No se pudo completar el viaje: '+e.message;const retry=document.createElement('button');retry.textContent='Reintentar este destino';retry.onclick=()=>location.reload();const original=document.createElement('button');original.textContent='Abrir Aetheria original';original.onclick=()=>location.replace(new URL('play-p581.html',root));b.append(retry,original);document.body.append(b)}
 async function start(){
  log('waiting-world',{floor,travel,qa});
