@@ -218,11 +218,11 @@ export async function installP555Regions(game,{pipe,terrain,water,forest=globalT
   const aura=add(new THREE.TorusGeometry(2.35,.035,6,60),cyan,0,3.5,.36);
   const disc=add(new THREE.CircleGeometry(2.55,48),new THREE.MeshBasicMaterial({color:0x7352cd,transparent:true,opacity:.26,depthWrite:false,side:THREE.DoubleSide}),0,3.5,0);
   pipe.scene.add(gate);gate.updateMatrixWorld(true);
-  const action=document.createElement('button');action.id='hf-tower-gate';action.type='button';action.textContent=floor===1?'ASCENDER AL PISO 2':'REGRESAR AL PISO 1';action.style.cssText=css+'display:none;position:fixed;left:50%;bottom:28%;transform:translateX(-50%);z-index:99979;';document.body.append(action);
-  const near=()=>{const p=game.player;return game.state==='playing'&&!busy&&!game.cine&&!vessel?.pilot&&p.grounded&&Math.hypot(p.pos.x+499,p.pos.z+70)<6&&Math.abs(p.pos.y-210.4)<2};
+  const action=document.createElement('button');action.id='hf-tower-gate';action.type='button';action.textContent=floor===1?'ASCENDER AL PISO 2':'REGRESAR AL PISO 1';action.style.cssText=css+'display:none;position:fixed;left:50%;bottom:28%;transform:translateX(-50%);z-index:99979;';action.hidden=true;document.body.append(action);
+  const near=()=>{const p=game.player;return game.state==='playing'&&!busy&&!game.cine&&!vessel?.pilot&&p.grounded&&Math.hypot(p.pos.x+499,p.pos.z+70)<=8&&Math.abs(p.pos.y-210.4)<2.5};
   const activate=()=>{if(!near())return false;saveResume();const u=new URL(location.href);u.searchParams.set('hffloor',String(floor===1?2:1));u.searchParams.set('hfarrival','portal');location.assign(u.href);return true};
   action.onclick=activate;window.addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat&&near()){e.preventDefault();e.stopImmediatePropagation();activate()}},true);
-  pipe.onBeforeScene.push(()=>{const t=performance.now()/1000;violet.opacity=.65+.12*Math.sin(t*2);disc.material.opacity=.24+.06*Math.sin(t*1.4);aura.rotation.z=t*.2;action.style.display=near()?'block':'none'});
+  pipe.onBeforeScene.push(()=>{const t=performance.now()/1000;violet.opacity=.65+.12*Math.sin(t*2);disc.material.opacity=.24+.06*Math.sin(t*1.4);aura.rotation.z=t*.2;const visible=near();if(action.hidden===visible){action.hidden=!visible;action.style.display=visible?'block':'none'}});
   globalThis.__hfTower={floor,regionSeeds:[floor+1],near,activate,portal:{x:-499,y:210.4,z:-70},size:terrain.regionSize};
  }
  // Save a safe regional position and mount the saved region before restoring.
