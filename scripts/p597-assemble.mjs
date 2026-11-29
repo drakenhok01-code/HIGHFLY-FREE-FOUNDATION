@@ -4,7 +4,7 @@ const hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex
 const stable=path.join(root,'play-p581.html'),connected=path.join(root,'play-p594.html');
 const original=fs.readFileSync(connected,'utf8');
 if(!original.includes('p594-gate.js'))throw Error('Approved connected page missing bridge');
-if(JSON.parse(fs.readFileSync(path.join(floor,'HF596-PROVENANCE.json'))).version!=='5.9.7')throw Error('Floor pin');
+if(JSON.parse(fs.readFileSync(path.join(floor,'HF597-PROVENANCE.json'))).version!=='5.9.7')throw Error('Floor pin');
 fs.copyFileSync('scripts/p597-gate.js',path.join(root,'highfly/p597-gate.js'));
 fs.writeFileSync(path.join(root,'play-p597.html'),original.replace('./highfly/p594-gate.js','./highfly/p597-gate.js'));
 const index=path.join(floor,'index.html');let html=fs.readFileSync(index,'utf8');
