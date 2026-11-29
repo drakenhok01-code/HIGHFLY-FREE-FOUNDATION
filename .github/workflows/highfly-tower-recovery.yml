@@ -1,4 +1,4 @@
-name: HIGHFLY T0.3 — P582 clone recovery
+name: HIGHFLY T0.3 R2 — P582 clone recovery
 on:
   push:
     branches: [experiment/phoenix-tower-recovery-p582-20261128]
