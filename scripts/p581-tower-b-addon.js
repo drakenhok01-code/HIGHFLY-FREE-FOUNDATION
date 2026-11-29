@@ -13,7 +13,7 @@
   const mat=(color,opacity=1,add=false)=>{const m=sample.material.clone();m.color.setHex(color);m.transparent=opacity<1;m.opacity=opacity;m.depthWrite=opacity===1;if(!add)m.blending=1;m.side=2;return m};
   const stone=mat(0x534660),edge=mat(0x8e779c),gold=mat(0xf0c465),violet=mat(0xa46aff,.88,true),cyan=mat(0x60e9ff,.8,true);
   const mesh=(geometry,material,x,y,z)=>{const m=new Mesh(geometry,material);m.position.set(x,y,z);gate.add(m);return m};
-  function geometry(vertices,indices){const v=sample.geometry.clone();for(const key of Object.keys(v.attributes))v.deleteAttribute(key);v.clearGroups();v.setAttribute('position',new Attr(vertices,3));v.setIndex(indices);v.computeVertexNormals();v.computeBoundingSphere();return v}
+  function geometry(vertices,indices){const v=sample.geometry.clone();for(const key of Object.keys(v.attributes))v.deleteAttribute(key);v.clearGroups();v.setAttribute('position',new Attr(vertices,3));v.setIndex(indices);v.computeVertexNormals();v.computeBoundingBox();v.computeBoundingSphere();return v}
   function box(w,h,d){const x=w/2,y=h/2,z=d/2;return geometry([-x,-y,-z,x,-y,-z,x,y,-z,-x,y,-z,-x,-y,z,x,-y,z,x,y,z,-x,y,z],[0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,3,7,6,3,6,2,0,4,7,0,7,3,1,2,6,1,6,5])}
   function circle(rad){const a=[0,0,0],idx=[];for(let i=0;i<64;i++){const t=i*Math.PI/32;a.push(rad*Math.cos(t),rad*Math.sin(t),0);idx.push(0,i+1,(i+1)%64+1)}return geometry(a,idx)}
   for(const x of [-3.15,3.15]){mesh(box(1.25,.5,1.45),stone,x,.25,0);mesh(box(.92,3.25,1.05),stone,x,1.98,0);mesh(box(1.2,.25,1.25),gold,x,3.66,0);mesh(box(.16,2.8,.12),edge,x,2,.57)}
@@ -42,7 +42,7 @@
     const s=r.metrics().spawn;if(!s||![s.x,s.y,s.z].every(Number.isFinite))throw Error('Missing native city spawn');
     g.world.stream(s.x,s.z,6);
     const candidates=[];
-    for(let i=0;i<16;i++){const a=i*Math.PI/8,x=s.x+5.5*Math.sin(a),z=s.z+5.5*Math.cos(a);g.world.stream(x,z,6);const y=g.world.floorBelow(x,s.y+2.5,z,6),w=g.world.waterLevel(x,z);if(!Number.isFinite(y)||Math.abs(y-s.y)>1.0||Number.isFinite(w)&&w>y-.1)continue;let flat=true;for(const [dx,dz] of [[2.8,0],[-2.8,0],[0,2.8],[0,-2.8]]){const h=g.world.floorBelow(x+dx,y+1.5,z+dz,3);if(!Number.isFinite(h)||Math.abs(h-y)>.75)flat=false}if(flat)candidates.push({x,y,z,yaw:Math.atan2(s.x-x,s.z-z)})}
+    for(const radius of [5.5,6.5,7.5])for(let i=0;i<16;i++){const a=i*Math.PI/8,x=s.x+radius*Math.sin(a),z=s.z+radius*Math.cos(a);g.world.stream(x,z,6);const y=g.world.floorBelow(x,s.y+2.5,z,6),w=g.world.waterLevel(x,z);if(!Number.isFinite(y)||Math.abs(y-s.y)>1.0||Number.isFinite(w)&&w>y-.1)continue;let flat=true;for(const [dx,dz] of [[2.8,0],[-2.8,0],[0,2.8],[0,-2.8]]){const h=g.world.floorBelow(x+dx,y+1.5,z+dz,3);if(!Number.isFinite(h)||Math.abs(h-y)>.75)flat=false}if(flat)candidates.push({x,y,z,yaw:Math.atan2(s.x-x,s.z-z)})}
     if(!candidates.length)throw Error('No safe flat portal site near Puertaria spawn');
     const a=candidates[0];setGate(a,{x:s.x,y:s.y+.12,z:s.z,yaw:Math.atan2(a.x-s.x,a.z-s.z)});land();arrived=true;clearArrival();
   }
@@ -52,7 +52,7 @@
    if(g.state!=='playing'||g.cine||r.busy)return;
    if(floor===2&&!started){started=true;enterCity().catch(e=>{err=String(e);console.error('TOWER B',e);const back=document.createElement('button');back.textContent='No se pudo preparar Puertaria · Volver al piso 1';back.style.cssText=button.style.cssText.replace('display:none','display:block');back.onclick=()=>location.assign(new URL('play-p581-tower-b.html',location.href).href);document.body.append(back)});return}
    if(floor===1&&q.get('hfarrival')==='portal'&&!arrived){if(!firstArrival)firstArrival=performance.now();if(performance.now()-firstArrival>1500){arrived=true;r.clear();land();clearArrival()}}
-   if(floor===2&&arrived&&zone&&Math.max(Math.abs(g.player.pos.x-zone.x),Math.abs(g.player.pos.z-zone.z))>zone.half-20){land()}
+   if(floor===2&&arrived&&zone&&(Math.max(Math.abs(g.player.pos.x-zone.x),Math.abs(g.player.pos.z-zone.z))>zone.half-20||Math.max(Math.abs(g.player.pos.x),Math.abs(g.player.pos.z))>7900)){land()}
   });
   window.__hfP581Tower={floor,gate,near,activate,size:window.__terrain?.regionSize,get anchor(){return anchor},get safe(){return safe},get zone(){return zone},get arrived(){return arrived},get error(){return err}};
  },250);
