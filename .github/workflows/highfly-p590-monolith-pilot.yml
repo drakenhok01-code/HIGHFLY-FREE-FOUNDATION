@@ -4,6 +4,7 @@ on:
     branches: [experiment/p590-monolith-ascension]
     paths:
       - scripts/p590-monolith-pilot.mjs
+      - scripts/p590-direct-travel.js
       - .github/workflows/highfly-p590-monolith-pilot.yml
   workflow_dispatch:
 permissions:
@@ -54,23 +55,23 @@ jobs:
           import fs from 'node:fs';
           const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
           try{
-            const page=await browser.newPage({viewport:{width:960,height:540}});
+            const page=await browser.newPage({viewport:{width:960,height:540},isMobile:true,hasTouch:true});
             const base='http://127.0.0.1:4173/HIGHFLY-FREE-FOUNDATION/preview-p55/';
             const errors=[];page.on('pageerror',e=>errors.push(String(e)));
-            await page.goto(base+'monolith-p590/index.html?q=low&modules=sky-basic,terrain-basic,controls,hud&skip=post',{timeout:60000});
+            await page.goto(base+'monolith-p590/index.html?q=low&hftravel=1&modules=sky-basic,terrain-basic,controls,hud&skip=post',{timeout:60000});
             await page.waitForFunction(()=>window.__MW?.ready,{timeout:180000});
-            await page.getByRole('button',{name:'Begin',exact:true}).click({timeout:30000});
             await page.waitForFunction(()=>window.__MW?.hfArrival,{},{timeout:30000});
             const info=await page.evaluate(()=>{const w=window.__MW,c=w.ctx;return {arrival:w.hfArrival,modules:w.modules,errors:w.errors,ground:c.heightAt(w.hfArrival.spawn[0],w.hfArrival.spawn[2]),slope:c.slopeAt(w.hfArrival.spawn[0],w.hfArrival.spawn[2])}});
-            assert.equal(info.arrival.world,'monolith');assert.equal(info.arrival.mode,'walk');
+            assert.equal(await page.evaluate(()=>window.__MW.ctx.hud.phase),'world');assert.equal(info.arrival.world,'monolith');assert.equal(info.arrival.mode,'walk');
             assert.ok(info.ground>3);assert.ok(info.slope<=.38);assert.ok(Math.abs(info.ground-info.arrival.spawn[1])<.01);
             for(const m of ['sky-basic','terrain-basic','controls','hud'])assert.equal(info.modules[m]?.ok,true,m);
             assert.deepEqual(errors,[]);assert.deepEqual(info.errors,[]);
             await page.screenshot({path:'../../p590-smoke.png'});
             const resp=await page.request.get(base+'play-p590.html');assert.ok(resp.ok());assert.ok((await resp.text()).includes('p590-portal.js'));
-            await page.route(base+'play-p590.html',route=>route.fulfill({status:200,body:'Return destination intercepted for isolated smoke test'}));
-            await Promise.all([page.waitForURL(base+'play-p590.html'),page.locator('#hf590-return').click()]);
-            fs.writeFileSync('../../p590-smoke.json',JSON.stringify({...info,returnNavigation:true,scope:'basic terrain and controls only; no R3 runtime or Android benchmark'},null,2));
+            const returnURL=base+'play-p590.html?hftravel=return';
+            await page.route(returnURL,route=>route.fulfill({status:200,contentType:'text/html',body:'<html>Return navigation smoke target</html>'}));
+            await Promise.all([page.waitForURL(returnURL,{waitUntil:'domcontentloaded'}),page.locator('#hf590-return').tap()]);
+            fs.writeFileSync('../../p590-smoke.json',JSON.stringify({...info,returnNavigation:true,scope:'basic terrain, auto-start, touch return URL only; no R3 runtime or Android benchmark'},null,2));
           }finally{await browser.close()}
           JS
       - uses: actions/upload-artifact@v4

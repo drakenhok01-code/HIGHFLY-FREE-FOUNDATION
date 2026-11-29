@@ -43,7 +43,16 @@ export function installArrival(ctx,MW) {
  const btn=document.createElement('button');
  btn.id='hf590-return';btn.textContent='↩ Volver a Aetheria';
  btn.style.cssText='position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:10000;background:#211535;color:#fff;border:1px solid #b69ae9;padding:10px 18px;border-radius:9px;font:600 14px system-ui;pointer-events:auto';
- btn.addEventListener('click',()=>location.assign('../play-p590.html'));
+ const transit=new URLSearchParams(location.search).get('hftravel')==='1';
+ btn.addEventListener('click',()=>{
+   if(document.pointerLockElement)document.exitPointerLock?.();
+   const q=transit?'?hftravel=return':'';
+   location.replace(new URL('../play-p590.html'+q,location.href).href);
+ });
+ if(transit){ctx.events.on('ready',()=>{
+   // HUD ready listener runs first; begin through its supported API, without a title click.
+   ctx.hud.begin();
+ });}
  document.body.append(btn);
  let frames=0,last=performance.now();
  const diag=document.createElement('div');
@@ -58,6 +67,8 @@ let s=read(main);
 s=replaceOnce(s,"import './ui/base.css';","import './ui/base.css';\nimport { installArrival } from './hf590-arrival.js';");
 s=replaceOnce(s,"  document.body.classList.add('loaded');","  installArrival(ctx, MW);\n  document.body.classList.add('loaded');");
 write(main,s);
+const hud=path.join(work,'src/ui/hud.js');
+write(hud,replaceOnce(read(hud),"    lockPointer();\n    hudEl.classList.add('is-world');","    if(new URLSearchParams(location.search).get('hftravel')!=='1')lockPointer();\n    hudEl.classList.add('is-world');"));
 const html=path.join(work,'index.html');
 write(html,read(html).replace(/<link rel="preconnect"[^>]*>/g,'').replace(/<link href="https:\/\/fonts\.googleapis\.com[^>]*>/g,'').replace('<title>Monolith Wilds</title>','<title>HIGHFLY P590-A | Valle de los Titanes</title>'));
 run('npm',['ci','--no-audit','--no-fund'],work);
@@ -66,18 +77,9 @@ const dest=path.join(root,'monolith-p590');
 fs.cpSync(path.join(work,'dist'),dest,{recursive:true});
 write(path.join(dest,'LICENSE-Monolith-Wilds.txt'),license);
 write(path.join(dest,'HF590-PROVENANCE.json'),JSON.stringify({upstream:'https://github.com/Leonxlnx/monolithwilds',commit:pin,license:'MIT',stage:'A-world-only',avatar:'native camera only'},null,2));
-const portal=`
-const btn=document.createElement('button');
-btn.id='hf590-enter';btn.textContent='Portal experimental · Valle de los Titanes';
-btn.style.cssText='position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:10000;background:#211535;color:#fff;border:1px solid #b69ae9;padding:10px 18px;border-radius:9px;font:600 14px system-ui;pointer-events:auto';
-btn.disabled=true;document.body.append(btn);
-const timer=setInterval(()=>{if(window.__game?.player&&window.__hfP521Resume){btn.disabled=false;clearInterval(timer)}},250);
-btn.addEventListener('click',()=>{
- if(!window.__hfP521Resume?.save()){alert('Para entrar, primero situate sobre suelo firme en Aetheria.');return;}
- location.assign('./monolith-p590/index.html?q=low');
-});
-`;
+const portal=read(path.resolve('scripts/p590-direct-travel.js'));
 write(path.join(root,'highfly','p590-portal.js'),portal);
-write(path.join(root,'play-p590.html'),replaceOnce(r3,'</body>','<script type="module" src="./highfly/p590-portal.js"></script></body>'));
+let experimental=replaceOnce(r3,'</head>', '<script>if(new URLSearchParams(location.search).get("hftravel")==="return")document.documentElement.classList.add("hf590-returning");</script><style>html.hf590-returning::after{content:"Viajando a Aetheria…";position:fixed;inset:0;display:grid;place-items:center;background:#100d1c;color:#e6d7ff;font:600 20px system-ui;z-index:2147483646}html.hf590-returning #hf590-enter{visibility:hidden}</style></head>');
+write(path.join(root,'play-p590.html'),replaceOnce(experimental,'</body>','<script type="module" src="./highfly/p590-portal.js"></script></body>'));
 if(read(original)!==r3)throw Error('R3 changed');
 console.log('P590-A isolated build assembled. Original R3 unchanged; Monolith native exploration only.');
