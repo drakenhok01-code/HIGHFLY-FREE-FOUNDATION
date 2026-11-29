@@ -20,10 +20,10 @@ async function capture(floor,seed){
  rows.push({floor,seed,metrics});
 }
 async function gate(floor){
- await page.evaluate(()=>{const g=window.__game;g.player.spawn(-503,210.5,-70,Math.PI/2);g.player.grounded=true;g.rig.yaw=Math.PI/2;g.rig.snap(g.player)});
+ await page.evaluate(()=>{const g=window.__game;window.__hfP555Regions.clear();g.world.stream(-503,-70,6);g.player.spawn(-503,210.5,-70,Math.PI/2);g.player.grounded=true;g.rig.yaw=Math.PI/2;g.rig.snap(g.player)});
  await page.waitForFunction(()=>window.__hfTower.near(),{},{timeout:30000});
  await page.screenshot({path:'tower-portal-'+floor+'.png',timeout:120000});
- await page.locator('#hf-tower-gate').click();
+ const gate=page.locator('#hf-tower-gate');await gate.waitFor({state:'visible'});const b=await gate.boundingBox();if(!b)throw Error('Portal button hidden');await page.mouse.click(b.x+b.width/2,b.y+b.height/2); // navigation readiness is checked separately, not with 30s click timeout
 }
 async function arrival(){
  await page.waitForFunction(()=>!new URLSearchParams(location.search).has('hfarrival')&&Math.hypot(window.__game.player.pos.x+506,window.__game.player.pos.z+70)<4,{},{timeout:30000});
