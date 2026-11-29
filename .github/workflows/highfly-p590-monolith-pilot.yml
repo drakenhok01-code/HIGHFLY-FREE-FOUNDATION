@@ -59,8 +59,8 @@ jobs:
             const errors=[];page.on('pageerror',e=>errors.push(String(e)));
             await page.goto(base+'monolith-p590/index.html?q=low&modules=sky-basic,terrain-basic,controls,hud&skip=post',{timeout:60000});
             await page.waitForFunction(()=>window.__MW?.ready,{timeout:180000});
-            await page.locator('.mw-begin').click({timeout:30000});
-            await page.waitForFunction(()=>window.__MW?.hfArrival);
+            await page.getByRole('button',{name:'Begin',exact:true}).click({timeout:30000});
+            await page.waitForFunction(()=>window.__MW?.hfArrival,{},{timeout:30000});
             const info=await page.evaluate(()=>{const w=window.__MW,c=w.ctx;return {arrival:w.hfArrival,modules:w.modules,errors:w.errors,ground:c.heightAt(w.hfArrival.spawn[0],w.hfArrival.spawn[2]),slope:c.slopeAt(w.hfArrival.spawn[0],w.hfArrival.spawn[2])}});
             assert.equal(info.arrival.world,'monolith');assert.equal(info.arrival.mode,'walk');
             assert.ok(info.ground>3);assert.ok(info.slope<=.38);assert.ok(Math.abs(info.ground-info.arrival.spawn[1])<.01);
