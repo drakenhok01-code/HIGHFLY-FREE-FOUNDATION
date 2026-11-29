@@ -1,0 +1,89 @@
+name: HIGHFLY P5.9.0-A — Monolith isolation (build only)
+on:
+  push:
+    branches: [experiment/p590-monolith-ascension]
+    paths:
+      - scripts/p590-monolith-pilot.mjs
+      - .github/workflows/highfly-p590-monolith-pilot.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: highfly-p590-isolated
+  cancel-in-progress: true
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-p581-build
+          run-id: 46076242014
+          github-token: ${{ github.token }}
+          path: site/preview-p55
+      - name: Verify original build and assemble isolated pilot
+        run: |
+          set -euo pipefail
+          jq -e '.version=="5.8.1" and .testedCommit=="7f6db1ad2b55be656038e044584867f3d8dec086"' site/preview-p55/highfly/release-p581.json
+          sha256sum site/preview-p55/play-p581.html > /tmp/r3.sha
+          node --check scripts/p590-monolith-pilot.mjs
+          node scripts/p590-monolith-pilot.mjs
+          sha256sum -c /tmp/r3.sha
+          node --check site/preview-p55/highfly/p590-portal.js
+          node --check .work/monolith-p590/src/hf590-arrival.js
+          test -s site/preview-p55/monolith-p590/index.html
+      - name: Install headless browser
+        working-directory: .work/monolith-p590
+        run: npx playwright install --with-deps chromium
+      - name: Smoke test isolated terrain and safe arrival
+        run: |
+          set -euo pipefail
+          mkdir -p test-site
+          ln -s "$PWD/site" test-site/HIGHFLY-FREE-FOUNDATION
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory test-site >/tmp/p590-server.log 2>&1 &
+          cd .work/monolith-p590
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try{
+            const page=await browser.newPage({viewport:{width:960,height:540}});
+            const base='http://127.0.0.1:4173/HIGHFLY-FREE-FOUNDATION/preview-p55/';
+            const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+            await page.goto(base+'monolith-p590/index.html?q=low&modules=sky-basic,terrain-basic,controls,hud&skip=post',{timeout:60000});
+            await page.waitForFunction(()=>window.__MW?.ready,{timeout:180000});
+            await page.locator('.mw-begin').click({timeout:30000});
+            await page.waitForFunction(()=>window.__MW?.hfArrival);
+            const info=await page.evaluate(()=>{const w=window.__MW,c=w.ctx;return {arrival:w.hfArrival,modules:w.modules,errors:w.errors,ground:c.heightAt(w.hfArrival.spawn[0],w.hfArrival.spawn[2]),slope:c.slopeAt(w.hfArrival.spawn[0],w.hfArrival.spawn[2])}});
+            assert.equal(info.arrival.world,'monolith');assert.equal(info.arrival.mode,'walk');
+            assert.ok(info.ground>3);assert.ok(info.slope<=.38);assert.ok(Math.abs(info.ground-info.arrival.spawn[1])<.01);
+            for(const m of ['sky-basic','terrain-basic','controls','hud'])assert.equal(info.modules[m]?.ok,true,m);
+            assert.deepEqual(errors,[]);assert.deepEqual(info.errors,[]);
+            await page.screenshot({path:'../../p590-smoke.png'});
+            const resp=await page.request.get(base+'play-p590.html');assert.ok(resp.ok());assert.ok((await resp.text()).includes('p590-portal.js'));
+            await page.route(base+'play-p590.html',route=>route.fulfill({status:200,body:'Return destination intercepted for isolated smoke test'}));
+            await Promise.all([page.waitForURL(base+'play-p590.html'),page.locator('#hf590-return').click()]);
+            fs.writeFileSync('../../p590-smoke.json',JSON.stringify({...info,returnNavigation:true,scope:'basic terrain and controls only; no R3 runtime or Android benchmark'},null,2));
+          }finally{await browser.close()}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-p590-smoke-evidence
+          path: |
+            p590-smoke.json
+            p590-smoke.png
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highfly-p590-a-isolated-site
+          path: site
+          retention-days: 14
+          if-no-files-found: error
