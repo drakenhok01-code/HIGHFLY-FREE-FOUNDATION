@@ -34,12 +34,13 @@ function clipMaterial(m,variable='vWorld'){
 function appendMaritimeTriangles(model,instance,dest){const v=new THREE.Vector3();model.traverse(m=>{if(!m.isMesh||m.isSkinnedMesh)return;const g=m.geometry,a=g?.attributes?.position,idx=g?.index;if(!a)return;const t=new THREE.Matrix4().multiplyMatrices(instance,m.matrixWorld),count=idx?idx.count:a.count;for(let i=0;i+2<count;i+=3)for(let j=0;j<3;j++){v.fromBufferAttribute(a,idx?idx.getX(i+j):i+j).applyMatrix4(t);dest.push(v.x,v.y,v.z)}})}
 function findSeatSurface(model,box,id){const size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3()),ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0),hits=[];for(const ox of [0,-.18,.18,-.34,.34])for(const oz of [0,-.18,.18,-.34,.34]){const x=c.x+ox*size.x,z=c.z+oz*size.z;ray.set(new THREE.Vector3(x,box.max.y+.1,z),down);const hit=ray.intersectObject(model,true).find(h=>h.face&&h.face.normal.clone().transformDirection(h.object.matrixWorld).y>.65);if(!hit)continue;const f=(hit.point.y-box.min.y)/(size.y||1);if(id.endsWith('/bench')&&(f<.20||f>.82))continue;if(id.endsWith('/stool')&&f<.65)continue;hits.push({point:hit.point.clone(),score:Math.hypot(ox,oz)+(id.endsWith('/bench')?Math.abs(f-.43)*2:0)})}hits.sort((a,b)=>a.score-b.score);return hits[0]?.point??null}
 export async function installP555Regions(game,{pipe,terrain,water,forest=globalThis.__forest}){
- const [index,placement,audit,overview]=await Promise.all([get('source-index.json'),get('placements.json'),get('asset-audit.json'),fetch(import.meta.env.BASE_URL+'highfly/native-overview.json').then(r=>r.json())]);
- if(index.regions.length!==8||placement.placements.length!==8||!audit.complete)throw Error('Incomplete original region data');
  const tower=new URLSearchParams(location.search).get('hftower')==='1';
  const floor=tower&&new URLSearchParams(location.search).get('hffloor')==='2'?2:1;
- if(tower&&floor===2)placement.placements=placement.placements.filter(p=>CITY_BY_SEED[p.seed]?.id==='puertaria');
- if(tower&&floor===2&&placement.placements.length!==1)throw Error('Tower Puertaria placement missing');
+ const towerDir=import.meta.env.BASE_URL+'highfly/tower/floor-'+floor+'/';
+ const readTower=name=>fetch(towerDir+name).then(r=>{if(!r.ok)throw Error('Tower '+name+' HTTP '+r.status);return r.json()});
+ const [index,placement,audit,overview]=await Promise.all([get('source-index.json'),tower?readTower('placements.json'):get('placements.json'),get('asset-audit.json'),fetch(import.meta.env.BASE_URL+'highfly/native-overview.json').then(r=>r.json())]);
+ if(index.regions.length!==8||placement.placements.length!==(tower?1:8)||!audit.complete)throw Error('Incomplete original region data');
+ if(tower&&placement.placements[0].seed!==(floor===1?2:3))throw Error('Tower city mismatch');
  const nativeHeight=terrain.heightAt.bind(terrain),nativeWaterLevel=game.world.waterLevel.bind(game.world);
  const nativeMaterials=nativeRegionMaterials(terrain,water),regionCover=installRegionCover(globalThis.__parts?.cover);const living=installLivingWorld(game,pipe);globalThis.__hfLivingWorld=living;
  const fusion=makeContinuousRegion(runtimeRegionVisuals(terrain),nativeHeight,overview,null,null,{nativeHeight,runtime:true,runtimeNativeForest:!!forest?.impMaterial,nativeMaterials});
@@ -71,7 +72,7 @@ export async function installP555Regions(game,{pipe,terrain,water,forest=globalT
  const css='background:#17142c;color:#eee3ff;border:1px solid #a48dc7;border-radius:8px;padding:7px;font:600 11px system-ui;';
  const toggle=document.createElement('button');toggle.textContent=tower?'♜ Piso '+floor+' · Viaje':'🗺 Viaje · 5.8.1';toggle.style.cssText=css+'position:fixed;left:44%;top:5px;z-index:99980;';
  const panel=document.createElement('div');panel.style.cssText='display:none;position:fixed;left:50%;top:38px;transform:translateX(-50%);width:min(340px,85vw);z-index:99981;background:#151127ed;border:1px solid #b397dc;border-radius:12px;padding:10px;color:white;font:12px system-ui;max-height:70vh;overflow:auto;';
- const msg=document.createElement('div');msg.textContent=tower?(floor===2?'Piso 2 · Puertaria · Reino de las lunas':'Piso 1 · Unsung original'):'8 regiones asignadas · carga por proximidad';panel.append(msg);
+ const msg=document.createElement('div');msg.textContent=tower?(floor===2?'Piso 2 · Puertaria · Reino de las lunas':'Piso 1 · Arvelia · Pueblo de los Inicios'):'8 regiones asignadas · carga por proximidad';panel.append(msg);
  const buttons=[];function button(label,fn){const b=document.createElement('button');b.textContent=label;b.style.cssText=css+'margin:3px;';b.onclick=fn;panel.append(b);buttons.push(b);return b}
  toggle.onclick=()=>panel.style.display=panel.style.display==='none'?'block':'none';document.body.append(toggle,panel);
  const loading=document.createElement('div');loading.hidden=true;loading.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#130e24;color:#eed5a1;display:none;align-items:center;justify-content:center;flex-direction:column;font:600 15px system-ui';const loadingTitle=document.createElement('h2'),loadingText=document.createElement('p');loadingTitle.textContent='HIGHFLY · Preparando el mundo';loading.append(loadingTitle,loadingText);document.body.append(loading);const showLoading=v=>{loading.hidden=!v;loading.style.display=v?'flex':'none'};const say=t=>{msg.textContent=t;loadingText.textContent=t;console.info('[P555]',t)};
@@ -201,8 +202,31 @@ export async function installP555Regions(game,{pipe,terrain,water,forest=globalT
  }
  const boatHint=document.createElement('div');boatHint.style.cssText='position:fixed;top:43px;left:50%;transform:translateX(-50%);z-index:99970;color:#f9d795;background:#18142baa;padding:3px 7px;border-radius:5px;pointer-events:none;font:10px system-ui;display:none';document.body.append(boatHint);
  const nav=document.createElement('div');nav.id='hf-p561-destination';nav.style.cssText='display:none;position:fixed;top:25px;left:44%;max-width:30vw;z-index:99970;pointer-events:none;color:#eee3ff;background:#161327b8;border-radius:5px;padding:3px 5px;font:10px system-ui';document.body.append(nav);
- if(tower){button(floor===1?'Ascender al piso 2':'Regresar al piso 1',()=>{if(busy||vessel?.pilot||game.cine||game.state!=='playing')return;saveResume();const next=new URL(location.href);next.searchParams.set('hffloor',String(floor===1?2:1));location.assign(next.href)});globalThis.__hfTower={floor,regionSeeds:placement.placements.map(p=>p.seed)};}
- for(const p of placement.placements.sort((a,b)=>a.seed-b.seed)){const b=beaconMap.get(p.seed);button((CITY_BY_SEED[p.seed]?.name??'Isla '+p.seed)+' · Faro '+b.id+' ('+b.edgeMetres+' m)',()=>travelToBeacon(p.seed))}
+ if(tower){
+  // Native Dawn Terrace lookout: centre of the original stone bastion over the cliff.
+  const portalPos=new THREE.Vector3(-499,210.4,-70),g=new THREE.Group();g.name='HIGHFLY PHOENIX ASCENSION GATE';g.position.copy(portalPos);g.rotation.y=Math.PI/2;
+  const stone=new THREE.MeshStandardMaterial({color:0x302844,roughness:.78,metalness:.1});
+  const gold=new THREE.MeshStandardMaterial({color:0xd8af55,roughness:.33,metalness:.65,emissive:0x573708,emissiveIntensity:.38});
+  const glow=new THREE.MeshBasicMaterial({color:0xb793ff,transparent:true,opacity:.9});
+  const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};
+  for(const x of [-3.35,3.35]){add(new THREE.BoxGeometry(.92,.55,1.6),stone,x,.275,0);add(new THREE.BoxGeometry(.85,3.25,.95),stone,x,1.95,0);add(new THREE.BoxGeometry(1.15,.28,1.2),gold,x,3.55,0);}
+  add(new THREE.TorusGeometry(3.05,.34,10,80),stone,0,3.55,0);
+  add(new THREE.TorusGeometry(2.80,.095,8,80),gold,0,3.55,.32);
+  const ring=add(new THREE.TorusGeometry(2.64,.045,6,80),glow,0,3.55,.39);
+  const runeGeo=new THREE.OctahedronGeometry(.12,0),runes=new THREE.InstancedMesh(runeGeo,gold,16),o=new THREE.Object3D();
+  for(let i=0;i<16;i++){const a=i*Math.PI/8;o.position.set(Math.cos(a)*3.06,3.55+Math.sin(a)*3.06,.39);o.rotation.z=a;o.updateMatrix();runes.setMatrixAt(i,o.matrix)}g.add(runes);
+  const material=new THREE.ShaderMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:false,uniforms:{time:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'varying vec2 vUv;uniform float time;void main(){vec2 p=vUv*2.0-1.0;float r=length(p);float a=atan(p.y,p.x);float v=.5+.5*sin(13.0*r-2.2*time+3.0*sin(a*4.0+time));float w=.5+.5*cos(8.0*a-8.0*r+time);vec3 c=mix(vec3(.12,.025,.28),vec3(.26,.62,1.0),v*w);c=mix(c,vec3(.86,.55,1.0),pow(r,4.0));gl_FragColor=vec4(c,(1.0-smoothstep(.96,1.0,r))*.94);}'});
+  add(new THREE.CircleGeometry(2.62,80),material,0,3.55,.06);
+  pipe.scene.add(g);g.updateMatrixWorld(true);
+  const gate=document.createElement('button');gate.type='button';gate.id='hf-tower-gate';gate.textContent=floor===1?'USAR · ASCENDER AL PISO 2':'USAR · REGRESAR AL PISO 1';gate.style.cssText=css+'position:fixed;bottom:24%;left:50%;transform:translateX(-50%);z-index:99983;display:none;border-color:#e9bf70;font-size:13px;';document.body.append(gate);
+  const near=()=>{const p=game.player;return !busy&&!game.cine&&game.state==='playing'&&!vessel?.pilot&&p?.grounded&&Math.hypot(p.pos.x-portalPos.x,p.pos.z-portalPos.z)<6&&Math.abs(p.pos.y-portalPos.y)<2};
+  const activate=()=>{if(!near())return false;saveResume();const next=new URL(location.href);next.searchParams.set('hffloor',String(floor===1?2:1));next.searchParams.set('hfarrival','portal');location.assign(next.href);return true};
+  gate.onclick=activate;
+  window.addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat&&near()){e.preventDefault();e.stopImmediatePropagation();activate()}},true);
+  pipe.onBeforeScene.push(()=>{const d=performance.now()/1000;material.uniforms.time.value=d;glow.opacity=.65+.25*Math.sin(d*2);ring.visible=true;gate.style.display=near()?'block':'none'});
+  globalThis.__hfTower={floor,regionSeeds:placement.placements.map(p=>p.seed),near,activate,portal:{x:portalPos.x,y:portalPos.y,z:portalPos.z},size:terrain.regionSize};
+ }
+ for(const p of placement.placements.sort((a,b)=>a.seed-b.seed)){const b=beaconMap.get(p.seed);button(tower?(CITY_BY_SEED[p.seed]?.name??'Ciudad')+' · Viajar':(CITY_BY_SEED[p.seed]?.name??'Isla '+p.seed)+' · Faro '+b.id+' ('+b.edgeMetres+' m)',()=>tower?open(p.seed,true):travelToBeacon(p.seed))}
 
  button('Inicio original',()=>{if(busy||game.state!=='playing'||vessel?.pilot)return;clear();destination=null;beaconArrival=null;nav.style.display='none';const h=game.sites?.spawn??{x:-519,z:-70,y:game.world.floorBelow(-519,nativeHeight(-519,-70)+25,-70,35)};travel(h.x,h.z,h.y);panel.style.display='none'});
  button('FPS completo',()=>{globalThis.__hfP508Clock?.setDiagnostics('full');panel.style.display='none'});button('FPS mini',()=>{globalThis.__hfP508Clock?.setDiagnostics('mini');panel.style.display='none'});button('Ocultar FPS',()=>{globalThis.__hfP508Clock?.setDiagnostics('hidden');panel.style.display='none'});
@@ -211,7 +235,7 @@ export async function installP555Regions(game,{pipe,terrain,water,forest=globalT
  let resumeT=0,resumeAttempted=false,resuming=false;
  const readResume=()=>{try{const d=JSON.parse(localStorage.getItem(resumeKey)||'null');return d?.v===2&&d.pos&&[d.pos.x,d.pos.y,d.pos.z,d.pos.yaw].every(Number.isFinite)?d:null}catch{return null}};
  function saveResume(){if(qa||!resumeAttempted||resuming||busy||game.cine||!['playing','paused','menu'].includes(game.state))return false;const pl=game.player;if(!pl?.grounded||pl.health<=0||pl.state!=='move')return false;const pos={x:pl.pos.x,y:pl.pos.y,z:pl.pos.z,yaw:pl.yaw};if(!validResumePosition(pos,game.world))return false;const region=active&&inBounds(active.p,pos.x,pos.z)?active.p.seed:null;if(!region&&[...placements.values()].some(p=>inBounds(p,pos.x,pos.z)))return false;try{localStorage.setItem(resumeKey,JSON.stringify({v:2,region,pos,at:Date.now()}));return true}catch{return false}}
- async function restoreResume(){if(qa||resumeAttempted||game.state!=='playing'||game.cine||!game.introSeen)return;resumeAttempted=true;const saved=readResume();if(!saved){if(tower&&floor===2)await open(3,true);return;}const p=saved.pos;resuming=true;showLoading(true);const enabled=game.input?.enabled;if(game.input)game.input.enabled=false;try{if(saved.region!=null){const placement=placements.get(saved.region);if(!placement||!inBounds(placement,p.x,p.z))return;await open(saved.region,false);if(active?.p.seed!==saved.region)return;syncSectors(p.x,p.z,true)}game.world.stream?.(p.x,p.z,6);if(validResumePosition(p,game.world))travel(p.x,p.z,p.y-.12,p.yaw)}finally{resuming=false;showLoading(false);if(game.input)game.input.enabled=enabled??true}}
+ async function restoreResume(){if(qa||resumeAttempted||game.state!=='playing'||game.cine||!game.introSeen)return;resumeAttempted=true;const arrival=tower&&new URLSearchParams(location.search).get('hfarrival')==='portal';if(arrival){const u=new URL(location.href);u.searchParams.delete('hfarrival');history.replaceState(null,'',u.href);travel(-506, -70,210.4,Math.PI/2);return;}const saved=readResume();if(!saved)return;const p=saved.pos;resuming=true;showLoading(true);const enabled=game.input?.enabled;if(game.input)game.input.enabled=false;try{if(saved.region!=null){const placement=placements.get(saved.region);if(!placement||!inBounds(placement,p.x,p.z))return;await open(saved.region,false);if(active?.p.seed!==saved.region)return;syncSectors(p.x,p.z,true)}game.world.stream?.(p.x,p.z,6);if(validResumePosition(p,game.world))travel(p.x,p.z,p.y-.12,p.yaw)}finally{resuming=false;showLoading(false);if(game.input)game.input.enabled=enabled??true}}
  if(!qa){document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveResume()});window.addEventListener('pagehide',saveResume);for(const key of ['pause','toHome']){const old=game[key];if(typeof old==='function')game[key]=function(...args){saveResume();return old.apply(this,args)}}}
  pipe.onBeforeScene.push(()=>{
   if(!qa&&!resumeAttempted)restoreResume().catch(e=>console.warn('P566 resume',e));if(resuming)return;
@@ -219,6 +243,7 @@ export async function installP555Regions(game,{pipe,terrain,water,forest=globalT
   if(active&&!busy)syncSectors(game.player.pos.x,game.player.pos.z);living.update(.016);if(vessel?.label)vessel.label.visible=!vessel.pilot&&Math.hypot(vessel.x-game.player.pos.x,vessel.z-game.player.pos.z)<4;
   const now=performance.now();if(now-lastCheck<250||game.state!=='playing')return;lastCheck=now;
   const {x,z}=game.player.pos;boatHint.style.display='none';
+  if(tower&&!busy&&Math.max(Math.abs(x),Math.abs(z))>terrain.regionSize/2-12){if(!vessel?.pilot){clear();travel(-506,-70,210.4,Math.PI/2);}return;}
   if(destination){const p=placements.get(destination),d=edgeDistance(p,x,z),angle=Math.atan2(p.x-x,p.z-z),relative=(angle-game.rig.yaw+Math.PI*3)%(Math.PI*2)-Math.PI;const arrow=Math.abs(relative)<Math.PI/4?'↑':Math.abs(relative)>Math.PI*.75?'↓':relative>0?'→':'←';nav.style.display=d>0?'block':'none';nav.textContent=arrow+' '+(CITY_BY_SEED[destination]?.name??'Isla '+destination)+' · '+Math.round(d)+' m'+(busy?' · preparando':'');}
   if(busy||vessel?.pilot)return;
   // Begin ahead of the region, retain the current region while crossing it.
