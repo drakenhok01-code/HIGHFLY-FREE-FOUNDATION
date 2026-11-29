@@ -1,0 +1,256 @@
+name: HIGHFLY T0.3 — P582 clone recovery
+on:
+  push:
+    branches: [experiment/phoenix-tower-recovery-p582-20261128]
+    paths: ['.github/workflows/highfly-tower-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  deployments: read
+  pages: write
+  id-token: write
+concurrency:
+  group: highfly-tower-recovery
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-p582-build
+          run-id: 46193322369
+          github-token: ${{ github.token }}
+          path: backup
+      - name: Verify source and restore verified P582 backup
+        run: |
+          set -euo pipefail
+          test -s backup/play-p582.html
+          jq -e '.version=="5.8.2" and .testedCommit=="bac0734f1c04a69e6a18888107b70473d823719f"' backup/highfly/release-p582.json
+          python3 -m venv "$RUNNER_TEMP/highfly-python"
+          "$RUNNER_TEMP/highfly-python/bin/python" -m pip install --quiet pillow==12.0.0 numpy==2.3.4 cairosvg==2.8.2
+          echo "HIGHFLY_ICON_PYTHON=$RUNNER_TEMP/highfly-python/bin/python" >> "$GITHUB_ENV"
+          for f in scripts/f0-build.mjs scripts/tower-recovery-browser.mjs scripts/tower-recovery-boot.js src/highfly/p555-region-runtime.mjs src/highfly/mobile-touch.mjs src/highfly/p494-cartographic-map.mjs; do node --check "$f"; done
+          node scripts/p581-reforged-policy.test.mjs
+          node scripts/p582-surface-policy.test.mjs
+          node scripts/p570-living-policy.test.mjs
+          node scripts/p568-flight-policy.test.mjs
+          node scripts/p568-resource-policy.test.mjs
+          node scripts/p568-naval-policy.test.mjs
+          node --test tests/p48-gear-stacking-frame.test.mjs tests/rpg-core.test.mjs tests/rpg-equipment.test.mjs
+      - name: Clone stable backup and overlay only the tower entry and changed application assets
+        run: |
+          set -euo pipefail
+          HIGHFLY_PAGES_BASE=/HIGHFLY-FREE-FOUNDATION/preview-p55/ npm run build
+          mkdir -p overlay/highfly
+          cp -a dist/assets overlay/
+          python3 - <<'PY'
+          from pathlib import Path
+          import json,hashlib,os
+          original=Path('backup/play-p582.html').read_text()
+          rebuilt=Path('dist/index.html').read_text()
+          import re
+          # Keep all original HTML and CSS. Swap only generated Vite entry/preload URLs
+          # from the new source build; original mobile HUD styles remain untouched.
+          def assets(s):
+              return re.findall(r'(?:src|href)="(/HIGHFLY-FREE-FOUNDATION/preview-p55/assets/[^"]+)"',s)
+          a,b=assets(original),assets(rebuilt)
+          assert a and len(a)==len(b),(a,b)
+          for old,new in zip(a,b):
+              if old.endswith('.css'):assert old==new,('Unexpected HUD CSS change',old,new)
+              original=original.replace(old,new)
+          boot=Path('scripts/tower-recovery-boot.js').read_text()
+          assert '<head>' in original
+          original=original.replace('<head>','<head><script>'+boot+'</script>',1)
+          Path('overlay/play-tower-recovery.html').write_text(original)
+          Path('overlay/highfly/release-tower-recovery.json').write_text(json.dumps({'version':'T0.3-recovery','base':'P5.8.2','commit':os.environ['GITHUB_SHA'],'nativeSize':16384,'floors':[{'floor':1,'seed':2},{'floor':2,'seed':3}]}))
+          PY
+          # Real P582 binary data, sky/terrain files, world textures, models, lab and HUD assets
+          # are copied from the approved artifact, not rebuilt.
+          mkdir -p preview
+          cp -a backup/. preview/
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil,hashlib
+          for p in Path('overlay').rglob('*'):
+              if not p.is_file():continue
+              dest=Path('preview')/p.relative_to('overlay')
+              if dest.exists():
+                  assert hashlib.sha256(dest.read_bytes()).digest()==hashlib.sha256(p.read_bytes()).digest(),dest
+              else:dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dest)
+          for rel in ['world/world.json','world/core_h.bin','world/region_h.bin','play-p582.html','highfly/p560-android-lab.js']:
+              assert (Path('preview')/rel).read_bytes()==(Path('backup')/rel).read_bytes(),rel
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highfly-tower-recovery-build
+          path: preview/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highfly-tower-recovery-overlay
+          path: overlay/
+          retention-days: 14
+  qa:
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-tower-recovery-build
+          path: dist
+      - name: Real landscape render and portal QA
+        run: |
+          set -euo pipefail
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+          mkdir -p test-site/HIGHFLY-FREE-FOUNDATION
+          ln -s "$PWD/dist" test-site/HIGHFLY-FREE-FOUNDATION/preview-p55
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory test-site >/tmp/hf-recovery.log 2>&1 &
+          node scripts/tower-recovery-browser.mjs
+          python3 -m venv "$RUNNER_TEMP/visual"
+          "$RUNNER_TEMP/visual/bin/python" -m pip install --quiet pillow==12.0.0 numpy==2.3.4
+          "$RUNNER_TEMP/visual/bin/python" - <<'PY'
+          import json,numpy as np
+          from PIL import Image
+          from pathlib import Path
+          report=json.loads(Path('recovery-qa.json').read_text())
+          checks={}
+          for name in ['recovery-reference','recovery-portal-1','recovery-portal-2','recovery-city-1','recovery-city-2']:
+              im=np.array(Image.open(name+'.png').convert('RGB'),dtype=np.float32)
+              h,w=im.shape[:2]
+              # Interior scene only: exclude corner HUD, top status and bottom action controls.
+              c=im[int(.40*h):int(.65*h),int(.40*w):int(.76*w)]
+              lum=c.mean(axis=2)
+              checks[name]={'std':float(lum.std()),'lit':float((lum>34).mean()),'colors':int(len(np.unique(c.astype(np.uint8).reshape(-1,3),axis=0)))}
+          ok=all(v['std']>9 and v['lit']>.22 and v['colors']>120 for v in checks.values())
+          report['visual']={'ok':ok,'screenshots':checks}
+          Path('recovery-qa.json').write_text(json.dumps(report,indent=2))
+          print('RECOVERY_VISUAL',json.dumps(checks))
+          assert ok,'Black/flat scene detected; do not publish'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-tower-recovery-qa
+          path: |
+            recovery-qa.json
+            recovery-*.png
+          if-no-files-found: warn
+  publish:
+    needs: [package, qa]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    concurrency:
+      group: highfly-p555-pages
+      cancel-in-progress: false
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-tower-recovery-overlay
+          path: overlay
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-tower-recovery-qa
+          path: evidence
+      - name: Recover exact last successful published site, fail closed if unavailable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          jq -e '(.errors|length)==0 and ([.rows[].floor]==[1,2]) and (.visual.ok==true)' evidence/recovery-qa.json
+          repo="$GITHUB_REPOSITORY"
+          sha=""
+          for dep in $(gh api "repos/$repo/deployments?environment=highfly-free-preview&per_page=30" --jq '.[].id'); do
+            status=$(gh api "repos/$repo/deployments/$dep/statuses?per_page=1" --jq '.[0].state // ""')
+            if [ "$status" = success ]; then
+              sha=$(gh api "repos/$repo/deployments/$dep" --jq .sha); break
+            fi
+          done
+          test -n "$sha"
+          id=""
+          for run in $(gh api "repos/$repo/actions/runs?head_sha=$sha&status=success&per_page=30" --jq '.workflow_runs[].id'); do
+            id=$(gh api "repos/$repo/actions/runs/$run/artifacts?per_page=100" --jq '[.artifacts[]|select(.expired==false and (.name|test("(^github-pages$|pages$)")))]|sort_by(.created_at)|last|.id // empty')
+            [ -z "$id" ] || break
+          done
+          test -n "$id"
+          gh api "repos/$repo/actions/artifacts/$id/zip" > previous.zip
+          unzip -q previous.zip -d previous
+          TAR=$(find previous -name artifact.tar -type f -print -quit)
+          test -n "$TAR"
+          mkdir site; tar -xf "$TAR" -C site
+          test -s site/index.html
+          BASE=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION
+          curl -fsSL "$BASE/?recovery=$GITHUB_RUN_ID" -o live-index.html
+          cmp site/index.html live-index.html
+          verified=0
+          for version in p581 p582; do
+            if curl -fsSL "$BASE/preview-p55/play-$version.html?t02=$GITHUB_RUN_ID" -o "live-$version.html"; then
+              cmp "site/preview-p55/play-$version.html" "live-$version.html"
+              verified=1
+            fi
+          done
+          test "$verified" = 1
+          test -s site/preview-p55/world/core_h.bin
+          test -s site/preview-p55/play-p582.html
+          test -s site/preview-p55/highfly/regions-p575/asset-audit.json
+          test -s site/preview-p55/highfly/living-p580/index.json
+          test -s site/preview-p55/highfly/p560-android-lab.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,shutil
+          root=Path('site/preview-p55')
+          for p in Path('overlay').rglob('*'):
+              if not p.is_file():continue
+              dst=root/p.relative_to('overlay')
+              if dst.exists():
+                  assert hashlib.sha256(dst.read_bytes()).digest()==hashlib.sha256(p.read_bytes()).digest(),f'Protected file conflict: {dst}'
+                  continue
+              dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dst)
+          shutil.copy2('evidence/recovery-qa.json',root/'highfly/recovery-qa.json')
+          PY
+          test "$(du -sb site | cut -f1)" -lt 950000000
+          touch site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: highfly-tower-recovery-pages
+          path: site
+      - name: Wait for uploaded artifact to become visible to Pages API
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 40); do
+            N=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name=="highfly-tower-recovery-pages" and .expired==false)] | length' 2>/dev/null || echo 0)
+            if [ "$N" = 1 ]; then sleep 20; exit 0; fi
+            sleep 6
+          done
+          exit 1
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: highfly-tower-recovery-pages
+      - name: Verify recovery and original public URLs
+        run: |
+          set -euo pipefail
+          BASE=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION/preview-p55
+          for i in $(seq 1 20); do
+            if curl -fsSL "$BASE/highfly/release-tower-recovery.json?v=$GITHUB_RUN_ID" | jq -e --arg sha "$GITHUB_SHA" '.version=="T0.3-recovery" and .commit==$sha' >/dev/null && curl -fsSL "$BASE/play-tower-recovery.html?v=$GITHUB_RUN_ID" -o /tmp/recovery.html && curl -fsSL "$BASE/play-p582.html?v=$GITHUB_RUN_ID" -o /tmp/original.html; then exit 0; fi
+            sleep 10
+          done
+          exit 1
