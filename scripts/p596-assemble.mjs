@@ -1,0 +1,14 @@
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';
+const root=path.resolve('site/preview-p55'),floor=path.join(root,'floor01-p596');
+const hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+const stable=path.join(root,'play-p581.html'),connected=path.join(root,'play-p594.html');
+const original=fs.readFileSync(connected,'utf8');
+if(!original.includes('p594-gate.js'))throw Error('Approved connected page missing bridge');
+if(JSON.parse(fs.readFileSync(path.join(floor,'HF596-PROVENANCE.json'))).version!=='5.9.6')throw Error('Floor pin');
+fs.copyFileSync('scripts/p596-gate.js',path.join(root,'highfly/p596-gate.js'));
+fs.writeFileSync(path.join(root,'play-p596.html'),original.replace('./highfly/p594-gate.js','./highfly/p596-gate.js'));
+const index=path.join(floor,'index.html');let html=fs.readFileSync(index,'utf8');
+const overlay='<script>if(new URLSearchParams(location.search).has("hftravel"))document.documentElement.classList.add("hf594-transit")</script><style>html.hf594-transit::after{content:"VIAJE DIMENSIONAL · Cargando destino…";position:fixed;inset:0;background:#100b1c;color:#e6d7ff;display:grid;place-items:center;z-index:2147483646;font:600 19px system-ui;text-align:center;padding:20px}</style>';
+if(!html.includes('</head>')||!html.includes('</body>'))throw Error('floor HTML');
+fs.writeFileSync(index,html.replace('</head>',overlay+'</head>').replace('</body>','<script type="module" src="../highfly/p596-gate.js"></script></body>'));
+fs.writeFileSync(path.join(root,'highfly/release-p596.json'),JSON.stringify({version:'5.9.6',basePagesArtifact:15321934728,originalSHA256:hash(stable),connectedSHA256:hash(connected),engine:'SUPREMA GPU C',scope:'connected R3 plus depth-aware water, detailed ground, tree LOD and single floor post backend; not complete native renderer migration'},null,2));
