@@ -1,0 +1,84 @@
+name: HIGHFLY P5.9.2 — Phoenix Avatar
+on:
+  push:
+    branches: [experiment/p590-monolith-ascension]
+    paths: ['scripts/p592-*', '.github/workflows/highfly-p592-avatar.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: highfly-p592-avatar
+  cancel-in-progress: false
+jobs:
+  avatar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-p581-build
+          run-id: 46076242014
+          github-token: ${{ github.token }}
+          path: r3
+      - name: Compile original controller and compact floor
+        run: |
+          set -euo pipefail
+          jq -e '.testedCommit=="7f6db1ad2b55be656038e044584867f3d8dec086"' r3/highfly/release-p581.json
+          node --check scripts/p592-build.mjs
+          node --check scripts/p592-avatar.mjs
+          node scripts/p592-build.mjs
+      - name: Install browser
+        working-directory: .work/floor02
+        run: npx playwright install --with-deps chromium
+      - name: Test actual character and movement
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory site/preview-p55 >evidence/server.log 2>&1 &
+          cd .work/floor02
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page=await browser.newPage({viewport:{width:960,height:540},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+          const errors=[],shaderErrors=[];page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error'&&/shader|GL_INVALID/i.test(m.text()))shaderErrors.push(m.text())});
+          let report={scope:'actual R3 controller and KayKit actor, provisional movement HUD, software renderer; no Android FPS claim'};
+          try{
+            await page.goto('http://127.0.0.1:4173/floor01-p592/index.html?q=low&hftravel=1',{waitUntil:'domcontentloaded',timeout:120000});
+            await page.waitForFunction(()=>window.__MW?.ready&&window.__MW.hfAvatar?.frames>8,{},{timeout:480000});
+            report.before=await page.evaluate(()=>{const a=window.__MW.hfAvatar,p=a.player;return {pos:p.pos.toArray(),ground:a.collision.groundHeight(p.pos.x,p.pos.z),grounded:p.grounded,hero:a.hero.diagnostics,visible:a.hero.actor.visible,eligibleSolids:a.eligibleSolids}});
+            assert.equal(report.before.hero.bodyParts,6);assert.ok(report.before.visible);assert.ok(report.before.grounded);assert.ok(report.before.eligibleSolids>0);
+            await page.keyboard.down('KeyW');await page.waitForTimeout(2400);await page.keyboard.up('KeyW');
+            await page.waitForFunction(p=>{const v=window.__MW.hfAvatar.player.pos;return Math.hypot(v.x-p[0],v.z-p[2])>1},report.before.pos,{timeout:45000});
+            report.walk=await page.evaluate(()=>window.__MW.hfAvatar.player.pos.toArray());
+            await page.locator('#hf592-jump').tap();
+            await page.waitForFunction(()=>window.__MW.hfAvatar.maxY>window.__MW.hfAvatar.collision.groundHeight(window.__MW.hfAvatar.player.pos.x,window.__MW.hfAvatar.player.pos.z)+.35,{},{timeout:30000});
+            await page.waitForFunction(()=>window.__MW.hfAvatar.player.grounded,{},{timeout:45000});
+            await page.locator('#hf592-dash').tap();
+            await page.waitForFunction(()=>window.__MW.hfAvatar.events.includes('hfDashStart'),{},{timeout:30000});
+            await page.waitForFunction(()=>window.__MW.hfAvatar.player.state==='move',{},{timeout:30000});
+            await page.locator('#hf592-attack').tap();
+            await page.waitForFunction(()=>window.__MW.hfAvatar.events.includes('swing'),{},{timeout:30000});
+            report.after=await page.evaluate(()=>{const w=window.__MW,a=w.hfAvatar;return {pos:a.player.pos.toArray(),events:a.events,maxY:a.maxY,errors:w.errors,modules:w.modules,drawCalls:w.stats().calls,triangles:w.stats().triangles,actorCount:w.ctx.scene.children.filter(o=>o.name==='HIGHFLY_ONE_KAYKIT_ACTOR').length}});
+            assert.equal(report.after.actorCount,1);assert.deepEqual(report.after.errors,[]);assert.deepEqual(errors,[]);assert.deepEqual(shaderErrors,[]);
+            await page.screenshot({path:'../../evidence/avatar-floor01.png',timeout:60000});report.success=true;
+          }catch(e){report.failure=String(e);report.context=await page.evaluate(()=>({modules:window.__MW?.modules,errors:window.__MW?.errors,player:window.__MW?.hfAvatar?.player?.pos?.toArray(),events:window.__MW?.hfAvatar?.events})).catch(()=>null);await page.screenshot({path:'../../evidence/failure.png',timeout:15000}).catch(()=>{});throw e}
+          finally{fs.writeFileSync('../../evidence/avatar.json',JSON.stringify({...report,errors,shaderErrors},null,2));console.log('HF592_AVATAR '+JSON.stringify({...report,errors,shaderErrors}));await browser.close()}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-p592-avatar-evidence
+          path: evidence/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highfly-p592-avatar-standalone
+          path: site/preview-p55/floor01-p592/
+          retention-days: 14
+          if-no-files-found: error
