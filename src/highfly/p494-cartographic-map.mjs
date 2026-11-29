@@ -80,7 +80,7 @@ export function paintP564Atlas(ctx,g,W,H,scale){
  ctx.fillStyle='#1a3038';ctx.fillRect(0,0,W,H);
  if(!atlas)return false;
  for(const k of ['region','core']){const m=atlas.meta[k],h=m.size/2;imageWindow(ctx,requestImage('native-relief-'+k+'.png'),{minX:-h,maxX:h,minZ:-h,maxZ:h},v,W,H,scale)}
- for(const q of atlas.regions){const b=q.bounds;if(b.minX>=v.maxX||b.maxX<=v.minX||b.minZ>=v.maxZ||b.maxZ<=v.minZ)continue;imageWindow(ctx,requestImage('p564-p575/'+q.image),b,v,W,H,scale)}
+ for(const q of atlas.regions){if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('hftower')==='1'&&q.seed!==(new URLSearchParams(location.search).get('hffloor')==='2'?3:2))continue;const b=q.bounds;if(b.minX>=v.maxX||b.maxX<=v.minX||b.minZ>=v.maxZ||b.maxZ<=v.minZ)continue;imageWindow(ctx,requestImage('p564-p575/'+q.image),b,v,W,H,scale)}
  ctx.strokeStyle='#dac59a';ctx.lineWidth=1.6;ctx.lineJoin='round';
  for(const line of overview?.routes??[]){if(!line.length)continue;ctx.beginPath();for(let i=0;i<line.length;i++){const [x,z]=line[i],px=(x-v.minX)*scale,pz=(z-v.minZ)*scale;i?ctx.lineTo(px,pz):ctx.moveTo(px,pz)}ctx.stroke()}
  return true;
