@@ -204,7 +204,7 @@ export async function installP555Regions(game,{pipe,terrain,water,forest=globalT
  const nav=document.createElement('div');nav.id='hf-p561-destination';nav.style.cssText='display:none;position:fixed;top:25px;left:44%;max-width:30vw;z-index:99970;pointer-events:none;color:#eee3ff;background:#161327b8;border-radius:5px;padding:3px 5px;font:10px system-ui';document.body.append(nav);
  if(tower){
   // Native Dawn Terrace lookout: centre of the original stone bastion over the cliff.
-  const portalPos=new THREE.Vector3(-499,210.4,-70),g=new THREE.Group();g.name='HIGHFLY PHOENIX ASCENSION GATE';g.position.copy(portalPos);g.rotation.y=Math.PI/2;
+  const portalPos=new THREE.Vector3(-499,210.4,-70),g=new THREE.Group();g.name='HIGHFLY PHOENIX ASCENSION GATE';g.position.copy(portalPos);g.rotation.y=-Math.PI/2;
   const stone=new THREE.MeshStandardMaterial({color:0x302844,roughness:.78,metalness:.1});
   const gold=new THREE.MeshStandardMaterial({color:0xd8af55,roughness:.33,metalness:.65,emissive:0x573708,emissiveIntensity:.38});
   const glow=new THREE.MeshBasicMaterial({color:0xb793ff,transparent:true,opacity:.9});
