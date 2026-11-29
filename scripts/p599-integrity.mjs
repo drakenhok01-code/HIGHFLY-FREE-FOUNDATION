@@ -1,3 +1,4 @@
+import {Player} from './game/player.js';
 import * as THREE from 'three';
 // Reuse native Unsung capsule physics. Actual source vegetation placements, not camera-relative LOD.
 export function installIntegrity(ctx,world){
@@ -48,5 +49,25 @@ export function installIntegrity(ctx,world){
   const floorHits=test.map(t=>({step:t.step,expected:t.wy,actual:world.floorBelow(t.wx,t.wy+.65,t.wz,2)}));
   return {treads:treads.length,registered:ok,wet:{x:wet.x,z:wet.z,expected:wet.y,actual:waterAt(wet.x,wet.z)},causewayDry:!Number.isFinite(waterAt(dry.x,dry.z)),trunks:trunks.length,activeCapsules:world.caps.length/7,trunk,floorHits,solidCount:world.solids.length};
  }
- return {streamTrunks,treads,pools,probe,waterAt,treadAt};
+ function walkProbe(){
+ const flight=treads.filter(t=>t.flight===0);
+ // A separate native Player, not the live avatar or a synthetic collision-only object.
+ // Use physical updates on actual stair treads in both directions; report failures without hiding them.
+ const runs=[];
+ for(const sign of [1,-1]){
+  const points=sign===1?flight.slice(10,18):flight.slice(10,18).reverse(),a=points[0],p=new Player(world);
+  p.spawn(a.wx,a.wy+.02,a.wz,0);p.grounded=true;
+  const initial=p.pos.clone();let reached=0,frames=0;
+  for(const t of points.slice(1)){
+   world.stream(t.wx,t.wz,8);
+   for(let f=0;f<180;f++){const dx=t.wx-p.pos.x,dz=t.wz-p.pos.z,dist=Math.hypot(dx,dz);if(dist<.28&&Math.abs(p.pos.y-t.wy)<.65){reached++;break}
+    const yaw=Math.atan2(dx,dz);p.update(1/60,{enabled:true,held:new Set(),pressed:new Set(),move:{x:0,y:Math.min(1,dist*2)},look:{x:0,y:0},zoom:0},yaw);frames++;if(p.state==='dead'||Math.abs(p.pos.y-t.wy)>5)break;
+   }
+   if(reached===0)break;
+  }
+  runs.push({direction:sign===1?'down':'up',reached,expected:points.length-1,frames,deltaY:p.pos.y-initial.y,deltaXZ:Math.hypot(p.pos.x-initial.x,p.pos.z-initial.z),final:p.pos.toArray()})
+ }
+ return runs;
+ }
+ return {streamTrunks,treads,pools,probe,waterAt,treadAt,walkProbe};
 }

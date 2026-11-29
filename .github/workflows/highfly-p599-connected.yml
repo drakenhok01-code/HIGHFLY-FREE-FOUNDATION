@@ -124,6 +124,10 @@ jobs:
             assert.equal(report.surface.gpu.taaTaps,5);assert.equal(report.surface.gpu.bloomStart,'quarter');assert.equal(report.surface.gpu.renderContexts,1);assert.deepEqual(report.surface.worldErrors,[]);assert.deepEqual(shaderErrors,[]);
             report.integrity=await page.evaluate(()=>window.__MW.hfAvatar.integrity.probe());
             console.log('HF599_INTEGRITY '+JSON.stringify(report.integrity));
+            report.walk=await page.evaluate(()=>window.__MW.hfAvatar.integrity.walkProbe());
+            console.log('HF599_WALK '+JSON.stringify(report.walk));
+            // Exploratory movement telemetry: report every failed route, don't certify it as traversable merely from probes.
+            assert.ok(report.walk.every(x=>x.frames>0&&x.final.every(Number.isFinite)));
             assert.equal(report.integrity.registered,report.integrity.treads);assert.ok(report.integrity.treads>200);
             assert.ok(Math.abs(report.integrity.wet.actual-report.integrity.wet.expected)<.02&&report.integrity.causewayDry);
             assert.ok(report.integrity.trunk.push>.1&&report.integrity.activeCapsules>0);

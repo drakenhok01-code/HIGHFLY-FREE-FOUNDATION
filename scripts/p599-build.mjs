@@ -103,7 +103,7 @@ fs.copyFileSync('scripts/p599-integrity.mjs',path.join(work,'src/hf-integrity.js
 
 // Local stair support must use Monolith's own steps, never Unsung's fixed-coordinate stair.
 patch('src/highfly/p495-stair-route.mjs',' const s=P495_STAIR;',' if(world.hfRegionWalkway)return null;\n const s=P495_STAIR;');
-patch('src/game/player.js','      if (!p495OnActualStairs(W,this.pos) && this.pos.y <= g) { this.pos.y = g; grounded = true; }','      const hfTread=W.hfRegionWalkway?.(this.pos);\\n      if(hfTread&&this.vel.y<=0.01&&Math.abs(this.pos.y-hfTread.y)<.72){this.pos.y=hfTread.y;grounded=true;}\\n      else if (!p495OnActualStairs(W,this.pos) && this.pos.y <= g) { this.pos.y = g; grounded = true; }'.replaceAll('\\\\n','\\n'));
+patch('src/game/player.js','      if (!p495OnActualStairs(W,this.pos) && this.pos.y <= g) { this.pos.y = g; grounded = true; }','      const hfTread=W.hfRegionWalkway?.(this.pos);\n      if(hfTread&&this.vel.y<=0.01&&Math.abs(this.pos.y-hfTread.y)<.72){this.pos.y=hfTread.y;grounded=true;}\n      else if (!p495OnActualStairs(W,this.pos) && this.pos.y <= g) { this.pos.y = g; grounded = true; }');
 patch('src/game/collision.js','if (d < 48 && d < bd)','if (d < 112 && d < bd)');
 patch('src/highfly/p494-cartographic-map.mjs',' if(g?.hfFloorId)return paintCartographicBackdrop(ctx,g,W,H,scale);',' if(g?.hfPaintAtlas)return g.hfPaintAtlas(ctx,W,H,scale);\n if(g?.hfFloorId)return paintCartographicBackdrop(ctx,g,W,H,scale);');
 patch('src/highfly/p492-radar.mjs','y:-dz*k*scale','y:dz*k*scale');
