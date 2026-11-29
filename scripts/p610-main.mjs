@@ -1,0 +1,28 @@
+import * as THREE from 'three';
+import {createEngine} from './core/engine.js';
+import {getQuality} from './core/quality.js';
+import {buildWorld,MODULE_ORDER} from './world/index.js';
+import * as L from './world/layout.js';
+import {heightAt,normalAt,slopeAt} from './world/heightfield.js';
+import {installAvatar} from './hf-avatar.js';
+import {build as buildPost} from './hf-universal.js';
+const P=new URLSearchParams(location.search);P.delete('skip');P.delete('only');
+async function boot(){
+ const quality=getQuality('preview');quality.shadowMapSize=1024;quality.cascades=2;quality.cloudSteps=12;quality.msaa=0;
+ const e=await createEngine({width:innerWidth,height:innerHeight,quality,params:P});window.engine=e;
+ e.camera.near=.15;e.camera.far=60000;e.camera.fov=62;e.camera.updateProjectionMatrix();
+ await buildWorld(e);
+ const missing=MODULE_ORDER.filter(n=>!Object.hasOwn(e.moduleRoots??{},n));if(missing.length)throw Error('Missing Athenaion modules '+missing.join(','));
+ e.prepareScene();
+ const landmarks=[{id:'acro',name:'Acrópolis',x:L.ACROPOLIS.center[0],z:L.ACROPOLIS.center[1],radius:100},{id:'temple',name:'Templo de Atenea',x:L.TEMPLE.center[0],z:L.TEMPLE.center[2],radius:40},{id:'harbour',name:'Puerto',x:L.HARBOUR.center[0],z:L.HARBOUR.center[2],radius:90},{id:'island',name:'Santuario de la Laguna',x:L.ISLAND.center[0],z:L.ISLAND.center[1],radius:17},{id:'ruins',name:'Ruinas antiguas',x:L.RUINS_TERRACE.center[0],z:L.RUINS_TERRACE.center[1],radius:66},{id:'hill',name:'Templo de la colina',x:L.HILL_TEMPLE.center[0],z:L.HILL_TEMPLE.center[1],radius:48},...L.AQUEDUCTS.map(a=>({id:a.id,name:'Acueducto '+a.id,x:(a.a[0]+a.b[0])/2,z:(a.a[1]+a.b[1])/2,radius:25}))];
+ // Spawn on the actual grand stair's lower landing, not a cinematic camera in mid-air.
+ const stair=e.registry.acropolis?.stair;if(!stair?.segs?.length)throw Error('Missing original stair plan');
+ const landing=stair.segs.at(-1),x=stair.x,z=(landing.z0+landing.z1)/2,y=landing.y0;
+ const ctx={...e,engine:e,scene:e.scene,renderer:e.renderer,camera:e.camera,canvas:e.canvas,heightAt,normalAt:(x,z)=>{const n=normalAt(x,z);return {x:n[0],y:n[1],z:n[2]}},slopeAt,layout:{WORLD:{half:6000,playRadius:5500,maxAltitude:3400},SPAWN:{position:[x,y,z]},LANDMARKS:landmarks},water:{level:0,ponds:[]},hfTrunks:[]};
+ const MW={ctx,ready:false,modules:MODULE_ORDER,errors:[]};window.__MW=MW;
+ const tick=await installAvatar(ctx,MW);e.ensurePatched();await buildPost(ctx);window.addEventListener('resize',()=>ctx.resize());
+ document.getElementById('loading')?.remove();MW.ready=true;window.__READY=true;
+ let last=performance.now(),frame=0;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;tick(dt);e.setTime(e.time+dt);if(frame++%12===0)e.lighting.update();ctx.render()}
+ requestAnimationFrame(loop);
+}
+boot().catch(e=>{console.error(e);window.__RENDER_ERROR=String(e);document.getElementById('loading').textContent='No se pudo cargar Athenaion: '+e.message});
