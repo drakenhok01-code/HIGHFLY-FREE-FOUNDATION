@@ -78,7 +78,8 @@ const names=['ember','ember','ember','blossom','blossom','elder','elder','cypres
 const forest={terrain:{heightAt},trees:[],variants:names.map(species=>({species})),_buildChunks(){}};
 forest.populate=(...args)=>Forest.prototype.populate.apply(forest,args);
 const begin=source.indexOf('const clear = [...POOLS.map');
-const end=source.indexOf('forest.addGreatTree(',begin);
+const treeCall=source.indexOf('forest.addGreatTree(',begin);
+const end=treeCall<0?-1:source.lastIndexOf('\n',treeCall);
 if(begin<0||end<0)throw Error('Unsung forest populate anchors missing');
 // Original native source (commit pinned by HIGHFLY config) executes forest exclusion,
 // sampling, procedural seed and hand-placed species. Not approximated random dots.
