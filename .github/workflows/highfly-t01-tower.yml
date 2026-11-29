@@ -1,4 +1,4 @@
-name: HIGHFLY T0.1 — PHOENIX TOWER isolated lab
+name: HIGHFLY T0.2 — PHOENIX TOWER compact worlds
 on:
   push:
     branches: [experiment/phoenix-tower-t01-20261128]
@@ -7,6 +7,9 @@ on:
 permissions:
   contents: read
   actions: read
+  deployments: read
+  pages: write
+  id-token: write
 concurrency:
   group: highfly-t01-tower
   cancel-in-progress: false
@@ -53,13 +56,15 @@ jobs:
           test -s backup/play-p581.html
           test -s backup/highfly/living-p580/index.json
           jq -e '.population==1457 and (.regions|length)==8' backup/highfly/living-p580/index.json
-          HIGHFLY_PAGES_BASE=/HIGHFLY-FREE-FOUNDATION/preview-tower/ npm run build
+          HIGHFLY_PAGES_BASE=/HIGHFLY-FREE-FOUNDATION/preview-p55/ npm run build
           mkdir -p dist/highfly/regions dist/highfly/regions-p575 dist/highfly/p564-p575 dist/highfly/living-p580
           cp -a backup/highfly/regions/. dist/highfly/regions/
           cp -a backup/highfly/regions-p575/. dist/highfly/regions-p575/
           cp -a backup/highfly/p564-p575/. dist/highfly/p564-p575/
           cp -a backup/highfly/living-p580/. dist/highfly/living-p580/
           cp scripts/p560-android-lab.js dist/highfly/p560-android-lab.js
+          "$HIGHFLY_ICON_PYTHON" scripts/t02-compact-worlds.py
+          jq -e '.floorSize==4096 and (.floors|map(.seed))==[2,3]' dist/highfly/tower/release-t02.json
           python3 - <<'PY'
           from pathlib import Path
           s=Path('dist/index.html').read_text()
@@ -69,12 +74,22 @@ jobs:
           Path('dist/play-tower.html').write_text(s)
           PY
           test -s dist/play-tower.html
+          mkdir -p overlay/highfly
+          cp -a dist/assets overlay/
+          cp -a dist/highfly/tower overlay/highfly/
+          cp dist/play-tower.html overlay/
           grep -q 'uHFTowerFloor' dist/assets/*.js
           jq -e '.population==1457' dist/highfly/living-p580/index.json
       - uses: actions/upload-artifact@v4
         with:
           name: highfly-t01-tower-build
           path: dist/
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highfly-t02-tower-overlay
+          path: overlay/
           retention-days: 14
           if-no-files-found: error
   qa:
@@ -95,7 +110,7 @@ jobs:
           npm install --no-save playwright@1.56.1
           npx playwright install --with-deps chromium
           mkdir -p test-site/HIGHFLY-FREE-FOUNDATION
-          ln -s "$PWD/dist" test-site/HIGHFLY-FREE-FOUNDATION/preview-tower
+          ln -s "$PWD/dist" test-site/HIGHFLY-FREE-FOUNDATION/preview-p55
           python3 -m http.server 4173 --bind 127.0.0.1 --directory test-site >/tmp/hf-tower.log 2>&1 &
           node scripts/t01-tower-browser.mjs
       - uses: actions/upload-artifact@v4
@@ -105,4 +120,100 @@ jobs:
           path: |
             tower-qa.json
             tower-floor-*.png
+            tower-portal-*.png
           if-no-files-found: warn
+
+  publish:
+    needs: [package, qa]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    concurrency:
+      group: highfly-p555-pages
+      cancel-in-progress: false
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-t02-tower-overlay
+          path: overlay
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-t01-tower-qa
+          path: evidence
+      - name: Recover exact last successful published site, fail closed if unavailable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          jq -e '(.errors|length)==0 and ([.rows[].seed]==[2,3])' evidence/tower-qa.json
+          repo="$GITHUB_REPOSITORY"
+          sha=""
+          for dep in $(gh api "repos/$repo/deployments?environment=highfly-free-preview&per_page=30" --jq '.[].id'); do
+            status=$(gh api "repos/$repo/deployments/$dep/statuses?per_page=1" --jq '.[0].state // ""')
+            if [ "$status" = success ]; then
+              sha=$(gh api "repos/$repo/deployments/$dep" --jq .sha); break
+            fi
+          done
+          test -n "$sha"
+          id=""
+          for run in $(gh api "repos/$repo/actions/runs?head_sha=$sha&status=success&per_page=30" --jq '.workflow_runs[].id'); do
+            id=$(gh api "repos/$repo/actions/runs/$run/artifacts?per_page=100" --jq '[.artifacts[]|select(.expired==false and (.name|test("(^github-pages$|pages$)")))]|sort_by(.created_at)|last|.id // empty')
+            [ -z "$id" ] || break
+          done
+          test -n "$id"
+          gh api "repos/$repo/actions/artifacts/$id/zip" > previous.zip
+          unzip -q previous.zip -d previous
+          TAR=$(find previous -name artifact.tar -type f -print -quit)
+          test -n "$TAR"
+          mkdir site; tar -xf "$TAR" -C site
+          test -s site/index.html
+          BASE=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION
+          curl -fsSL "$BASE/?t02=$GITHUB_RUN_ID" -o live-index.html
+          cmp site/index.html live-index.html
+          verified=0
+          for version in p581 p582; do
+            if curl -fsSL "$BASE/preview-p55/play-$version.html?t02=$GITHUB_RUN_ID" -o "live-$version.html"; then
+              cmp "site/preview-p55/play-$version.html" "live-$version.html"
+              verified=1
+            fi
+          done
+          test "$verified" = 1
+          test -s site/preview-p55/world/core_h.bin
+          test -s site/preview-p55/highfly/regions-p575/asset-audit.json
+          test -s site/preview-p55/highfly/living-p580/index.json
+          test -s site/preview-p55/highfly/p560-android-lab.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,shutil
+          root=Path('site/preview-p55')
+          for p in Path('overlay').rglob('*'):
+              if not p.is_file():continue
+              dst=root/p.relative_to('overlay')
+              if dst.exists():
+                  assert hashlib.sha256(dst.read_bytes()).digest()==hashlib.sha256(p.read_bytes()).digest(),f'Protected file conflict: {dst}'
+                  continue
+              dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dst)
+          shutil.copy2('evidence/tower-qa.json',root/'highfly/tower/qa-t02.json')
+          PY
+          test "$(du -sb site | cut -f1)" -lt 950000000
+          touch site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: highfly-t02-tower-pages
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: highfly-t02-tower-pages
+      - name: Verify published experimental URL
+        run: |
+          set -euo pipefail
+          BASE=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION/preview-p55
+          for i in $(seq 1 20); do
+            if curl -fsSL "$BASE/highfly/tower/release-t02.json?v=$GITHUB_RUN_ID" | jq -e '.version=="T0.2" and .floorSize==4096' >/dev/null && curl -fsSL "$BASE/play-tower.html?v=$GITHUB_RUN_ID" -o /tmp/play-tower.html; then exit 0; fi
+            sleep 10
+          done
+          exit 1
