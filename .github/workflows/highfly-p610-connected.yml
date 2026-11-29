@@ -78,7 +78,7 @@ jobs:
           page.on('console',m=>{if(m.type()==='error'&&/shader|GL_INVALID|framebuffer/i.test(m.text()))shaderErrors.push(m.text())});
           page.on('pageerror',e=>errors.push(String(e)));
           page.on('console',m=>{if(m.text().startsWith('HF594_GATE')){stages.push(m.text());console.log(m.text())}});
-          let report={scope:'real two-page portal roundtrip; original R3 accelerated hfqa loading only, synthetic save in fresh browser; no Android hardware claim'};
+          let report={scope:'real three-world portal roundtrip; R3 accelerated hfqa loading, Athenaion software GPU fence and actual canvas readback, synthetic save; no Android hardware claim'};
           const snapshot=()=>page.evaluate(()=>{const g=window.__game;return {pos:g.player.pos.toArray(),health:g.player.health,xp:g.xp,appearance:window.__hero.appearance,coins:window.__highflyRpg.state.coins,items:window.__highflyRpg.state.items,slots:window.__highflyRpg.state.skillSlots,world:window.__hf594Arrival?.world,state:g.state,overlay:document.documentElement.classList.contains('hf594-transit')}});
           try{
             await page.addInitScript(()=>{if(location.pathname.endsWith('/play-p610.html')&&!localStorage.getItem('unsung-vale-save-v1')){
@@ -145,11 +145,18 @@ jobs:
             assert.equal(report.greeceIntegrity.modules.length,15);assert.ok(report.greeceIntegrity.eligible>0&&report.greeceIntegrity.flights>0);
             assert.ok(report.greeceIntegrity.samples.every(t=>Math.abs(t.y-t.detected)<.05));
             assert.equal(report.greece.coins,report.before.coins);assert.deepEqual(report.greece.items,report.before.items);assert.deepEqual(report.greece.appearance,report.before.appearance);assert.equal(report.greece.health,report.before.health);
-            await page.waitForFunction(()=>window.__MW.hfAvatar.frames>12,{},{timeout:180000});
+            // Render one full real scene frame, read back the actual WebGL canvas,
+            // then stop submitting frames so SwiftShader's compositor is not starved.
+            // All original scene modules, materials and the production post stay enabled.
+            const captured=await page.evaluate(()=>window.__hf610Capture());
+            assert.ok(captured.paused&&captured.submitted===captured.finished&&captured.width>0&&captured.height>0);
+            assert.ok(captured.png.startsWith('data:image/png;base64,'));
+            fs.writeFileSync('evidence/athenaion-portal.png',Buffer.from(captured.png.split(',')[1],'base64'));
+            report.greeceCapture={submitted:captured.submitted,finished:captured.finished,width:captured.width,height:captured.height,source:'actual WebGL canvas, synchronized GPU fence'};
             report.greecePortal=await page.evaluate(()=>{const sprites=[];window.__hf610Portal.traverse(o=>{if(o.material?.isSpriteMaterial)sprites.push({fog:o.material.fog})});return {sprites,gpu:window.__hfUniversal?.measure()}});
             assert.ok(report.greecePortal.sprites.length>0&&report.greecePortal.sprites.every(s=>s.fog===false),'Athenaion billboard fog incompatibility');
             assert.deepEqual(shaderErrors,[],'Athenaion shader regression');
-            await page.screenshot({path:'evidence/athenaion-portal.png',timeout:90000});
+            console.log('HF610_CAPTURE '+JSON.stringify(report.greeceCapture));
             await page.locator('#hf610-greek-gate').tap({timeout:90000});
             await page.waitForFunction(()=>window.__hf610Arrival==='floor_01',{},{timeout:540000});
             report.monolithReturn=await snapshot();
@@ -201,6 +208,10 @@ jobs:
           im=np.asarray(Image.open('evidence/floor-portal.png').convert('RGB'))
           h,w=im.shape[:2];crop=im[int(h*.3):int(h*.7),int(w*.35):int(w*.65)]
           assert crop.mean(axis=2).std()>5 and (crop.mean(axis=2)>25).mean()>.15
+          gr=np.asarray(Image.open('evidence/athenaion-portal.png').convert('RGB'))
+          gh,gw=gr.shape[:2];gc=gr[int(gh*.2):int(gh*.8),int(gw*.2):int(gw*.8)]
+          assert gc.mean(axis=2).std()>5 and (gc.mean(axis=2)>25).mean()>.15,'Athenaion canvas blank'
+          print('HF610 Greece canvas verified',gw,gh)
           print('HF610 preserved',len(d),'files')
           PY
           # Retire only P598's duplicate map after successful QA; keep P599 and R3.

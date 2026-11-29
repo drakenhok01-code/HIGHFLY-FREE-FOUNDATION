@@ -22,7 +22,39 @@ async function boot(){
  const MW={ctx,ready:false,modules:MODULE_ORDER,errors:[]};window.__MW=MW;
  const tick=await installAvatar(ctx,MW);e.ensurePatched();await buildPost(ctx);window.addEventListener('resize',()=>ctx.resize());
  document.getElementById('loading')?.remove();MW.ready=true;window.__READY=true;
- let last=performance.now(),frame=0;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;tick(dt);e.setTime(e.time+dt);if(frame++%12===0)e.lighting.update();ctx.render()}
+ // The real Android loop remains unchanged. The software CI renderer must not
+ // queue dozens of expensive frames while the browser is trying to capture one.
+ const qa=P.get('hfqa')==='1',gl=e.renderer.getContext();
+ let last=performance.now(),frame=0,pending=null,paused=false,capture=null,finished=0,submitted=0;
+ if(qa)window.__hf610Capture=()=>new Promise((resolve,reject)=>{
+  if(capture||paused){reject(Error('Capture already requested'));return}
+  capture={resolve,reject};
+ });
+ function loop(now){
+  requestAnimationFrame(loop);
+  if(qa&&pending){
+   const s=gl.clientWaitSync(pending,0,0);
+   if(s===gl.TIMEOUT_EXPIRED)return;
+   gl.deleteSync(pending);pending=null;
+   if(s===gl.WAIT_FAILED)throw Error('Athenaion GPU fence failed');
+   finished++;
+  }
+  if(qa&&paused)return;
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  tick(dt);e.setTime(e.time+dt);if(frame++%12===0)e.lighting.update();ctx.render();submitted++;
+  if(qa){
+   if(capture){
+    // Real production shaders and full scene: capture the canvas in the SAME
+    // render callback before preserveDrawingBuffer=false invalidates it.
+    const c=capture;capture=null;paused=true;
+    try{gl.finish();finished++;c.resolve({png:e.canvas.toDataURL('image/png'),submitted,finished,width:e.canvas.width,height:e.canvas.height,paused})}
+    catch(err){c.reject(err)}
+   }else{
+    pending=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
+    if(!pending){gl.finish();finished++}
+   }
+  }
+ }
  requestAnimationFrame(loop);
 }
 boot().catch(e=>{console.error(e);window.__RENDER_ERROR=String(e);document.getElementById('loading').textContent='No se pudo cargar Athenaion: '+e.message});
