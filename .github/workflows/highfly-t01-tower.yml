@@ -1,4 +1,4 @@
-name: HIGHFLY T0.2 — PHOENIX TOWER compact worlds
+name: HIGHFLY T0.2 R2 — PHOENIX TOWER compact worlds
 on:
   push:
     branches: [experiment/phoenix-tower-t01-20261128]
@@ -43,6 +43,8 @@ jobs:
           node --check scripts/t01-tower-browser.mjs
           node --check src/highfly/p555-region-runtime.mjs
           node --check scripts/f0-build.mjs
+          node --check scripts/p522-native-world-export.mjs
+          "$HIGHFLY_ICON_PYTHON" -m py_compile scripts/t02-compact-worlds.py
           node scripts/p581-reforged-policy.test.mjs
           node scripts/p582-surface-policy.test.mjs
           node scripts/p570-living-policy.test.mjs
@@ -50,7 +52,7 @@ jobs:
           node scripts/p568-resource-policy.test.mjs
           node scripts/p568-naval-policy.test.mjs
           node --test tests/p48-gear-stacking-frame.test.mjs tests/rpg-core.test.mjs tests/rpg-equipment.test.mjs
-      - name: Rebuild source with P580 integration and unchanged P575 terrain data
+      - name: Build T0.2 compact heightfields and two portal-linked floors
         run: |
           set -euo pipefail
           test -s backup/play-p581.html
