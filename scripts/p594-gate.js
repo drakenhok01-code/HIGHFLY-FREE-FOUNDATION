@@ -1,5 +1,5 @@
 // Shared transition bridge for approved R3 + approved compact floor.
-const KEY='hf594-dimensional-gate-v1',REGION='highfly-unsung-regional-resume-p581',NATIVE='highfly-unsung-resume-v1',RPG='highfly-rpg-f014-v1',APPEARANCE='hf-p580-appearance-v1',SAVE='unsung-vale-save-v1';
+const KEY='hf594-dimensional-gate-v1',REGION='highfly-unsung-regional-resume-p581',RPG='highfly-rpg-f014-v1',APPEARANCE='hf-p580-appearance-v1',SAVE='unsung-vale-save-v1';
 const q=new URLSearchParams(location.search),floor=location.pathname.includes('/floor01-p594/'),travel=q.get('hftravel'),qa=q.get('hfqa')==='1';
 const root=floor?new URL('../',location.href):new URL('./',location.href);
 const overlay=()=>document.documentElement.classList.add('hf594-transit'),reveal=()=>document.documentElement.classList.remove('hf594-transit');
@@ -37,14 +37,19 @@ async function start(){
     const token=record();if(!token||token.phase!=='floor')throw Error('No hay punto de regreso registrado');
     if(!safe(g)||Math.hypot(g.player.pos.x-107,g.player.pos.z-570)>18)return;
     g.player._hfProfessionSave?.(); // RPG mutations are already persisted by the real menu.
-    store({...token,phase:'return',vitals:vitals(g.player)});
+    store({...token,phase:'return',vitals:vitals(g.player)});log('floor-departing',{pos:snap(g.player)});
     b.disabled=true;overlay();location.replace(destination('play-p594.html','return'));
    }catch(e){fail(e)}
   };
   setInterval(()=>{b.hidden=!(record()?.phase==='floor'&&g.state==='playing'&&Math.hypot(g.player.pos.x-107,g.player.pos.z-570)<=18);b.disabled=!safe(g)},250);
   return;
  }
- const g=await wait(()=>window.__game?.player&&window.__ui&&window.__hfP555Regions&&window.__hfP521Resume&&window.__hero?.diagnostics&&window.__director&&window.__game,'Aetheria y regiones',480000);
+ let lastReady='';
+ const g=await wait(()=>{
+  const ready={player:!!window.__game?.player,ui:!!window.__ui,regions:Array.isArray(window.__hfP555Regions?.regions),hero:!!window.__hero?.diagnostics,director:!!window.__director,rpg:!!window.__highflyRpg};
+  const key=JSON.stringify(ready);if(key!==lastReady){lastReady=key;log('native-readiness',ready)}
+  return Object.values(ready).every(Boolean)&&window.__game;
+ },'Aetheria: requisitos individuales registrados',480000);
  const regions=window.__hfP555Regions;
  const origin=g.sites?.spawn??{x:-519,z:-70};
  // The first experimental gate is at the ORIGINAL mirador, outside the Guildhall regions.
@@ -54,9 +59,9 @@ async function start(){
  if(travel==='return'){
   const t=record();if(!t||t.phase!=='return'||!g.introSeen||inRegion(t.returnPos))throw Error('Punto de regreso nativo inválido');
   const p=t.returnPos,stamp=Date.now();
-  // Both native resume systems receive the identical safe position before play.
-  localStorage.setItem(NATIVE,JSON.stringify({v:1,pos:p,at:stamp}));
+  // P555 replaced P521 in R3. Restore only the current regional schema.
   localStorage.setItem(REGION,JSON.stringify({v:2,region:null,pos:p,at:stamp}));
+  if(read(localStorage,REGION)?.at!==stamp)throw Error('No se pudo confirmar el guardado regional');
   g.world.stream(p.x,p.z,6);
   if(!validGround(g,p))throw Error('La colisión del punto de regreso cambió');
   g.player.spawn(p.x,p.y,p.z,p.yaw);g.rig.snap(g.player);g.rig.yaw=p.yaw;g.player.grounded=true;
@@ -75,10 +80,12 @@ async function start(){
   try{
    const p=snap(g.player);
    if(!g.introSeen||!safe(g)||regions.busy||inRegion(p)||Math.hypot(p.x-nativeGate.x,p.z-nativeGate.z)>18)return;
-   if(!window.__hfP521Resume.save())throw Error('No se pudo guardar la posición de origen');
+   log('native-departing',{pos:p,region:null});
+   // P555 regional save: validated terrain and non-region bounds.
    g.player._hfProfessionSave?.();g.save();
    if(!read(localStorage,SAVE)?.intro)throw Error('Guardado nativo no confirmado');
    const stamp=Date.now();localStorage.setItem(REGION,JSON.stringify({v:2,region:null,pos:p,at:stamp}));
+   if(read(localStorage,REGION)?.at!==stamp)throw Error('No se pudo guardar la posición regional de origen');
    store({v:1,phase:'floor',returnPos:p,vitals:vitals(g.player),at:stamp});
    b.disabled=true;overlay();
    if(document.pointerLockElement)document.exitPointerLock?.();

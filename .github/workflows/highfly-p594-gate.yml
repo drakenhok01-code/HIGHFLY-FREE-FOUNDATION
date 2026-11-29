@@ -1,4 +1,4 @@
-name: HIGHFLY P5.9.4 — Dimensional Gate
+name: HIGHFLY P5.9.4 R2 — Dimensional Gate & protected Pages
 on:
   push:
     branches: [experiment/p590-monolith-ascension]
@@ -7,13 +7,16 @@ on:
 permissions:
   contents: read
   actions: read
+  deployments: read
+  pages: write
+  id-token: write
 concurrency:
   group: highfly-p594-gate
   cancel-in-progress: false
 jobs:
   travel:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -65,9 +68,15 @@ jobs:
             await page.goto(base+'play-p594.html?hfqa=1&hftime=dia',{waitUntil:'domcontentloaded',timeout:120000});
             await page.waitForFunction(()=>window.__hf594Gate?.world==='aetheria',{},{timeout:540000});
             console.log('HF594 native readiness passed');
-            await page.evaluate(()=>{const g=window.__game; if(!g.introSeen)throw Error('synthetic intro save not loaded');g.start()});
+            await page.evaluate(()=>{
+              const g=window.__game;if(!g.introSeen)throw Error('synthetic intro save not loaded');
+              // Same native checkpoint spawn as Start, on isolated test profile only.
+              g.respawnAtCheckpoint();
+              const lock=g.input.lockPointer;g.input.lockPointer=()=>{};try{g.start()}finally{g.input.lockPointer=lock}
+            });
             await page.waitForFunction(()=>window.__game.state==='playing'&&window.__game.player.grounded&&!window.__hfP555Regions.busy,{},{timeout:120000});
-            await page.locator('#hf594-gate').waitFor({state:'visible',timeout:60000});
+            await page.waitForFunction(()=>{const b=document.querySelector('#hf594-gate');return b&&!b.hidden&&!b.disabled},{},{timeout:90000});
+            console.log('HF594 native portal active');
             report.before=await snapshot();
             await page.screenshot({path:'evidence/aetheria-portal.png',timeout:60000});
             await page.locator('#hf594-gate').tap({timeout:60000});
@@ -77,6 +86,7 @@ jobs:
             assert.equal(report.floor.state,'playing');assert.equal(report.floor.overlay,false);
             assert.equal(report.floor.coins,report.before.coins);assert.deepEqual(report.floor.items,report.before.items);assert.deepEqual(report.floor.slots,report.before.slots);assert.deepEqual(report.floor.appearance,report.before.appearance);assert.equal(report.floor.xp,report.before.xp);
             await page.screenshot({path:'evidence/floor-portal.png',timeout:60000});
+            await page.waitForFunction(()=>{const b=document.querySelector('#hf594-gate');return b&&!b.hidden&&!b.disabled},{},{timeout:90000});
             await page.locator('#hf594-gate').tap({timeout:60000});
             await page.waitForFunction(()=>location.pathname.endsWith('/play-p594.html')&&window.__hf594Arrival?.world==='aetheria',{},{timeout:540000});
             report.after=await snapshot();
@@ -89,7 +99,7 @@ jobs:
             report.success=true;
           }catch(e){
             report.failure=String(e);
-            report.context=await page.evaluate(()=>({url:location.href,stage:window.__hf594Stage,game:window.__game?.state,boot:window.__boot,hero:!!window.__hero,regions:!!window.__hfP555Regions,director:!!window.__director,ui:!!window.__ui,intro:window.__game?.introSeen,token:sessionStorage.getItem('hf594-dimensional-gate-v1')})).catch(()=>null);
+            report.context=await page.evaluate(()=>({url:location.href,stage:window.__hf594Stage,game:window.__game?.state,boot:window.__boot,hero:!!window.__hero?.diagnostics,regions:!!window.__hfP555Regions,rpg:!!window.__highflyRpg,player:window.__game?.player?.pos?.toArray(),gate:window.__hf594Gate,director:!!window.__director,ui:!!window.__ui,intro:window.__game?.introSeen,token:sessionStorage.getItem('hf594-dimensional-gate-v1')})).catch(()=>null);
             await page.screenshot({path:'evidence/failure.png',timeout:15000}).catch(()=>{});throw e
           }finally{fs.writeFileSync('evidence/roundtrip.json',JSON.stringify({...report,errors,stages},null,2));console.log('HF594_ROUNDTRIP '+JSON.stringify({...report,errors,stages}));await browser.close()}
           JS
@@ -104,3 +114,116 @@ jobs:
           path: site/
           retention-days: 14
           if-no-files-found: error
+
+  publish:
+    needs: travel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: highfly-p555-pages
+      cancel-in-progress: false
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-p594-connected-site
+          path: candidate
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-p594-roundtrip-evidence
+          path: evidence
+      - name: Append only validated files to exact latest published site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          jq -e '.success==true and (.errors|length)==0 and .floor.world=="floor_01" and .after.world=="aetheria" and .before.coins==.after.coins and .after.overlay==false' evidence/roundtrip.json
+          repo="$GITHUB_REPOSITORY"
+          sha=""
+          for dep in $(gh api "repos/$repo/deployments?environment=highfly-free-preview&per_page=30" --jq '.[].id'); do
+            status=$(gh api "repos/$repo/deployments/$dep/statuses?per_page=1" --jq '.[0].state // ""')
+            if [ "$status" = success ]; then
+              sha=$(gh api "repos/$repo/deployments/$dep" --jq .sha); break
+            fi
+          done
+          test -n "$sha"
+          id=""
+          for run in $(gh api "repos/$repo/actions/runs?head_sha=$sha&status=success&per_page=30" --jq '.workflow_runs[].id'); do
+            id=$(gh api "repos/$repo/actions/runs/$run/artifacts?per_page=100" --jq '[.artifacts[]|select(.expired==false and (.name|test("(^github-pages$|pages$)")))]|sort_by(.created_at)|last|.id // empty')
+            [ -z "$id" ] || break
+          done
+          test -n "$id"
+          gh api "repos/$repo/actions/artifacts/$id/zip" > previous.zip
+          unzip -q previous.zip -d previous
+          TAR=$(find previous -name artifact.tar -type f -print -quit)
+          test -n "$TAR"
+          mkdir site; tar -xf "$TAR" -C site
+          BASE=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION
+          curl -fsSL "$BASE/?verify=$GITHUB_RUN_ID" -o live-index.html
+          cmp site/index.html live-index.html
+          curl -fsSL "$BASE/preview-p55/play-p581.html?verify=$GITHUB_RUN_ID" -o live-p581.html
+          cmp site/preview-p55/play-p581.html live-p581.html
+          cmp candidate/preview-p55/play-p581.html site/preview-p55/play-p581.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,shutil,json
+          root=Path('site/preview-p55');src=Path('candidate/preview-p55')
+          digest=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          for folder in ['assets','world','models','animation','highfly']:
+              d=src/folder
+              if not d.exists():continue
+              for p in d.rglob('*'):
+                  if not p.is_file():continue
+                  dst=root/p.relative_to(src)
+                  if dst.exists():
+                      assert digest(dst)==digest(p),f'Protected dependency conflict: {dst}'
+                  else:
+                      dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dst)
+          for rel in ['play-p594.html','floor01-p594']:
+              p=src/rel
+              assert p.exists(),rel
+              rows=[p] if p.is_file() else [x for x in p.rglob('*') if x.is_file()]
+              for f in rows:
+                  dst=root/f.relative_to(src)
+                  assert not dst.exists() or digest(dst)==digest(f),f'Protected file conflict: {dst}'
+                  if not dst.exists():
+                      dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(f,dst)
+          assert digest(root/'play-p581.html')==digest(src/'play-p581.html')
+          rel=root/'highfly/release-p594.json'
+          release=json.loads(rel.read_text());assert release['revision']==2
+          release['roundtripValidated']=True
+          rel.write_text(json.dumps(release,indent=2))
+          PY
+          test "$(du -sb site | cut -f1)" -lt 950000000
+          touch site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: highfly-p594-r2-pages
+          path: site
+      - name: Wait for Pages artifact index
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 40); do
+            N=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name=="highfly-p594-r2-pages" and .expired==false)] | length' 2>/dev/null || echo 0)
+            if [ "$N" = 1 ]; then sleep 20; exit 0; fi
+            sleep 6
+          done
+          exit 1
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: highfly-p594-r2-pages
+      - name: Verify new public links and stable page
+        run: |
+          set -euo pipefail
+          BASE=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION/preview-p55
+          for i in $(seq 1 20); do
+            if curl -fsSL "$BASE/highfly/release-p594.json?v=$GITHUB_RUN_ID" | jq -e '.version=="5.9.4" and .revision==2 and .roundtripValidated==true' >/dev/null && curl -fsSL "$BASE/play-p594.html?v=$GITHUB_RUN_ID" -o /tmp/p594.html && curl -fsSL "$BASE/floor01-p594/index.html?v=$GITHUB_RUN_ID" -o /tmp/floor.html && curl -fsSL "$BASE/play-p581.html?v=$GITHUB_RUN_ID" -o /tmp/stable.html && cmp /tmp/stable.html candidate/preview-p55/play-p581.html; then exit 0; fi
+            sleep 10
+          done
+          exit 1
