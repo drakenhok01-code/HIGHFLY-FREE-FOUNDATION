@@ -18,7 +18,13 @@ export async function greekStart(){
  const g=window.__game,p=g.player,t=read();
  const apply=v=>{if(!v)return;for(const [key,max,source] of [['health','healthMax','health'],['stamina','staminaMax','stamina'],['_hfMana','_hfManaMax','mana']])if(Number.isFinite(v[source])&&Number.isFinite(p[max]))p[key]=Math.min(p[max],v[source])};
  if(q.get('hftravel')==='greece'){if(!t||t.phase!=='greece')throw Error('Missing Greek token');apply(t.vitals)}
- window.__hf610Portal=installEpicPortal(g,a.portalPos,'MONOLITH');window.__hf610Arrival='floor_02';document.documentElement.classList.remove('hf594-transit');
+ window.__hf610Portal=installEpicPortal(g,a.portalPos,'MONOLITH');
+ // Athenaion replaces Three's fog vertex chunk with an expression referencing
+ // transformed, which SpriteMaterial does not define. This UI billboard should
+ // be fog-independent; keep atmosphere on the surrounding 3D architecture.
+ if(!window.__hf610Portal)throw Error('Missing Athenaion portal');
+ window.__hf610Portal.traverse(o=>{if(o.material?.isSpriteMaterial){o.material.fog=false;o.material.needsUpdate=true}});
+ window.__hf610Arrival='floor_02';document.documentElement.classList.remove('hf594-transit');
  const b=button('✦ Portal · Volver a Monolith',72);
  setInterval(()=>{b.hidden=!(read()?.phase==='greece'&&g.state==='playing'&&Math.hypot(p.pos.x-a.portalPos.x,p.pos.z-a.portalPos.z)<18);b.disabled=!p.grounded||p.state!=='move'},250);
  b.onclick=()=>{if(!p.grounded||!read())return;save({phase:'return',vitals:{health:p.health,stamina:p.stamina,mana:p._hfMana}});document.documentElement.classList.add('hf594-transit');location.replace(url(root,'floor01-p599/tower-p610.html',q,'greek-return'))};

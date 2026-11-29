@@ -145,6 +145,10 @@ jobs:
             assert.equal(report.greeceIntegrity.modules.length,15);assert.ok(report.greeceIntegrity.eligible>0&&report.greeceIntegrity.flights>0);
             assert.ok(report.greeceIntegrity.samples.every(t=>Math.abs(t.y-t.detected)<.05));
             assert.equal(report.greece.coins,report.before.coins);assert.deepEqual(report.greece.items,report.before.items);assert.deepEqual(report.greece.appearance,report.before.appearance);assert.equal(report.greece.health,report.before.health);
+            await page.waitForFunction(()=>window.__MW.hfAvatar.frames>12,{},{timeout:180000});
+            report.greecePortal=await page.evaluate(()=>{const sprites=[];window.__hf610Portal.traverse(o=>{if(o.material?.isSpriteMaterial)sprites.push({fog:o.material.fog})});return {sprites,gpu:window.__hfUniversal?.measure()}});
+            assert.ok(report.greecePortal.sprites.length>0&&report.greecePortal.sprites.every(s=>s.fog===false),'Athenaion billboard fog incompatibility');
+            assert.deepEqual(shaderErrors,[],'Athenaion shader regression');
             await page.screenshot({path:'evidence/athenaion-portal.png',timeout:90000});
             await page.locator('#hf610-greek-gate').tap({timeout:90000});
             await page.waitForFunction(()=>window.__hf610Arrival==='floor_01',{},{timeout:540000});
@@ -199,7 +203,7 @@ jobs:
           assert crop.mean(axis=2).std()>5 and (crop.mean(axis=2)>25).mean()>.15
           print('HF610 preserved',len(d),'files')
           PY
-          # Retire only P597's old duplicate map after successful QA; keep P598 and R3.
+          # Retire only P598's duplicate map after successful QA; keep P599 and R3.
           python3 - <<'PY'
           from pathlib import Path
           import shutil
