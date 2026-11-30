@@ -1,0 +1,103 @@
+name: HIGHFLY P6.3.0 R4 — persistent NPC and portal visibility
+on:
+  push:
+    branches: [experiment/p630-suprema-apex]
+    paths: ['.github/workflows/highfly-p630-r4.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: highfly-p555-pages
+  cancel-in-progress: false
+jobs:
+  repair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore exact deployed APEX R3 and patch Aetheria only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15396178222/zip" > approved.zip
+          echo '588553cf98606e894eeddebc23c42d39b20c60cd52ce6ba4a18ed6393634b327  approved.zip' | sha256sum -c -
+          unzip -q approved.zip -d approved
+          mkdir site
+          tar -xf approved/artifact.tar -C site
+          node --check scripts/p630-runtime-r4.js
+          node --check scripts/p630-gate-r4.js
+          node --check scripts/p630-r4-visibility.mjs
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json,shutil
+          root=Path('site');base=root/'preview-p55'
+          before={str(p):hashlib.file_digest(p.open('rb'),'sha256').hexdigest() for p in root.rglob('*') if p.is_file()}
+          entry=base/'play-p630.html';s=entry.read_text()
+          assert s.count('./highfly/p630-gate.js')==1
+          entry.write_text(s.replace('./highfly/p630-gate.js','./highfly/p630-gate-r4.js'))
+          for name in ['runtime','gate']:
+              shutil.copyfile('scripts/p630-'+name+'-r4.js',base/('highfly/p630-'+name+'-r4.js'))
+          assert all(hashlib.file_digest(Path(p).open('rb'),'sha256').hexdigest()==h for p,h in before.items() if p!=str(entry))
+          print('R4 preserved original files',len(before)-1)
+          PY
+          payload=$(find site -type f -printf '%s\n' | awk '{sum+=$1} END {printf "%.0f\n",sum}')
+          test "$payload" -lt 1000000000
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Persistent native render submissions after 26 seconds
+        run: |
+          set -euo pipefail
+          mkdir -p evidence test-site
+          ln -s "$PWD/site" test-site/HIGHFLY-FREE-FOUNDATION
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory test-site >evidence/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/play-p630.html -o /tmp/p630-r4
+          node scripts/p630-r4-visibility.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-p630-r4-visibility
+          path: evidence/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: highfly-p630-r4-pages
+          path: site
+      - name: Wait for Pages artifact index
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          consecutive=0
+          for attempt in $(seq 1 60); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name=="highfly-p630-r4-pages" and .expired==false)] | length' 2>/dev/null || echo 0)
+            if [ "$n" = 1 ]; then
+              consecutive=$((consecutive+1))
+              if [ "$consecutive" -ge 3 ]; then exit 0; fi
+            else consecutive=0; fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: highfly-p630-r4-pages
+      - name: Verify public bytes
+        run: |
+          set -euo pipefail
+          base=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION
+          for p in preview-p55/play-p630.html preview-p55/highfly/p630-gate-r4.js preview-p55/highfly/p630-runtime-r4.js preview-p55/floor01-p599/tower-p630.html preview-p55/floor02-p630/index.html; do
+            curl -fsSL --retry 12 --retry-delay 5 "$base/$p?v=$GITHUB_RUN_ID" -o /tmp/apex-live
+            cmp /tmp/apex-live "site/$p"
+          done
