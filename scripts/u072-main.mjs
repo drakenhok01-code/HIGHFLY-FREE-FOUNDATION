@@ -12,7 +12,7 @@ try{
  const water=new Water(pipe,terrain);pipe.sceneT.add(water.group);
  const data=await buildGreek(pipe,terrain,stage);window.__hfU072={data,pipe,terrain,times,ready:false};
  const additions=await complete(pipe,terrain,data,stage);console.log('U072_COMPLETE '+JSON.stringify(additions.counts));if(additions.counts.falls<1||additions.counts.banners+additions.counts.urns+additions.counts.braziers<1)throw Error('Complete scene missing features');
- await stage('Personaje y física');const actor=await avatar(pipe,data);pipe.scene.updateMatrixWorld(true);pipe.sceneT.updateMatrixWorld(true);
+ await stage('Personaje y física');const actor=await avatar(pipe,data);window.__hfApex={world:'athenaion',engine:'Unsung Pipeline',measure:()=>({pixels:window.__hfAndroidPixels?.measure(),culling:data.cullStats()})};pipe.scene.updateMatrixWorld(true);pipe.sceneT.updateMatrixWorld(true);
  const governor=new Governor(pipe);governor.min=.80;governor.setLimits(1,qa?0:60);
  if(qa)pipe.setRenderScale(1);
  const px=new URLSearchParams(location.search);if(!px.has('hfpx'))px.set('hfpx',qa?'mid':'sharp');
@@ -26,7 +26,7 @@ try{
  if(qa){
   data.setLodEnabled(false);render(1/60);await gpuWait();render(1/60);await gpuWait();const baseline={...stats.scene};data.setLodEnabled(true);render(1/60);await gpuWait();render(1/60);await gpuWait();const optimized={...stats.scene};if(optimized.triangles>baseline.triangles)throw Error('LOD increased triangle count');console.log('U072_LOD_AB '+JSON.stringify({baseline,optimized,lod:data.cullStats()}));const ms=[];for(let i=0;i<3;i++){const t=performance.now();render(1/60);await gpuWait();ms.push(performance.now()-t)}
   render(1/60);gl.finish();const png=canvas.toDataURL('image/png');await gpuWait();
-  const material=data.materialStats();if(material.sculptMasks<1)throw Error('Missing native sculpt mask materials');console.log('U072_SCULPT_MASKS '+JSON.stringify(material));const walk=data.walkProbe();window.__hfU072.report={ms,walk,stats,complete:additions.counts,lodAB:{baseline,optimized},groups:data.groups,solids:data.solids,times,png,world:data.adapter.worldId,renderer:'Unsung Pipeline',terrain:'Unsung CDLOD',water:'Unsung Water',size:[canvas.width,canvas.height],pixels:pixel.measure(),culling:data.cullStats(),material:data.materialStats()};paused=true;
+  const material=data.materialStats();if(material.sculptMasks<1)throw Error('Missing native sculpt mask materials');console.log('U072_SCULPT_MASKS '+JSON.stringify(material));const walk=data.walkProbe();if(!walk.edges?.length||!walk.edges.every(x=>x.ok))throw Error('Lateral stair recovery failed');window.__hfU072.report={ms,walk,stats,complete:additions.counts,lodAB:{baseline,optimized},groups:data.groups,solids:data.solids,times,png,world:data.adapter.worldId,renderer:'Unsung Pipeline',terrain:'Unsung CDLOD',water:'Unsung Water',size:[canvas.width,canvas.height],pixels:pixel.measure(),culling:data.cullStats(),material:data.materialStats()};paused=true;
  }else{
   function loop(now){requestAnimationFrame(loop);const elapsed=Math.min(.15,(now-previous)/1000);previous=now;let left=elapsed;while(left>0){const dt=Math.min(left,1/60);actor.tick(dt);left-=dt}
    if(pending){const s=gl.clientWaitSync(pending,0,0);if(s===gl.TIMEOUT_EXPIRED)return;if(s===gl.WAIT_FAILED){gl.deleteSync(pending);pending=null;console.error('GPU fence failed');return}gl.deleteSync(pending);pending=null;stats.completed++}
