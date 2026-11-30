@@ -1,0 +1,18 @@
+# HIGHFLY · MODO LEON · UNIVERSAL SUPREMA ENGINE — bitácora
+2026-11-30. Reuse first, código propio, no copiar Arkenfall (licencia no confirmada).
+## Regla para futuros mapas
+Un solo motor: Unsung Pipeline/Terrain CDLOD/Water/Sky/iluminación/Player/CollisionWorld/Governor. El donante sólo aporta datos y generadores de geometría, alturas, materiales, huellas, slots y POI. No importar su Engine/Pipeline. WorldDefinition/WorldAdapter versionados, semilla, límites, unidades, física y navegación independientes, recursos con licencias MIT/BSD/Apache/CC0 verificadas; KayKit SOURCE privado.
+## Evidencia
+- Athenaion MIT 9b8bd23b39c458a50fb1201037360047781c45b5; Unsung MIT 9f61b0d80b18c6cf661f72372545b3f9214fb455; Monolith MIT 02dbcd3e790c21861dfecb47f4d9e23cccee35ec.
+- P614 híbrido run 46343990210, Pages backup 15344083289: 16.460.510 tris/1156 calls, mediana GPU fence 22147.6 ms software; Samsung reportado ~15 FPS.
+- U071 run 46416825783, standalone 15377221973, evidence 15376308107: 7 módulos arquitectónicos, 772 colliders elegibles, 8.776.802 tris/359 calls/350 terrain patches, 2608.1 ms software. Caminata física de ~6 m inferior ida/vuelta aprobada, no toda la escalera.
+- U071 publicado run 46420283862, Pages exacto 15378168948, evidence 15379430291: mediana 2169.3 ms software 900x420, 0 errores y recursos faltantes, 100 archivos idénticos compartidos, 55.288.520 bytes ahorrados, 5771 archivos anteriores intactos, payload 997.475.378 bytes; TAR 1.002.045.440. Usuario confirmó jugable pero pixelado, faltan cascadas/adornos, colisiones parciales, desconectado del RPG. No se obtuvo FPS real ni se pudo abrir video.
+## Pipeline de migración
+1. Pin y licencia; backup exacto. Alturas del donante precalculadas offline con heightAt y datos erosionados. Unsung CDLOD con misma cuadrícula en shader y CPU. U071 core 2048m/1024 muestras, región 16384m/1024: precisión limitada; conservar overhangs como mallas aparte.
+2. Agua Unsung con ondas precalculadas, no FFT vivo. Sky cache, sombras estáticas y cercanas, P504 HDR compacto con fallback, TAA 5 taps, bloom compacto, P505 diagnóstico. P498 resolución física, no confundir CSS con framebuffer ni duplicar DPR. Gobernador independiente.
+3. Adaptar materiales originales a iluminación nativa: mapas UV, tintes de vértice, aux/AO según semántica, microdetalle horneado, instancing y LOD por distancia. No confundir tintes provisionales con paridad artística.
+4. Separar colisión de LOD visual; decodificar posiciones int16 normalizadas a Float32 antes de transformar matriz. Superficies de escaleras/puentes/muelles propias, evitar override global en pisos apilados. Ensayar cápsula real, no sólo raycast. Colisión de instancias pendiente.
+5. QA comparativa a igual resolución/efectos/vista; tiempos GPU fence, p50/p95, llamadas, tris, memoria, carga. No proyectar FPS de SwiftShader a Android. Presupuesto 3–5M y 50–60 FPS S23 objetivo, no alcanzado. Reincorporar cascadas, flora, banderas, clima y portales por capas con pruebas.
+6. Pages: compartir datos sólo si SHA256 y tamaño idénticos, rutas relativas exactas. Diferenciar payload de TAR; no superar 1 GB de archivos publicados. Backup antes de retirar lab, redirigir URL vieja, preservar mundos conectados. Probar Chromium desde ruta final, recursos, captura, física, verificar bytes públicos.
+## U072 pendiente de CI
+P498 mid por defecto, hfpx css/mid/sharp/native; escala .70–.90, sombras 768/1536, mapas y tintes originales cuando disponibles, tile de piedra, culling de instancias estáticas, decodificación de colliders. Falta paridad de materiales, full traversals, instancias físicas, cascadas/flora/ornamentos, RPG y portales. No afirmar métricas nuevas hasta CI. U071 archivo exacto preservado.
