@@ -26,3 +26,40 @@ for(const a of report){const p=path.resolve(dst,a.target);if(!p.startsWith(root+
 console.log('U072_SHARED '+JSON.stringify({saved,files:report.length,preserved:before.size,largest:report.sort((a,b)=>b.bytes-a.bytes).slice(0,6)}));
 
 const r=path.join(root,'preview-p55'),at=f=>path.join(r,f);const aether=fs.readFileSync(at('play-p599.html'),'utf8'),mono=fs.readFileSync(at('floor01-p599/index.html'),'utf8');if(!aether.includes('p599-gate.js')||!mono.includes('p599-gate.js'))throw Error('P599 clean base not found');fs.writeFileSync(at('play-p630.html'),aether.replace('./highfly/p599-gate.js','./highfly/p630-gate.js'));fs.writeFileSync(at('floor01-p599/tower-p630.html'),mono.replace('../highfly/p599-gate.js','../highfly/p630-gate.js'));for(const n of ['gate','travel','runtime'])fs.copyFileSync('scripts/p630-'+n+'.js',at('highfly/p630-'+n+'.js'));fs.writeFileSync(at('highfly/release-p630.json'),JSON.stringify({version:'6.3.0',base:'P5.9.9',backup:15390815114,worlds:['aetheria','floor_01','floor_02'],status:'pilot'},null,2));
+
+// Pages storage guard: retire only the superseded, failed-to-run-well P614 Greece
+// experiment, already preserved byte-for-byte in immutable Pages artifact 15390815114.
+// Never change P620, P599, P581 or any shared generated data.
+const payload=()=>[...files(root)].reduce((n,f)=>n+fs.statSync(f).size,0);
+const archived=[];let reclaimed=0;
+if(payload()>=999000000){
+ const retired=at('floor02-p614'),entry=path.join(retired,'index.html');
+ const sharedTargets=new Set();
+ for(const manifest of [...files(root)].filter(f=>path.basename(f)==='shared-assets.json')){
+  const info=JSON.parse(fs.readFileSync(manifest,'utf8'));
+  for(const f of info.files??[]){if(typeof f.target==='string')sharedTargets.add(path.resolve(path.dirname(manifest),f.target))}
+ }
+ const redirect=(f,to)=>{
+  archived.push({path:posix(path.relative(root,f)),sha256:hash(f),bytes:fs.statSync(f).size});
+  fs.writeFileSync(f,'<!doctype html><meta charset="utf-8"><script>location.replace('+JSON.stringify(to)+'+location.search+location.hash)</script>');
+ };
+ const oldSize=payload();
+ // Only executable bundles of obsolete Greece; leave generated data, manifests,
+ // textures and all assets that are targets of any deduplication reference intact.
+ const assetDir=path.join(retired,'assets');
+ if(fs.existsSync(assetDir)&&fs.existsSync(entry)){
+  const bundles=[...files(assetDir)].filter(f=>/\.(js|css|map)$/i.test(f)&&!sharedTargets.has(f));
+  for(const f of bundles){archived.push({path:posix(path.relative(root,f)),sha256:hash(f),bytes:fs.statSync(f).size});fs.unlinkSync(f)}
+  redirect(entry,'../floor02-p620/index.html');
+  redirect(at('play-p614.html'),'play-p620.html');
+  redirect(at('floor01-p599/tower-p614.html'),'tower-p620.html');
+ }
+ reclaimed=oldSize-payload();
+ // Confirm that all known shared targets and all other old files still match.
+ const allowed=new Set(archived.map(a=>path.join(root,a.path)));
+ for(const [f,h] of before)if(!allowed.has(f)&&(!fs.existsSync(f)||hash(f)!==h))throw Error('Unexpected old file change '+f);
+ for(const f of sharedTargets)if(!fs.existsSync(f))throw Error('Shared asset lost '+f);
+ fs.writeFileSync(at('highfly/p630-retired-p614.json'),JSON.stringify({backupArtifact:15390815114,reason:'Pages quota; obsolete P614 experiment only',reclaimed,archived},null,2));
+}
+console.log('P630_QUOTA '+JSON.stringify({payload:payload(),reclaimed,archived:archived.length}));
+if(payload()>=1000000000)throw Error('Pages size guard: no further retirement authorized');
