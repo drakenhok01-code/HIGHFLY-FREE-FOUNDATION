@@ -75,6 +75,31 @@ jobs:
               for p in retired.rglob('*'):
                   if p.is_file() and p.name not in ['index.html','shared-assets.json'] and p.resolve() not in shared:
                       archived.append(str(p));p.unlink()
+          # P610–P613 are superseded hybrid Greece experiments, NOT current releases.
+          # Keep their data and every shared target. Archive only their obsolete executable
+          # bundles, redirect all three old entry points to the last tested NEXUS.
+          retired_entries=[]
+          for version in ['610','611','612','613']:
+              if size()<997000000:break
+              floor=b/('floor02-p'+version)
+              entries=[(floor/'index.html','../floor02-p630/index.html'),(b/('play-p'+version+'.html'),'play-p640.html'),(b/'floor01-p599'/('tower-p'+version+'.html'),'tower-p640.html')]
+              if not all(p.is_file() for p,_ in entries):continue
+              assets=floor/'assets'
+              candidates=[p for p in assets.rglob('*') if p.is_file() and p.suffix in ('.js','.css','.map') and p.resolve() not in shared]
+              if not candidates:continue
+              # Never remove a bundle directly referenced by another retained entry.
+              external=[p.read_text(errors='replace') for p in b.rglob('*.html') if not p.is_relative_to(floor) and p not in [e for e,_ in entries]]
+              candidates=[p for p in candidates if not any(p.name in s for s in external)]
+              if not candidates:continue
+              for p in candidates:
+                  archived.append(str(p));retired_entries.append({'path':str(p.relative_to(root)),'sha256':digest(p),'bytes':p.stat().st_size});p.unlink()
+              for p,target in entries:
+                  archived.append(str(p));retired_entries.append({'path':str(p.relative_to(root)),'sha256':digest(p),'bytes':p.stat().st_size,'redirect':target})
+                  p.write_text('<!doctype html><meta charset="utf-8"><script>location.replace('+json.dumps(target)+'+location.search+location.hash)</script>')
+              print('P650 retired hybrid preview',version,'remaining payload',size())
+          assert all(p.exists() for p in shared) if 'shared' in locals() else True
+          if retired_entries:
+              (b/'highfly/p650-retired-previews.json').write_text(json.dumps({'backupArtifact':15407594023,'entries':retired_entries},indent=2))
           assert all(p.exists() and digest(p)==h for p,h in old.items() if str(p) not in archived)
           print('P650 preserved',len(old)-len(archived),'files; archived superseded P614',len(archived),'payload',size())
           PY
