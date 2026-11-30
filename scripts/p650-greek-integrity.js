@@ -13,11 +13,43 @@ export function installGreekIntegrity(g,data){
  const slope=(z)=>top+(foot-top)*Math.max(0,Math.min(1,(z-z0)/(z1-z0)));
  const inside=(x,z,margin=.15)=>Math.abs(x-X)<=hw-margin&&z>=z0-.22&&z<=z1+.35;
  const surface=(x,z)=>inside(x,z)?slope(z):null;
- let removed=0,filtered=0,recoveries=0,landingRemoved=0;
+ let removed=0,filtered=0,recoveries=0,landingRemoved=0,passageMeshes=0,passageFaces=0,passageFragments=0;
+ // R6 contact evidence: a long wall collider crosses the level-2 bastion corridor.
+ // Identify by actual world vertices, not a mutable BVH array index. Cut a local opening,
+ // preserving the remainder of each triangle even when its vertices lie far outside.
+ const obstruction=grand.segs.find(s=>s.bastion&&Math.abs(s.y0-20.7)<.04&&Math.abs(s.z0-53.91)<.1);
+ if(!obstruction)throw Error('R6 bastion geometry changed');
+ const fingerprint=[[-158.752,22.25,62.188],[28.633,22.25,59.817],[28.428,22.25,54.701]];
+ const bounds=[{axis:0,value:grand.x-3.65,sign:1},{axis:0,value:grand.x+3.65,sign:-1},{axis:1,value:obstruction.y0-.48,sign:1},{axis:1,value:obstruction.y0+2.45,sign:-1},{axis:2,value:obstruction.z0-.75,sign:1},{axis:2,value:obstruction.z1+.75,sign:-1}];
+ const vAt=(p,i)=>[p.getX(i),p.getY(i),p.getZ(i)];
+ function hasFingerprint(p){
+  let mask=0;for(let i=0;i<p.count&&mask!==7;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);for(let j=0;j<3;j++){if(mask&(1<<j))continue;const f=fingerprint[j];if(Math.abs(x-f[0])<.055&&Math.abs(y-f[1])<.055&&Math.abs(z-f[2])<.055)mask|=1<<j}}return mask===7;
+ }
+ function cutPolygon(poly,plane){
+  const inside=[],outside=[],dist=v=>(v[plane.axis]-plane.value)*plane.sign;
+  for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],da=dist(a),db=dist(b),ina=da>=-1e-7,inb=db>=-1e-7;
+   (ina?inside:outside).push(a);
+   if(ina!==inb){const t=da/(da-db),v=a.map((x,k)=>x+(b[k]-x)*t);inside.push(v);outside.push(v)}
+  }return {inside,outside};
+ }
+ function cutTriangle(v){
+  let p=v;const outside=[];
+  for(const plane of bounds){if(p.length<3)break;const split=cutPolygon(p,plane);if(split.outside.length>=3)outside.push(split.outside);p=split.inside}
+  return p.length>=3?outside:null
+ }
+ function openPassage(geo){
+  const p=geo.attributes.position;if(!p||!hasFingerprint(p))return geo;
+  const idx=geo.index,count=idx?.count??p.count,xyz=[];let n=0,fragments=0;
+  const emit=(a,b,c)=>{const u=b.map((x,i)=>x-a[i]),v=c.map((x,i)=>x-a[i]);const area=Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]);if(area>1e-7){xyz.push(...a,...b,...c);return 1}return 0};
+  for(let i=0;i<count;i+=3){const tri=[0,1,2].map(j=>vAt(p,idx?idx.getX(i+j):i+j)),parts=cutTriangle(tri);if(parts===null){emit(...tri);continue}n++;for(const poly of parts)for(let j=1;j<poly.length-1;j++)fragments+=emit(poly[0],poly[j],poly[j+1])}
+  if(!n)throw Error('Matched obstruction but passage did not intersect');
+  const out=new geo.constructor();out.setAttribute('position',new p.constructor(new Float32Array(xyz),3));geo.dispose();passageMeshes++;passageFaces+=n;passageFragments+=fragments;removed+=n;
+  console.info('P650_BASTION_OPEN '+JSON.stringify({n,fragments,opening:bounds}));return out;
+ }
  const landings=grand.segs.filter(s=>s.kind!=='flight');
  const onLandingSlab=(pos,ids)=>landings.some(s=>ids.every(j=>Math.abs(pos.getX(j)-grand.x)<=s.w/2+.12&&pos.getZ(j)>=s.z0-.18&&pos.getZ(j)<=s.z1+.18&&pos.getY(j)>=s.y0-.42&&pos.getY(j)<=s.y0+.075));
  const intersectsLanding=(x,z,r)=>landings.some(s=>Math.abs(x-grand.x)<=r+s.w/2+1&&z+r>=s.z0-.3&&z-r<=s.z1+.3);
- function filter(geo){if(!geo)return geo;const pos=geo.attributes.position,idx=geo.index,count=idx?.count??pos.count;if(!pos)return geo;const keep=[];let n=0;
+ function filter(geo){if(!geo)return geo;geo=openPassage(geo);const pos=geo.attributes.position;if(!pos)return geo;const idx=geo.index,count=idx?.count??pos.count,keep=[];let n=0;
   for(let i=0;i<count;i+=3){const ids=[idx?idx.getX(i):i,idx?idx.getX(i+1):i+1,idx?idx.getX(i+2):i+2];
    const tread=ids.every(j=>inside(pos.getX(j),pos.getZ(j),-.13)&&Math.abs(pos.getY(j)-slope(pos.getZ(j)))<.56);
    const flat=onLandingSlab(pos,ids);if(flat)landingRemoved++;if(tread||flat)n++;else keep.push(...ids)
@@ -55,7 +87,7 @@ export function installGreekIntegrity(g,data){
   const reached=Math.abs(p.pos.z-b)<.65;return {from:a,to:b,end:p.pos.z,y:p.pos.y,frames:n,minY,maxY,grounded:p.grounded,reached,trace,...(!reached?{position:p.pos.toArray(),terrain: data.adapter.heightAt(p.pos.x,p.pos.z),floor:world.groundHeight(p.pos.x,p.pos.z),segment:grand.segs.find(s=>p.pos.z>=s.z0&&p.pos.z<=s.z1),contacts:contacts(p,b<a?-1:1)}:{})}
  }
  function probe(){const seg=grand.segs,topZ=seg[0].z0+.65,botZ=seg.at(-1).z1-.65;
-  return {grandUp:walk(grand.x,botZ,topZ,world.groundHeight),grandDown:walk(grand.x,topZ,botZ,world.groundHeight),podiumUp:walk(X,z1-.16,z0+.16,world.groundHeight),podiumDown:walk(X,z0+.16,z1-.16,world.groundHeight),segments:seg.length,foot,top,removed,landingRemoved,filtered,recoveries}
+  return {grandUp:walk(grand.x,botZ,topZ,world.groundHeight),grandDown:walk(grand.x,topZ,botZ,world.groundHeight),podiumUp:walk(X,z1-.16,z0+.16,world.groundHeight),podiumDown:walk(X,z0+.16,z1-.16,world.groundHeight),segments:seg.length,foot,top,removed,landingRemoved,filtered,recoveries,passageMeshes,passageFaces,passageFragments}
  }
- const api={probe,measure:()=>({foot,top,z0,z1,removed,landingRemoved,filtered,recoveries,segments:grand.segs.length})};window.__hf650Greek=api;return api;
+ const api={probe,measure:()=>({foot,top,z0,z1,removed,landingRemoved,filtered,recoveries,passageMeshes,passageFaces,passageFragments,segments:grand.segs.length})};window.__hf650Greek=api;return api;
 }
