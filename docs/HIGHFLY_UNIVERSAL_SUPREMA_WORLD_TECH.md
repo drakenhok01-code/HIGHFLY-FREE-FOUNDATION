@@ -25,3 +25,6 @@ Run 46429605846 verde, publicación verificada; backup exacto Pages 15384507525 
 
 ## U072-L2 · mármol (2026-11-30)
 Usuario detectó estatuas verdes/floreadas en U072 publicada. Auditoría del donante src/sculpt/statueMaterial.js y bakeutil.js confirma RGB empaquetado: R=AO, G=cavidad, B=metal. Adaptador nativo decodifica por material statueMarble/Pedestal/Ornament/Tablet/Shield, conserva geometría, utiliza tonos mármol marfil, bronce/oro y mapa de emblema cuando hay UV. Evita tintes RGB de instancia en esculturas; QA exige variantes de máscara y mantiene LOD A/B. Pendiente CI y revisión visual en dispositivo.
+
+## U072 COMPLETE pilot (L1–L5 integrados)
+L1 run 46432202141 verde; L2 run 46432855079 en ejecución al preparar este commit. Pilot: cascadas trazadas desde layout original y spills sobre altura nativa; shader ligero, espuma, props/plantas por slots originales, banderas y fuego animados, cielo Unsung dorado y opción ?hfsky=day, botón fullscreen y FPS/p95/resolución real. No paridad exacta de efectos ni sombras, niebla volumétrica o clima dinámico; geometría decorativa visual sin colisión nueva. A/B calienta una pasada antes de medir cada perfil; no equiparar GPU software con S23. Preservar artefactos de versiones anteriores. Verificar CI y prueba Android antes de aprobar.

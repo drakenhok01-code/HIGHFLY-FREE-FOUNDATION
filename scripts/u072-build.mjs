@@ -10,6 +10,7 @@ function cp(f,d){fs.mkdirSync(path.dirname(path.join(work,d)),{recursive:true});
 fs.cpSync(path.join(greek,'src'),path.join(work,'src/greek'),{recursive:true});
 fs.cpSync(path.join(root,'src/highfly'),path.join(work,'src/highfly'),{recursive:true});
 for(const [a,b] of [['main','src/main.js'],['world','src/hf-world.js'],['material','src/hf-material.js'],['avatar','src/hf-avatar.js'],['bake','hf-bake.mjs']])cp('scripts/u072-'+a+'.mjs',b);
+cp('scripts/u072-complete.mjs','src/hf-complete.js');
 patch('src/anim/hero.js','const HERO_VERT =','export const HERO_VERT =');
 patch('src/world/layout.js','coreRes: 2048,','coreRes: 1024,');
 patch('src/world/layout.js','regionRes: 2048,','regionRes: 1024,');
