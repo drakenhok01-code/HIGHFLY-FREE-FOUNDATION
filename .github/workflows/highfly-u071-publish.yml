@@ -41,7 +41,7 @@ jobs:
           run-id: 46416825783
           github-token: ${{ github.token }}
           path: u071-lab
-      - name: Deduplicate only identical assets and verify prior pages
+      - name: Deduplicate identical assets and archive unreferenced legacy preview
         run: |
           set -euo pipefail
           node scripts/u071-publish.mjs

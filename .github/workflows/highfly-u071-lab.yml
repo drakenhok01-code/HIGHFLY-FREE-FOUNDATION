@@ -2,7 +2,7 @@ name: HIGHFLY U0.1 — Athenaion Reborn native Unsung lab
 on:
   push:
     branches: [experiment/p590-monolith-ascension]
-    paths: ['scripts/u071-*', '.github/workflows/highfly-u071-lab.yml']
+    paths: ['scripts/u071-build.mjs', 'scripts/u071-main.mjs', 'scripts/u071-world.mjs', 'scripts/u071-material.mjs', 'scripts/u071-avatar.mjs', 'scripts/u071-bake.mjs', '.github/workflows/highfly-u071-lab.yml']
   workflow_dispatch:
 permissions:
   contents: read
