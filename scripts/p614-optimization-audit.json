@@ -1,0 +1,23 @@
+{
+  "version": "6.1.4",
+  "reused": [
+    "Unsung P505 pacing",
+    "P504 compact HDR",
+    "TAA5",
+    "quarter bloom",
+    "AgX",
+    "GPU skinning",
+    "native player and collision",
+    "Monolith spatial streaming principle"
+  ],
+  "adapted": [
+    "original Athenaion terrain indexed spatial tiles (not literal CDLOD heightfield)",
+    "static architectural instance view culling",
+    "shorter camera shadow coverage and coherent cached CSM refresh",
+    "real GPU fence and per-module draw counters"
+  ],
+  "pending": [
+    "offline multiresolution terrain and atmospheric LUT bake",
+    "complete hardware FPS and traversals"
+  ]
+}
