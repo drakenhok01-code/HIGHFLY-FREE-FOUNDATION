@@ -1,0 +1,93 @@
+name: HIGHFLY U0.1 — Publish validated Reborn lab
+on:
+  push:
+    branches: [experiment/p590-monolith-ascension]
+    paths: ['scripts/u071-publish.mjs', '.github/workflows/highfly-u071-publish.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: highfly-p555-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore exact previous Pages and approved lab artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15344083289/zip" > previous.zip
+          unzip -q previous.zip -d previous
+          mkdir site
+          TAR=$(find previous -name artifact.tar -type f -print -quit)
+          test -n "$TAR"
+          tar -xf "$TAR" -C site
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-u071-playable-lab
+          run-id: 46416825783
+          github-token: ${{ github.token }}
+          path: u071-lab
+      - name: Deduplicate only identical assets and verify prior pages
+        run: |
+          set -euo pipefail
+          node scripts/u071-publish.mjs
+          tar -cf /tmp/u071.tar -C site .
+          size=$(stat -c %s /tmp/u071.tar)
+          echo "U071 final tar bytes $size"
+          test "$size" -lt 1000000000
+          rm /tmp/u071.tar
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Validate final nested Pages paths and actual render
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory site >evidence/server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';import fs from 'node:fs';import assert from 'node:assert/strict';
+          const b=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+          const p=await b.newPage({viewport:{width:900,height:420},isMobile:true,hasTouch:true,deviceScaleFactor:1});const errors=[],failed=[];
+          p.on('pageerror',e=>errors.push(String(e)));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());console.log(m.text())});p.on('response',r=>{if(r.status()>=400)failed.push([r.status(),r.url()])});
+          try{await p.goto('http://127.0.0.1:4173/preview-p55/athenaion-reborn-u071/index.html?hfqa=1',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__hfU071?.ready||window.__RENDER_ERROR,{},{timeout:900000});
+          const {report,error,hits}=await p.evaluate(()=>({report:window.__hfU071?.report,error:window.__RENDER_ERROR,hits:window.__hfSharedAssets?.hits}));if(error)throw Error(error);
+          fs.writeFileSync('evidence/athenaion.png',Buffer.from(report.png.split(',')[1],'base64'));delete report.png;fs.writeFileSync('evidence/report.json',JSON.stringify({...report,hits,errors,failed},null,2));
+          console.log('U071_PUBLISH_REPORT '+JSON.stringify({...report,hits,errors,failed}));
+          assert.ok(hits.some(h=>h.startsWith('generated/')));assert.equal(report.renderer,'Unsung Pipeline');assert.ok(report.walk.up.reached&&report.walk.down.reached);assert.equal(Object.keys(report.groups).length,7);assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
+          }finally{await b.close()}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-u071-publication-evidence
+          path: evidence/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: highfly-u071-shared-pages
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: highfly-u071-shared-pages
+      - name: Verify published bytes and retained main worlds
+        run: |
+          set -euo pipefail
+          base=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION
+          for p in preview-p55/athenaion-reborn-u071/index.html preview-p55/athenaion-reborn-u071/shared-assets.json preview-p55/play-p581.html preview-p55/play-p599.html preview-p55/play-p614.html preview-p55/floor02-p614/index.html; do
+            curl -fsSL --retry 6 --retry-delay 5 "$base/$p" -o /tmp/u071-live
+            cmp /tmp/u071-live "site/$p"
+          done
