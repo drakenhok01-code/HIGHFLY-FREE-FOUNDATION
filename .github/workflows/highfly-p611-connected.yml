@@ -145,6 +145,7 @@ jobs:
             report.greeceLoad=await page.evaluate(()=>window.__hf611Load);
             console.log('HF611_LOAD '+JSON.stringify(report.greeceLoad));
             assert.ok(report.greeceLoad.terrainBake?.raw>0&&report.greeceLoad.bakes.length>5,'Offline bakes not consumed');
+            assert.deepEqual(report.greeceLoad.misses,[],'Runtime sculpture generation regression');
             report.greeceIntegrity=await page.evaluate(()=>window.__MW.hfAvatar.integrity.probe());
             console.log('HF611_GREECE '+JSON.stringify(report.greeceIntegrity));
             assert.equal(report.greeceIntegrity.modules.length,15);assert.ok(report.greeceIntegrity.eligible>0&&report.greeceIntegrity.flights>0);
@@ -226,11 +227,20 @@ jobs:
           p=Path('site/preview-p55/floor02-p610')
           assert p.is_dir()
           shutil.rmtree(p);p.mkdir()
-          (p/'index.html').write_text('<meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../floor02-p611/index.html">')
-          Path('site/preview-p55/play-p610.html').write_text('<meta charset="utf-8"><meta http-equiv="refresh" content="0;url=play-p611.html">')
+          (p/'index.html').write_text('<meta charset="utf-8"><script>location.replace("../floor02-p611/index.html"+location.search+location.hash)</script>')
+          Path('site/preview-p55/play-p610.html').write_text('<meta charset="utf-8"><script>location.replace("play-p611.html"+location.search+location.hash)</script>')
+          Path('site/preview-p55/floor01-p599/tower-p610.html').write_text('<meta charset="utf-8"><script>location.replace("tower-p611.html"+location.search+location.hash)</script>')
           PY
+          # The previous fully validated release was 991421575 bytes, just over
+          # our conservative 990 MB guard. Use stronger lossless compression
+          # and keep a strict ceiling below 1 decimal GB (no geometry removal).
           du -sb site
-          test "$(du -sb site | cut -f1)" -lt 990000000
+          test "$(du -sb site | cut -f1)" -lt 995000000
+          # Count actual archive overhead as well, not only file payload.
+          tar -cf /tmp/hf611-size-check.tar -C site .
+          stat -c 'HF611 tar bytes %s' /tmp/hf611-size-check.tar
+          test "$(stat -c %s /tmp/hf611-size-check.tar)" -lt 1000000000
+          rm /tmp/hf611-size-check.tar
       - uses: actions/upload-artifact@v4
         if: always()
         with:

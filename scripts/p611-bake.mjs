@@ -9,7 +9,7 @@ import {heightAt,setFarGrid} from './src/world/heightfield.js';
 import {cartographicColor} from './src/highfly/p494-cartographic-map.mjs';
 import {PNG} from 'pngjs';
 const out='public/generated';fs.mkdirSync(out,{recursive:true});const entries=[];
-function save(name,raw){const data=gzipSync(raw,{level:6});fs.writeFileSync(path.join(out,name+'.bin.gz'),data);entries.push({name,raw:raw.length,compressed:data.length});console.log('HF611_BAKE '+JSON.stringify(entries.at(-1)))}
+function save(name,raw){const data=gzipSync(raw,{level:9});fs.writeFileSync(path.join(out,name+'.bin.gz'),data);entries.push({name,raw:raw.length,compressed:data.length});console.log('HF611_BAKE '+JSON.stringify(entries.at(-1)))}
 const terrain=fs.readdirSync('generated').filter(n=>n.startsWith('terrain-mesh-preview-')&&n.endsWith('.bin'));if(terrain.length!==1)throw Error('Expected exactly one preview terrain bake');
 for(const n of ['terrain-far-v11.bin',terrain[0]])save(n.slice(0,-4),fs.readFileSync(path.join('generated',n)));
 function flush(){for(const [name,g] of bakeRegistry)save(name,Buffer.from(serializeGeometry(g)));bakeRegistry.clear()}
