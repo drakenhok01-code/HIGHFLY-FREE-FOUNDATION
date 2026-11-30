@@ -50,6 +50,8 @@ fs.mkdirSync(path.join(work,'public/generated'),{recursive:true});
 for(const n of fs.readdirSync(generated))if(n.endsWith('.bin.gz')&&!n.startsWith('terrain-mesh-'))fs.copyFileSync(path.join(generated,n),path.join(work,'public/generated',n));
 write('index.html','<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>HIGHFLY U0.2 · Athenaion Reborn</title><style>html,body{margin:0;overflow:hidden;background:#0e1423;color:white;font:15px system-ui}canvas{width:100vw;height:100vh;display:block}#boot{position:fixed;inset:0;display:grid;place-items:center;background:#100c1e;z-index:10000}#diag{position:fixed;right:5px;top:5px;white-space:pre;background:#10182cdd;padding:7px;border-radius:5px;font:11px monospace;z-index:1001}</style></head><body><canvas id="view"></canvas><div id="boot">Athenaion Reborn</div><script type="module" src="./src/main.js"></script></body></html>');
 run('npm',['ci','--no-audit','--no-fund'],work);
+run('npm',['install','--no-save','--package-lock=false','--no-audit','--no-fund','meshoptimizer@0.19.0'],work);
+const meshoptDir=path.join(work,'node_modules/meshoptimizer');const meshoptLicense=fs.readdirSync(meshoptDir).find(n=>/^license(?:\.md|\.txt)?$/i.test(n));if(!meshoptLicense)throw Error('meshoptimizer license missing');fs.copyFileSync(path.join(meshoptDir,meshoptLicense),path.join(work,'public/LICENSE-meshoptimizer.txt'));
 run('node',['--max-old-space-size=8192','hf-bake.mjs'],work);
 run('npx',['vite','build','--base','./'],work);
 fs.cpSync(path.join(work,'dist'),path.join(root,'u072-lab'),{recursive:true});

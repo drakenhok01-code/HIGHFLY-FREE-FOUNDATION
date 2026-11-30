@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {MeshoptSimplifier} from 'meshoptimizer';
 import {Footprints} from './greek/core/footprints.js';
 import {RNG} from './greek/core/rng.js';
 import {loadFarGrid} from './greek/terrain/far.js';
@@ -13,7 +14,7 @@ export async function buildGreek(pipe,terrain,stage){
  await loadFarGrid();
  // Content generator interface only. No Athenaion Engine, sky, renderer, CSM or pipeline constructor.
  const e={scene:pipe.scene,camera:pipe.camera,renderer:pipe.renderer,quality:{name:'preview',detail:.5,density:.35,terrainRes:.5},params:new URLSearchParams(),footprints:new Footprints(),slots:{banner:[],brazier:[],statue:[],ivy:[],urn:[],planter:[],lamp:[]},registry:{},stats:{},moduleRoots:{},updates:[],rng:s=>new RNG(String(s)),onUpdate(fn){this.updates.push(fn)},onShot(){},add(o){this.scene.add(o);return o}};
- const mat=materialAdapter(pipe),nativeDepth=Shadows.depthMaterial(),solids=[],groups={},batches=[];let decodedColliders=0,removedTreadTriangles=0,filteredTreadMeshes=0;
+ const mat=materialAdapter(pipe),nativeDepth=Shadows.depthMaterial(),solids=[],groups={},batches=[];let decodedColliders=0,removedTreadTriangles=0,filteredTreadMeshes=0;const lodCandidates=[];
  for(const n of modules){
   await stage('Arquitectura · '+n);const before=new Set(e.scene.children);await (await factories[n]()).build(e);
   const rs=e.scene.children.filter(c=>!before.has(c));e.moduleRoots[n]=rs;
@@ -23,6 +24,10 @@ export async function buildGreek(pipe,terrain,stage){
    if(!g.attributes.normal)g.computeVertexNormals();
    if(Array.isArray(o.material))o.material=o.material.map(m=>mat(m,o.name,g));else o.material=mat(o.material,o.name,g);
    meshes++;tris+=Math.floor((g.index?.count??g.attributes.position.count)/3)*(o.isInstancedMesh?o.count:1);
+   // Visual-only LOD. Keep structural shadow casters, stair geometry, animated and transparent meshes untouched.
+   if(['statues','sets','ruins'].includes(n)&&g.index?.count>=4500&&g.index.count<=900000&&g.attributes.position.count<=300000&&!Array.isArray(o.material)&&!o.material.transparent&&!o.isSkinnedMesh&&!o.isBatchedMesh&&!g.morphAttributes.position?.length&&(!o.isInstancedMesh||o.count>=8)&&!/^acro:tread\|/.test(o.name)){
+     lodCandidates.push({o,g,weight:g.index.count*(o.isInstancedMesh?o.count:1)});
+   }
  if(o.isInstancedMesh&&o.count>=8&&!o.material.transparent){if(!g.boundingSphere)g.computeBoundingSphere();o.computeBoundingSphere();const a=o.instanceMatrix.array.slice(0,o.count*16),colors=o.instanceColor?.array.slice(0,o.count*3),bounds=[],m=new THREE.Matrix4();for(let i=0;i<o.count;i++){m.fromArray(a,i*16);m.premultiply(o.matrixWorld);bounds.push(g.boundingSphere.clone().applyMatrix4(m))}batches.push({o,a,colors,bounds,count:o.count})}
    if(!o.isInstancedMesh&&!o.isBatchedMesh&&!o.isSkinnedMesh&&g.attributes.position.count<900000&&!/water|mist|leaf|ivy|flame|banner|spray/i.test(o.name)){
     if(!g.boundingBox)g.computeBoundingBox();const box=g.boundingBox.clone().applyMatrix4(o.matrixWorld),c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
@@ -32,6 +37,34 @@ export async function buildGreek(pipe,terrain,stage){
    }
   })}
   groups[n]={meshes,triangles:tris};console.log('U072_MODULE '+JSON.stringify({n,...groups[n]}));
+ }
+ // Reuse original immutable attributes; only the visual index changes. Collision geometry remains g.
+ const lods=[],lodByGeometry=new Map();let lodErrors=0,lodEnabled=!new URLSearchParams(location.search).has('hflod')||new URLSearchParams(location.search).get('hflod')!=='off';
+ await MeshoptSimplifier.ready;
+ if(MeshoptSimplifier.supported){
+  await stage('LOD visual · esculturas y ruinas');
+  for(const c of lodCandidates.sort((a,b)=>b.weight-a.weight)){
+   const {o,g}=c;
+   if(!lodByGeometry.has(g)){
+    if(lodByGeometry.size>=48)continue;
+    let level=null;
+    try{
+      const p=g.attributes.position,positions=new Float32Array(p.count*3);
+      for(let i=0;i<p.count;i++){positions[i*3]=p.getX(i);positions[i*3+1]=p.getY(i);positions[i*3+2]=p.getZ(i)}
+      const src=Uint32Array.from(g.index.array),target=Math.max(3,Math.floor(src.length*.5/3)*3);
+      const [indices,error]=MeshoptSimplifier.simplify(src,positions,3,target,.012,['LockBorder']);
+      if(indices.length>=3&&indices.length<=src.length*.85&&Number.isFinite(error)){
+       if(!g.boundingBox)g.computeBoundingBox();if(!g.boundingSphere)g.computeBoundingSphere();
+       const size=g.boundingBox.getSize(new THREE.Vector3()),scale=Math.max(size.x,size.y,size.z);
+       const low=new THREE.BufferGeometry();for(const [name,a] of Object.entries(g.attributes))low.setAttribute(name,a);
+       low.setIndex(new THREE.BufferAttribute(indices,1));low.boundingBox=g.boundingBox.clone();low.boundingSphere=g.boundingSphere.clone();
+       level={low,error:Math.max(.00001,error*scale)};
+      }
+    }catch(err){lodErrors++;console.warn('U072 LOD fallback',o.name,String(err))}
+    lodByGeometry.set(g,level);
+   }
+   const level=lodByGeometry.get(g);if(level){const batch=batches.find(b=>b.o===o);if(o.isInstancedMesh&&!batch)continue;lods.push({...c,...level,batch})}
+  }
  }
  const stair=e.registry.acropolis?.stair;if(!stair?.segs.length)throw Error('Greek stair missing');
  const world=new CollisionWorld(terrain);
@@ -57,8 +90,28 @@ export async function buildGreek(pipe,terrain,stage){
    return {start:a,target:b,end:p.pos.z,y:p.pos.y,grounded:p.grounded,frames,trace,reached:Math.abs(p.pos.z-b)<.6}};
   return {up:run(zA,zB),down:run(zB,zA),segments:stair.segs.length}
  }
- const frustum=new THREE.Frustum(),vp=new THREE.Matrix4(),sphere=new THREE.Sphere();let last=0,kept=0,total=batches.reduce((s,a)=>s+a.count,0);
+ const frustum=new THREE.Frustum(),vp=new THREE.Matrix4(),sphere=new THREE.Sphere(),viewCenter=new THREE.Vector3();let last=-Infinity,kept=0,total=batches.reduce((s,a)=>s+a.count,0),lodActive=0,lodTrianglesSaved=0;
+ function updateLod(){
+  lodActive=0;lodTrianglesSaved=0;const cam=pipe.camera,pixelFactor=Math.abs(cam.projectionMatrix.elements[5])*pipe.renderer.domElement.height*.5;
+  for(const l of lods){
+   let nearest=Infinity,maxScale=0,count=1;
+   if(l.batch){nearest=l.batch.nearest??0;maxScale=l.batch.maxScale??0;count=l.o.count}
+   else{sphere.copy(l.g.boundingSphere).applyMatrix4(l.o.matrixWorld);viewCenter.copy(sphere.center).applyMatrix4(cam.matrixWorldInverse);nearest=-viewCenter.z-sphere.radius;maxScale=l.o.matrixWorld.getMaxScaleOnAxis()}
+   const threshold=l.o.geometry===l.low?1.05:.75;
+   const low=lodEnabled&&count>0&&nearest>15&&l.error*maxScale*pixelFactor/nearest<threshold;
+   l.o.geometry=low?l.low:l.g;
+   if(low){lodActive++;lodTrianglesSaved+=(l.g.index.count-l.low.index.count)*count/3}
+  }
+ }
+ function setLodEnabled(v){lodEnabled=!!v;last=-Infinity;if(!v)for(const l of lods)l.o.geometry=l.g}
  function cull(){const now=performance.now();if(now-last<80)return;last=now;vp.multiplyMatrices(pipe.camera.projectionMatrix,pipe.camera.matrixWorldInverse);frustum.setFromProjectionMatrix(vp,pipe.camera.coordinateSystem,pipe.camera.reversedDepth);kept=0;
- for(const b of batches){let n=0;for(let i=0;i<b.count;i++){sphere.copy(b.bounds[i]);sphere.radius+=Math.min(12,sphere.radius*.3+2);if(!frustum.intersectsSphere(sphere)&&sphere.center.distanceTo(pipe.camera.position)-sphere.radius>40)continue;b.o.instanceMatrix.array.set(b.a.subarray(i*16,i*16+16),n*16);if(b.colors)b.o.instanceColor.array.set(b.colors.subarray(i*3,i*3+3),n*3);n++}b.o.count=n;b.o.instanceMatrix.needsUpdate=true;if(b.colors)b.o.instanceColor.needsUpdate=true;kept+=n}}
- return {e,world,adapter,spawn,groups,solids:solids.length,walkProbe,cull,cullStats:()=>({batches:batches.length,total,kept,decodedColliders,removedTreadTriangles,filteredTreadMeshes}),materialStats:mat.stats};
+ for(const b of batches){let n=0,changed=false;b.nearest=Infinity;b.maxScale=0;
+ if(!b.visibleIds)b.visibleIds=new Int32Array(b.count).fill(-1);
+ for(let i=0;i<b.count;i++){sphere.copy(b.bounds[i]);sphere.radius+=Math.min(12,sphere.radius*.3+2);if(!frustum.intersectsSphere(sphere)&&sphere.center.distanceTo(pipe.camera.position)-sphere.radius>40)continue;
+ if(b.visibleIds[n]!==i){b.visibleIds[n]=i;b.o.instanceMatrix.array.set(b.a.subarray(i*16,i*16+16),n*16);if(b.colors)b.o.instanceColor.array.set(b.colors.subarray(i*3,i*3+3),n*3);changed=true}
+ viewCenter.copy(b.bounds[i].center).applyMatrix4(pipe.camera.matrixWorldInverse);b.nearest=Math.min(b.nearest,-viewCenter.z-b.bounds[i].radius);
+ const baseRadius=b.o.geometry.boundingSphere.radius;if(baseRadius>0)b.maxScale=Math.max(b.maxScale,b.bounds[i].radius/baseRadius);n++}
+ b.o.count=n;if(changed){b.o.instanceMatrix.needsUpdate=true;if(b.colors)b.o.instanceColor.needsUpdate=true}kept+=n}
+ updateLod()}
+ return {e,world,adapter,spawn,groups,solids:solids.length,walkProbe,cull,setLodEnabled,cullStats:()=>({batches:batches.length,total,kept,decodedColliders,removedTreadTriangles,filteredTreadMeshes,lodCandidates:lodCandidates.length,lodMeshes:lods.length,lodActive,lodTrianglesSaved,lodErrors,lodEnabled}),materialStats:mat.stats};
 }
