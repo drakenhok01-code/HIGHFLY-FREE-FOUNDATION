@@ -22,3 +22,6 @@ Compilación y gráficos OK, 0 errores; framebuffer 1350x630 frente a 900x420; 6
 
 ## U072 HD aprobada y siguiente experimento U072-L1 (2026-11-30)
 Run 46429605846 verde, publicación verificada; backup exacto Pages 15384507525 y lab 15384817465; rama backup/u072-greece-hd-approved-20261130. LOD visual por error proyectado con Meshopt MIT, sólo estatuas/sets/ruinas elegibles, sin alterar índices originales de colisión; histéresis y fallback, comparación A/B en igual resolución, evitar subir matrices idénticas. hf lod off: ?hflod=off. No afirmar mejoras de FPS hasta validar CI y Samsung. Cascadas, banderas y flora original siguen pendientes.
+
+## U072-L2 · mármol (2026-11-30)
+Usuario detectó estatuas verdes/floreadas en U072 publicada. Auditoría del donante src/sculpt/statueMaterial.js y bakeutil.js confirma RGB empaquetado: R=AO, G=cavidad, B=metal. Adaptador nativo decodifica por material statueMarble/Pedestal/Ornament/Tablet/Shield, conserva geometría, utiliza tonos mármol marfil, bronce/oro y mapa de emblema cuando hay UV. Evita tintes RGB de instancia en esculturas; QA exige variantes de máscara y mantiene LOD A/B. Pendiente CI y revisión visual en dispositivo.
