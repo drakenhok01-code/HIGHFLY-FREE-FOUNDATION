@@ -1,0 +1,163 @@
+name: HIGHFLY P6.2.0 — UNIVERSAL SUPREMA REBORN
+on:
+  push:
+    branches: [experiment/p620-universal-suprema-reborn]
+    paths: ['scripts/u072-*', 'scripts/p620-*', 'src/highfly/p498-android-resolution.mjs', '.github/workflows/highfly-p620-connected.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: highfly-p555-pages
+  cancel-in-progress: false
+jobs:
+  lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-p581-build
+          run-id: 46076242014
+          github-token: ${{ github.token }}
+          path: r3
+      - name: Restore immutable P614 backup for shared authorized assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15385568091/zip" > previous.zip
+          unzip -q previous.zip -d previous
+          mkdir previous-site
+          TAR=$(find previous -name artifact.tar -type f -print -quit)
+          test -n "$TAR"
+          tar -xf "$TAR" -C previous-site
+      - name: Build native Unsung lab with Greek world data
+        run: |
+          set -euo pipefail
+          for f in scripts/u072-*.mjs; do node --check "$f"; done
+          node scripts/u072-build.mjs
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Real WebGL capture and native character stair traversal
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory u072-lab >evidence/standalone-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 12 --retry-connrefused --retry-delay 1 "http://127.0.0.1:4173/index.html" -o /tmp/u072-http-4173.html
+          kill -0 "$server_pid"
+          cmp /tmp/u072-http-4173.html "u072-lab/index.html"
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';import fs from 'node:fs';import assert from 'node:assert/strict';
+          const b=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+          const p=await b.newPage({viewport:{width:900,height:420},isMobile:true,hasTouch:true,deviceScaleFactor:2});const errors=[];
+          p.on('pageerror',e=>errors.push(String(e)));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());console.log(m.text())});
+          try{await p.goto('http://127.0.0.1:4173/?hfqa=1',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__hfU072?.ready||window.__RENDER_ERROR,{},{timeout:1800000});
+          const report=await p.evaluate(()=>({report:window.__hfU072?.report,error:window.__RENDER_ERROR}));
+          if(report.error)throw Error(report.error);const d=report.report;fs.writeFileSync('evidence/athenaion.png',Buffer.from(d.png.split(',')[1],'base64'));delete d.png;fs.writeFileSync('evidence/report.json',JSON.stringify({...d,errors},null,2));console.log('U072_REPORT '+JSON.stringify({...d,errors}));
+          assert.equal(d.renderer,'Unsung Pipeline');assert.equal(d.terrain,'Unsung CDLOD');assert.equal(d.water,'Unsung Water');assert.ok(d.stats.scene.terrainPatches>0);assert.equal(Object.keys(d.groups).length,7);assert.ok(d.pixels.actualFactor>=1.49);assert.ok(d.material.vertexTint>0&&d.material.mapped>0&&d.material.stone>0);assert.ok(d.ms.every(Number.isFinite));assert.ok(d.complete.officialLogo&&d.complete.bannerBatches>0&&d.complete.falls>0);assert.deepEqual(errors,[]);assert.ok(d.walk.up.reached&&d.walk.down.reached,'Lower stair physical traversal failed');
+          }finally{await b.close()}
+          JS
+          python3 -m pip install --quiet pillow numpy
+          python3 - <<'PY'
+          from PIL import Image
+          import numpy as np
+          a=np.array(Image.open('evidence/athenaion.png').convert('RGB'))
+          assert a.std()>5 and (a.mean(axis=2)>25).mean()>.15
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-p620-evidence
+          path: evidence/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: highfly-p620-playable-lab
+          path: u072-lab/
+      - name: Deduplicate identical assets and preserve all previous files
+        run: |
+          set -euo pipefail
+          cp -a previous-site site
+          node scripts/p620-publish.mjs
+          tar -cf /tmp/u072.tar -C site .
+          size=$(stat -c %s /tmp/u072.tar)
+          echo "U072 final tar bytes $size"
+          # Published file payload is distinct from the tar transport overhead.
+          # Keep the published site below the documented decimal 1 GB limit.
+          payload=$(find site -type f -printf '%s\n' | awk '{sum+=$1} END {printf "%.0f\n",sum}')
+          echo "U072 published payload bytes $payload"
+          test "$payload" -lt 1000000000
+          # Permit only the small measured archive overhead; the Actions artifact
+          # transport itself allows up to 10 GB, but deployment can still reject.
+          test "$size" -lt 1010000000
+          rm /tmp/u072.tar
+      - name: Validate final nested Pages paths and actual render
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory site >evidence/pages-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 12 --retry-connrefused --retry-delay 1 "http://127.0.0.1:4174/preview-p55/floor02-p620/index.html" -o /tmp/u072-http-4174.html
+          kill -0 "$server_pid"
+          cmp /tmp/u072-http-4174.html "site/preview-p55/floor02-p620/index.html"
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';import fs from 'node:fs';import assert from 'node:assert/strict';
+          const b=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+          const p=await b.newPage({viewport:{width:900,height:420},isMobile:true,hasTouch:true,deviceScaleFactor:2});const errors=[],failed=[];
+          p.on('pageerror',e=>errors.push(String(e)));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());console.log(m.text())});p.on('response',r=>{if(r.status()>=400){failed.push([r.status(),r.url()]);console.error('HTTP_FAILURE',r.status(),r.url())}});p.on('requestfailed',r=>console.error('REQUEST_FAILURE',r.url(),r.failure()));
+          try{const nav=await p.goto('http://127.0.0.1:4174/preview-p55/floor02-p620/index.html?hfqa=1',{waitUntil:'domcontentloaded'});assert.ok(nav?.ok(),'Nested Pages document returned '+nav?.status());await p.waitForFunction(()=>window.__hfU072?.ready||window.__RENDER_ERROR,{},{timeout:240000});
+          const {report,error,hits}=await p.evaluate(()=>({report:window.__hfU072?.report,error:window.__RENDER_ERROR,hits:window.__hfSharedAssets?.hits}));if(error)throw Error(error);
+          fs.writeFileSync('evidence/athenaion.png',Buffer.from(report.png.split(',')[1],'base64'));delete report.png;fs.writeFileSync('evidence/report.json',JSON.stringify({...report,hits,errors,failed},null,2));
+          console.log('U072_PUBLISH_REPORT '+JSON.stringify({...report,hits,errors,failed}));
+          assert.ok(hits.some(h=>h.startsWith('generated/')));assert.equal(report.renderer,'Unsung Pipeline');assert.ok(report.pixels.actualFactor>=1.49);assert.ok(report.material.vertexTint>0&&report.material.mapped>0);assert.ok(report.walk.up.reached&&report.walk.down.reached);assert.equal(Object.keys(report.groups).length,7);assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
+          }finally{await b.close()}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-p620-publication-evidence
+          path: evidence/
+      - name: Real P599 → Monolith → new Greece → Monolith → Aetheria roundtrip
+        run: |
+          set -euo pipefail
+          mkdir -p evidence test-site
+          ln -s "$PWD/site" test-site/HIGHFLY-FREE-FOUNDATION
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory test-site >evidence/roundtrip-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/play-p620.html -o /tmp/p620-check
+          node scripts/p620-roundtrip.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-p620-roundtrip
+          path: evidence/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: highfly-p620-shared-pages
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: highfly-p620-shared-pages
+      - name: Verify published bytes and retained main worlds
+        run: |
+          set -euo pipefail
+          base=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION
+          for p in preview-p55/floor02-p620/index.html preview-p55/floor02-p620/shared-assets.json preview-p55/play-p620.html preview-p55/floor01-p599/tower-p620.html preview-p55/play-p581.html preview-p55/play-p599.html preview-p55/play-p614.html preview-p55/floor02-p614/index.html; do
+            curl -fsSL --retry 6 --retry-delay 5 "$base/$p" -o /tmp/u072-live
+            cmp /tmp/u072-live "site/$p"
+          done

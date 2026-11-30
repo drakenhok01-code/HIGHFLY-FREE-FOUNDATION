@@ -4,7 +4,7 @@
  * and double-scale the final canvas. No second renderer or scene.
  */
 const MIN = 1;
-const MODES=Object.freeze({css:1,mid:1.5,sharp:2,native:Infinity});
+const MODES=Object.freeze({css:1,mid:1.5,sharp:2,fullhd:Infinity,native:Infinity});
 export const ANDROID_PIXEL_MODES=MODES;
 export function physicalFrameSize(cssWidth,cssHeight,dpr=1,mode='mid',limits={}){
  const cssW=Math.max(2,Math.round(Number(cssWidth)||2));
@@ -14,7 +14,8 @@ export function physicalFrameSize(cssWidth,cssHeight,dpr=1,mode='mid',limits={})
  const factor=Math.min(ratio,goal);
  const maxSize=Math.max(256,Number(limits.maxTextureSize)||8192,0);
  const maxPixels=Math.max(256*256,Number(limits.maxPixels)||3088*1440);
- const bound=Math.min(1,maxSize/(cssW*factor),maxSize/(cssH*factor),Math.sqrt(maxPixels/(cssW*cssH*factor*factor)));
+ const hdBound=mode==='fullhd'?Math.min(1,1920/(Math.max(cssW,cssH)*factor)):1;
+ const bound=Math.min(1,hdBound,maxSize/(cssW*factor),maxSize/(cssH*factor),Math.sqrt(maxPixels/(cssW*cssH*factor*factor)));
  const w=Math.max(2,Math.floor(cssW*factor*bound));
  const h=Math.max(2,Math.floor(cssH*factor*bound));
  return {cssW,cssH,w,h,dpr:ratio,pixelFactor:w/cssW,mode,physicalWidth:Math.round(cssW*ratio),physicalHeight:Math.round(cssH*ratio),hardwareCapped:bound<.999};

@@ -25,7 +25,7 @@ export async function buildGreek(pipe,terrain,stage){
    if(Array.isArray(o.material))o.material=o.material.map(m=>mat(m,o.name,g));else o.material=mat(o.material,o.name,g);
    meshes++;tris+=Math.floor((g.index?.count??g.attributes.position.count)/3)*(o.isInstancedMesh?o.count:1);
    // Visual-only LOD. Keep structural shadow casters, stair geometry, animated and transparent meshes untouched.
-   if(['statues','sets','ruins'].includes(n)&&g.index?.count>=4500&&g.index.count<=900000&&g.attributes.position.count<=300000&&!Array.isArray(o.material)&&!o.material.transparent&&!o.isSkinnedMesh&&!o.isBatchedMesh&&!g.morphAttributes.position?.length&&(!o.isInstancedMesh||o.count>=8)&&!/^acro:tread\|/.test(o.name)){
+   if(['statues','sets','ruins','temple','city','acropolis','aqueducts'].includes(n)&&g.index?.count>=4500&&g.index.count<=900000&&g.attributes.position.count<=300000&&!Array.isArray(o.material)&&!o.material.transparent&&!o.isSkinnedMesh&&!o.isBatchedMesh&&!g.morphAttributes.position?.length&&(!o.isInstancedMesh||o.count>=8)&&!/tread|stair|step|bridge|rail|balustrade|door|gate/i.test(o.name)){
      lodCandidates.push({o,g,weight:g.index.count*(o.isInstancedMesh?o.count:1)});
    }
  if(o.isInstancedMesh&&o.count>=8&&!o.material.transparent){if(!g.boundingSphere)g.computeBoundingSphere();o.computeBoundingSphere();const a=o.instanceMatrix.array.slice(0,o.count*16),colors=o.instanceColor?.array.slice(0,o.count*3),bounds=[],m=new THREE.Matrix4();for(let i=0;i<o.count;i++){m.fromArray(a,i*16);m.premultiply(o.matrixWorld);bounds.push(g.boundingSphere.clone().applyMatrix4(m))}batches.push({o,a,colors,bounds,count:o.count})}
@@ -46,13 +46,13 @@ export async function buildGreek(pipe,terrain,stage){
   for(const c of lodCandidates.sort((a,b)=>b.weight-a.weight)){
    const {o,g}=c;
    if(!lodByGeometry.has(g)){
-    if(lodByGeometry.size>=48)continue;
+    if(lodByGeometry.size>=88)continue;
     let level=null;
     try{
       const p=g.attributes.position,positions=new Float32Array(p.count*3);
       for(let i=0;i<p.count;i++){positions[i*3]=p.getX(i);positions[i*3+1]=p.getY(i);positions[i*3+2]=p.getZ(i)}
-      const src=Uint32Array.from(g.index.array),target=Math.max(3,Math.floor(src.length*.5/3)*3);
-      const [indices,error]=MeshoptSimplifier.simplify(src,positions,3,target,.012,['LockBorder']);
+      const src=Uint32Array.from(g.index.array),target=Math.max(3,Math.floor(src.length*.42/3)*3);
+      const [indices,error]=MeshoptSimplifier.simplify(src,positions,3,target,.018,['LockBorder']);
       if(indices.length>=3&&indices.length<=src.length*.85&&Number.isFinite(error)){
        if(!g.boundingBox)g.computeBoundingBox();if(!g.boundingSphere)g.computeBoundingSphere();
        const size=g.boundingBox.getSize(new THREE.Vector3()),scale=Math.max(size.x,size.y,size.z);
@@ -97,8 +97,8 @@ export async function buildGreek(pipe,terrain,stage){
    let nearest=Infinity,maxScale=0,count=1;
    if(l.batch){nearest=l.batch.nearest??0;maxScale=l.batch.maxScale??0;count=l.o.count}
    else{sphere.copy(l.g.boundingSphere).applyMatrix4(l.o.matrixWorld);viewCenter.copy(sphere.center).applyMatrix4(cam.matrixWorldInverse);nearest=-viewCenter.z-sphere.radius;maxScale=l.o.matrixWorld.getMaxScaleOnAxis()}
-   const threshold=l.o.geometry===l.low?1.05:.75;
-   const low=lodEnabled&&count>0&&nearest>15&&l.error*maxScale*pixelFactor/nearest<threshold;
+   const threshold=l.o.geometry===l.low?1.35:1.0;
+   const low=lodEnabled&&count>0&&nearest>22&&l.error*maxScale*pixelFactor/nearest<threshold;
    l.o.geometry=low?l.low:l.g;
    if(low){lodActive++;lodTrianglesSaved+=(l.g.index.count-l.low.index.count)*count/3}
   }

@@ -13,10 +13,11 @@ try{
  const data=await buildGreek(pipe,terrain,stage);window.__hfU072={data,pipe,terrain,times,ready:false};
  const additions=await complete(pipe,terrain,data,stage);console.log('U072_COMPLETE '+JSON.stringify(additions.counts));if(additions.counts.falls<1||additions.counts.banners+additions.counts.urns+additions.counts.braziers<1)throw Error('Complete scene missing features');
  await stage('Personaje y física');const actor=await avatar(pipe,data);pipe.scene.updateMatrixWorld(true);pipe.sceneT.updateMatrixWorld(true);
- const governor=new Governor(pipe);governor.min=.70;governor.setLimits(.90,qa?0:60);
+ const governor=new Governor(pipe);governor.min=.80;governor.setLimits(1,qa?0:60);
  if(qa)pipe.setRenderScale(1);
- const px=new URLSearchParams(location.search);if(!px.has('hfpx'))px.set('hfpx','mid');
+ const px=new URLSearchParams(location.search);if(!px.has('hfpx'))px.set('hfpx',qa?'mid':'sharp');
  const pixel=installAndroidPhysicalResolution(pipe,{search:px.toString()});
+ let lockedHD=px.get('hfpx')==='fullhd';if(lockedHD){governor.min=1;pipe.setRenderScale(1)}
  function resize(){pipe.camera.aspect=innerWidth/innerHeight;pipe.camera.updateProjectionMatrix();pixel.resize()}
  resize();window.addEventListener('resize',resize);installP505FramePacing(pipe);
  const stats={frames:0,intervals:[],completed:0,scene:null},gl=pipe.renderer.getContext();let previous=performance.now(),lastRender=0,pending=null,paused=false;
@@ -29,7 +30,7 @@ try{
  }else{
   function loop(now){requestAnimationFrame(loop);const elapsed=Math.min(.15,(now-previous)/1000);previous=now;let left=elapsed;while(left>0){const dt=Math.min(left,1/60);actor.tick(dt);left-=dt}
    if(pending){const s=gl.clientWaitSync(pending,0,0);if(s===gl.TIMEOUT_EXPIRED)return;if(s===gl.WAIT_FAILED){gl.deleteSync(pending);pending=null;console.error('GPU fence failed');return}gl.deleteSync(pending);pending=null;stats.completed++}
-   if(lastRender){const d=now-lastRender;stats.intervals.push(d);if(stats.intervals.length>120)stats.intervals.shift();governor.end(d/1000)}lastRender=now;
+   if(lastRender){const d=now-lastRender;stats.intervals.push(d);if(stats.intervals.length>120)stats.intervals.shift();if(!lockedHD)governor.end(d/1000)}lastRender=now;
    render(elapsed);pending=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
   }requestAnimationFrame(loop);
  }
@@ -38,7 +39,7 @@ try{
   const readout=document.createElement('div');readout.style.cssText='background:#10182cbb;padding:6px;border-radius:6px;white-space:pre';panel.append(readout);
   const btn=document.createElement('button');btn.textContent='⛶';btn.title='Pantalla completa';btn.setAttribute('aria-label','Pantalla completa');btn.style.cssText='pointer-events:auto;background:#211638df;color:white;border:1px solid #b295ef;border-radius:6px;padding:8px;font:16px system-ui';
   btn.onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen()}else if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();try{await screen.orientation?.lock?.('landscape')}catch{}}else{btn.title='Pantalla completa no compatible'}}catch(e){btn.title='Pantalla completa no disponible';console.warn(e)}};
-  panel.append(btn);document.body.append(panel);
+  panel.append(btn);const hd=document.createElement('button');hd.textContent=lockedHD?'HD ✓':'HD';hd.title='Full HD fijo (hasta 1920 px de ancho) / adaptativo';hd.style.cssText=btn.style.cssText;hd.onclick=()=>{lockedHD=!lockedHD;governor.min=lockedHD?1:.8;pixel.set(lockedHD?'fullhd':'sharp');pipe.setRenderScale(lockedHD?1:.9);hd.textContent=lockedHD?'HD ✓':'HD'};panel.append(hd);document.body.append(panel);
   setInterval(()=>{const a=stats.intervals,p=pixel.measure(),sorted=[...a].sort((x,y)=>x-y),fps=a.length?1000*a.length/a.reduce((x,y)=>x+y,0):0,p95=sorted.length?sorted[Math.floor((sorted.length-1)*.95)]:0;readout.textContent=(fps?fps.toFixed(0):'–')+' FPS | '+(p95?p95.toFixed(1):'–')+' ms p95\n'+p.renderTargets.join('×')+' / '+p.drawingBuffer.join('×')+' | '+Math.round(pipe.renderScale*100)+'%\n'+((stats.scene?.triangles??0)/1e6).toFixed(2)+' M tris';},800);
  }
  window.__hfU072.ready=true;boot.remove();

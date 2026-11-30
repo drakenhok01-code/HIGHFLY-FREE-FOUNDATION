@@ -1,4 +1,4 @@
-import * as THREE from 'three';import {Player} from './game/player.js';import {CameraRig} from './game/camera.js';import {KayKitFreeHero} from './highfly/kaykit-free-hero.mjs';import {installHighflyDash} from './highfly/dash.mjs';import {installHighflyUniversalMotion} from './highfly/universal-motion.mjs';import {readAppearance,applyAppearance} from './highfly/p580-character-forge.mjs';const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+import * as THREE from 'three';import {Player} from './game/player.js';import {CameraRig} from './game/camera.js';import {KayKitFreeHero} from './highfly/kaykit-free-hero.mjs';import {installHighflyDash} from './highfly/dash.mjs';import {installHighflyUniversalMotion} from './highfly/universal-motion.mjs';import {readAppearance,applyAppearance} from './highfly/p580-character-forge.mjs';import {installGreekSystem} from './hf-greek-system.js';const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function controls(canvas){
  const held=new Set(),pressed=new Set(),keys=new Set(),move={x:0,y:0},look={x:0,y:0};
  const input={held,pressed,move,look,zoom:0,enabled:true};
@@ -35,7 +35,7 @@ function controls(canvas){
 export async function avatar(pipe,data){
  const p=new Player(data.world);installHighflyDash(p);installHighflyUniversalMotion(p);const {x,y,z}=data.spawn;p.spawn(x,y+.02,z,Math.PI);p.grounded=true;data.world.stream(x,z,4);
  const rig=new CameraRig(pipe.camera,data.world);rig.snap(p);const hero=await KayKitFreeHero.load(pipe);const appearance=readAppearance();if(appearance)applyAppearance(hero,appearance);
- const ctl=controls(pipe.renderer.domElement);ctl.title.textContent='HIGHFLY · ATHENAION SUPREMA HD LAB';window.__game={state:'playing',player:p,rig,world:data.world,input:ctl.input};window.__hero=hero;
- function tick(dt){ctl.update();p._hfCameraPitch=rig.pitch;data.world.stream(p.pos.x,p.pos.z,2);p.update(dt,ctl.input,rig.yaw);rig.update(dt,p,ctl.input);hero.update(dt,p);ctl.clear();p.events.length=0;hero.group?.updateMatrixWorld(true)}
+ const ctl=controls(pipe.renderer.domElement);ctl.title.textContent='HIGHFLY · ATHENAION SUPREMA HD LAB';window.__game={state:'playing',player:p,rig,world:data.world,input:ctl.input};window.__hero=hero;const system=await installGreekSystem(pipe,data,p,rig,hero,ctl);
+ function tick(dt){if(system.game.state!=='playing'){system.beforeFrame();return}ctl.update();system.applyInput();p._hfCameraPitch=rig.pitch;data.world.stream(p.pos.x,p.pos.z,2);p.update(dt,ctl.input,rig.yaw);rig.update(dt,p,ctl.input);hero.update(dt,p);ctl.clear();system.afterFrame();p.events.length=0;hero.group?.updateMatrixWorld(true)}
  tick(1/60);return {p,rig,hero,tick};
 }
