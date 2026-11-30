@@ -1,0 +1,132 @@
+name: HIGHFLY P6.5.0 — WORLD REBIRTH
+on:
+  push:
+    branches: [experiment/p650-world-rebirth]
+    paths: ['scripts/p650-*', '.github/workflows/highfly-p650-rebirth.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: highfly-p555-pages
+  cancel-in-progress: false
+jobs:
+  nexus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rebuild Aetheria native-only using original Unsung source
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/highfly-python"
+          "$RUNNER_TEMP/highfly-python/bin/python" -m pip install --quiet pillow==12.0.0 numpy==2.3.4 cairosvg==2.8.2
+          HIGHFLY_ICON_PYTHON="$RUNNER_TEMP/highfly-python/bin/python" HIGHFLY_PAGES_BASE=/HIGHFLY-FREE-FOUNDATION/preview-p55/ npm run build
+      - name: Restore exact NEXUS backup and add WORLD REBIRTH entries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15407594023/zip" > approved.zip
+          echo '3900cd2a629bb0684204122a5d7d2a00de35ffb03238a760701f8fbfc712a2d4  approved.zip' | sha256sum -c -
+          unzip -q approved.zip -d approved
+          mkdir site
+          tar -xf approved/artifact.tar -C site
+          for f in scripts/p650-*.js scripts/p650-*.mjs; do node --check "$f"; done
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,shutil,json
+          root=Path('site');b=root/'preview-p55'
+          digest=lambda p:hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
+          old={p:digest(p) for p in root.rglob('*') if p.is_file()}
+          # Keep exact original heightfields; the new native-only build must use the same bytes.
+          for n in ['world/core_h.bin','world/region_h.bin','world/world.json']:
+              assert digest(Path('dist')/n)==digest(b/n),n
+          for p in Path('dist/assets').rglob('*'):
+              if not p.is_file():continue
+              dest=b/p.relative_to('dist')
+              if dest.exists():assert digest(dest)==digest(p),str(dest)
+              else:dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dest)
+          s=Path('dist/index.html').read_text();assert s.count('</body>')==1
+          (b/'play-p650.html').write_text(s.replace('</body>','<script type="module" src="./highfly/p650-gate.js"></script><script type="module" src="./highfly/p560-android-lab.js"></script></body>'))
+          s=(b/'floor01-p599/tower-p640.html').read_text();assert s.count('p640-gate.js')==1
+          (b/'floor01-p599/tower-p650.html').write_text(s.replace('p640-gate.js','p650-gate.js'))
+          s=(b/'floor02-p630/nexus.html').read_text();assert s.count('p640-greek.js')==1
+          (b/'floor02-p630/rebirth.html').write_text(s.replace('p640-greek.js','p650-greek.js'))
+          for n in ['nexus','gate','runtime','greek','greek-integrity']:
+              shutil.copyfile('scripts/p650-'+n+'.js',b/('highfly/p650-'+n+'.js'))
+          # If needed, reclaim only remaining files from already-retired P614. Keep every shared target.
+          size=lambda:sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+          archived=[]
+          if size()>=999500000:
+              shared=set()
+              for m in root.rglob('shared-assets.json'):
+                  for f in json.loads(m.read_text()).get('files',[]):
+                      if f.get('target'):shared.add((m.parent/f['target']).resolve())
+              retired=b/'floor02-p614'
+              for p in retired.rglob('*'):
+                  if p.is_file() and p.name not in ['index.html','shared-assets.json'] and p.resolve() not in shared:
+                      archived.append(str(p));p.unlink()
+          assert all(p.exists() and digest(p)==h for p,h in old.items() if str(p) not in archived)
+          print('P650 preserved',len(old)-len(archived),'files; archived superseded P614',len(archived),'payload',size())
+          PY
+          payload=$(find site -type f -printf '%s\n' | awk '{sum+=$1} END {printf "%.0f\n",sum}')
+          echo "REBIRTH payload $payload"
+          test "$payload" -lt 1000000000
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Six routes, temporary invocations, original NPCs, engines and full Greek stairs
+        run: |
+          set -euo pipefail
+          mkdir -p evidence test-site
+          ln -s "$PWD/site" test-site/HIGHFLY-FREE-FOUNDATION
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory test-site >evidence/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/play-p650.html -o /tmp/nexus
+          node scripts/p650-roundtrip.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-p650-nexus-evidence
+          path: evidence/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: highfly-p650-pages
+          path: site
+      - name: Wait for indexed Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          consecutive=0
+          for attempt in $(seq 1 60); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name=="highfly-p650-pages" and .expired==false)] | length' 2>/dev/null || echo 0)
+            if [ "$n" = 1 ]; then
+              consecutive=$((consecutive+1))
+              if [ "$consecutive" -ge 3 ]; then exit 0; fi
+            else consecutive=0; fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: highfly-p650-pages
+      - name: Verify public bytes and all entries
+        run: |
+          set -euo pipefail
+          base=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION
+          for p in preview-p55/play-p650.html preview-p55/floor01-p599/tower-p650.html preview-p55/floor02-p630/rebirth.html preview-p55/highfly/p650-nexus.js preview-p55/play-p640.html preview-p55/floor02-p630/nexus.html preview-p55/play-p630.html preview-p55/floor02-p630/index.html preview-p55/play-p620.html; do
+            curl -fsSL --retry 12 --retry-delay 5 "$base/$p?v=$GITHUB_RUN_ID" -o /tmp/nexus-live
+            cmp /tmp/nexus-live "site/$p"
+          done

@@ -611,7 +611,7 @@ patch('src/main.js',"import { installHighflyWorldForge, worldForgeTreeClearings 
 patch('src/main.js',"window.__hfP521Resume=installHighflyResume(game);",
  "window.__hfP555Pending=installP555Regions(game,{pipe,terrain,water}).then(api=>window.__hfP555Regions=api).catch(e=>console.error('P555 regions',e));");
 patch('src/main.js',"const hfWFClearTree=worldForgeTreeClearings({search:location.search});",
- "const hfRegionPlacements=await fetch(import.meta.env.BASE_URL+'highfly/regions/placements.json').then(r=>{if(!r.ok)throw Error('P555 placements missing');return r.json()});\nconst hfWFPrevious=worldForgeTreeClearings({search:location.search});\nconst hfWFClearTree=(x,z)=>hfWFPrevious(x,z)||hfRegionPlacements.placements.some(p=>x>p.bounds.minX&&x<p.bounds.maxX&&z>p.bounds.minZ&&z<p.bounds.maxZ);");
+ "const hfWFClearTree=()=>false;");
 patch('src/main.js',"const offLimits = (x, z) => onRoute(x, z) || clear.some(",
  "const offLimits = (x, z) => hfWFClearTree(x,z) || onRoute(x, z) || clear.some(");
 // Reset TAA history whenever the dynamic-resolution governor changes pixel count.

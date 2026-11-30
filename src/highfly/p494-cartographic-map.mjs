@@ -66,7 +66,7 @@ export function paintCartographicBackdrop(ctx,g,W,H,scale=.28){
 let atlas=null,atlasPending=null,overview=null;
 const mapImages=new Map(),base=import.meta.env?.BASE_URL??'./';
 function requestImage(path){if(mapImages.has(path))return mapImages.get(path);const img=new Image();img.src=base+'highfly/'+path;mapImages.set(path,img);return img}
-function requestAtlas(){if(!atlasPending)atlasPending=Promise.all([fetch(base+'highfly/p564-p575/atlas.json').then(r=>{if(!r.ok)throw Error('Atlas unavailable');return r.json()}),fetch(base+'highfly/native-overview.json').then(r=>r.json())]).then(([a,o])=>{atlas=a;overview=o;requestImage('native-relief-region.png');requestImage('native-relief-core.png')}).catch(()=>{});}
+function requestAtlas(){if(!atlasPending)atlasPending=Promise.all([fetch(base+'highfly/p564-p575/atlas.json').then(r=>{if(!r.ok)throw Error('Atlas unavailable');return r.json()}),fetch(base+'highfly/native-overview.json').then(r=>r.json())]).then(([a,o])=>{atlas={...a,regions:[]};overview=o;requestImage('native-relief-region.png');requestImage('native-relief-core.png')}).catch(()=>{});}
 function imageWindow(ctx,img,b,view,W,H,scale){
  if(!img.complete||!img.naturalWidth)return;
  const x0=Math.max(b.minX,view.minX),x1=Math.min(b.maxX,view.maxX),z0=Math.max(b.minZ,view.minZ),z1=Math.min(b.maxZ,view.maxZ);
