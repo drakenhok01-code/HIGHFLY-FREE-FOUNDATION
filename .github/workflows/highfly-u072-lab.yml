@@ -52,7 +52,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p evidence
-          python3 -m http.server 4173 --bind 127.0.0.1 --directory u072-lab >evidence/server.log 2>&1 &
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory u072-lab >evidence/standalone-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 12 --retry-connrefused --retry-delay 1 "http://127.0.0.1:4173/index.html" -o /tmp/u072-http-4173.html
+          kill -0 "$server_pid"
+          cmp /tmp/u072-http-4173.html "u072-lab/index.html"
           node --input-type=module <<'JS'
           import {chromium} from 'playwright';import fs from 'node:fs';import assert from 'node:assert/strict';
           const b=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
@@ -101,13 +106,18 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p evidence
-          python3 -m http.server 4173 --bind 127.0.0.1 --directory site >evidence/server.log 2>&1 &
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory site >evidence/pages-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 12 --retry-connrefused --retry-delay 1 "http://127.0.0.1:4174/preview-p55/athenaion-reborn-u072/index.html" -o /tmp/u072-http-4174.html
+          kill -0 "$server_pid"
+          cmp /tmp/u072-http-4174.html "site/preview-p55/athenaion-reborn-u072/index.html"
           node --input-type=module <<'JS'
           import {chromium} from 'playwright';import fs from 'node:fs';import assert from 'node:assert/strict';
           const b=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
           const p=await b.newPage({viewport:{width:900,height:420},isMobile:true,hasTouch:true,deviceScaleFactor:2});const errors=[],failed=[];
-          p.on('pageerror',e=>errors.push(String(e)));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());console.log(m.text())});p.on('response',r=>{if(r.status()>=400)failed.push([r.status(),r.url()])});
-          try{await p.goto('http://127.0.0.1:4173/preview-p55/athenaion-reborn-u072/index.html?hfqa=1',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__hfU072?.ready||window.__RENDER_ERROR,{},{timeout:900000});
+          p.on('pageerror',e=>errors.push(String(e)));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());console.log(m.text())});p.on('response',r=>{if(r.status()>=400){failed.push([r.status(),r.url()]);console.error('HTTP_FAILURE',r.status(),r.url())}});p.on('requestfailed',r=>console.error('REQUEST_FAILURE',r.url(),r.failure()));
+          try{const nav=await p.goto('http://127.0.0.1:4174/preview-p55/athenaion-reborn-u072/index.html?hfqa=1',{waitUntil:'domcontentloaded'});assert.ok(nav?.ok(),'Nested Pages document returned '+nav?.status());await p.waitForFunction(()=>window.__hfU072?.ready||window.__RENDER_ERROR,{},{timeout:240000});
           const {report,error,hits}=await p.evaluate(()=>({report:window.__hfU072?.report,error:window.__RENDER_ERROR,hits:window.__hfSharedAssets?.hits}));if(error)throw Error(error);
           fs.writeFileSync('evidence/athenaion.png',Buffer.from(report.png.split(',')[1],'base64'));delete report.png;fs.writeFileSync('evidence/report.json',JSON.stringify({...report,hits,errors,failed},null,2));
           console.log('U072_PUBLISH_REPORT '+JSON.stringify({...report,hits,errors,failed}));
