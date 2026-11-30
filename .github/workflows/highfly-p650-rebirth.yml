@@ -97,6 +97,96 @@ jobs:
                   archived.append(str(p));retired_entries.append({'path':str(p.relative_to(root)),'sha256':digest(p),'bytes':p.stat().st_size,'redirect':target})
                   p.write_text('<!doctype html><meta charset="utf-8"><script>location.replace('+json.dumps(target)+'+location.search+location.hash)</script>')
               print('P650 retired hybrid preview',version,'remaining payload',size())
+          # Inspect actual deployed HTML and hashed native bundles, rather than guessing
+          # which old floor directories are still present. Only old pre-P581 previews
+          # may be retired; P581/P599/P620/P630/P640/P650 and editor pages are protected.
+          import re
+          if size()>=997000000:
+              allowed=re.compile(r'play-p(?:5[0-7][0-9]|580)\\.html
+          if retired_entries:
+              (b/'highfly/p650-retired-previews.json').write_text(json.dumps({'backupArtifact':15407594023,'entries':retired_entries},indent=2))
+          assert all(p.exists() and digest(p)==h for p,h in old.items() if str(p) not in archived)
+          print('P650 preserved',len(old)-len(archived),'files; archived superseded P614',len(archived),'payload',size())
+          PY
+          payload=$(find site -type f -printf '%s\n' | awk '{sum+=$1} END {printf "%.0f\n",sum}')
+          echo "REBIRTH payload $payload"
+          # Always exercise gameplay QA, even if the final publication cap is not yet met.
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Six routes, temporary invocations, original NPCs, engines and full Greek stairs
+        run: |
+          set -euo pipefail
+          mkdir -p evidence test-site
+          ln -s "$PWD/site" test-site/HIGHFLY-FREE-FOUNDATION
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory test-site >evidence/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/play-p650.html -o /tmp/nexus
+          node scripts/p650-roundtrip.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-p650-nexus-evidence
+          path: evidence/
+      - name: Final publication quota and exact tested package
+        run: |
+          set -euo pipefail
+          payload=$(find site -type f -printf '%s\\n' | awk '{sum+=$1} END {printf "%.0f\\n",sum}')
+          echo "P650 final tested payload $payload"
+          test "$payload" -lt 1000000000
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: highfly-p650-pages
+          path: site
+      - name: Wait for indexed Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          consecutive=0
+          for attempt in $(seq 1 60); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name=="highfly-p650-pages" and .expired==false)] | length' 2>/dev/null || echo 0)
+            if [ "$n" = 1 ]; then
+              consecutive=$((consecutive+1))
+              if [ "$consecutive" -ge 3 ]; then exit 0; fi
+            else consecutive=0; fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: highfly-p650-pages
+      - name: Verify public bytes and all entries
+        run: |
+          set -euo pipefail
+          base=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION
+          for p in preview-p55/play-p650.html preview-p55/floor01-p599/tower-p650.html preview-p55/floor02-p630/rebirth.html preview-p55/highfly/p650-nexus.js preview-p55/play-p640.html preview-p55/floor02-p630/nexus.html preview-p55/play-p630.html preview-p55/floor02-p630/index.html preview-p55/play-p620.html; do
+            curl -fsSL --retry 12 --retry-delay 5 "$base/$p?v=$GITHUB_RUN_ID" -o /tmp/nexus-live
+            cmp /tmp/nexus-live "site/$p"
+          done
+)
+              textfiles=[p for p in root.rglob('*') if p.is_file() and p.suffix.lower() in {'.html','.js','.mjs','.css','.json','.map'}]
+              texts={p:p.read_bytes() for p in textfiles}
+              protected=set((b/'assets'/p.name).resolve() for p in Path('dist/assets').glob('*') if p.is_file())
+              bundles=sorted((p for p in (b/'assets').glob('index-*.js') if p.is_file()),key=lambda p:p.stat().st_size,reverse=True)
+              print('P650 actual root bundles',[(p.name,p.stat().st_size) for p in bundles])
+              for p in bundles:
+                  if size()<995000000:break
+                  if p.resolve() in shared or p.resolve() in protected:continue
+                  needle=p.name.encode()
+                  owners=[f for f,s in texts.items() if f!=p and needle in s]
+                  if any(f.parent!=b or not allowed.fullmatch(f.name) for f in owners):
+                      print('P650 bundle protected by',[str(f.relative_to(root)) for f in owners]);continue
+                  for f in owners:
+                      if str(f) in archived:continue
+                      archived.append(str(f));retired_entries.append({'path':str(f.relative_to(root)),'sha256':digest(f),'bytes':f.stat().st_size,'redirect':'play-p581.html'})
+                      f.write_text('<!doctype html><meta charset="utf-8"><script>location.replace("play-p581.html"+location.search+location.hash)</script>')
+                      texts[f]=f.read_bytes()
+                  archived.append(str(p));retired_entries.append({'path':str(p.relative_to(root)),'sha256':digest(p),'bytes':p.stat().st_size})
+                  p.unlink();texts.pop(p,None)
+                  print('P650 archived obsolete native bundle',p.name,'remaining',size())
           assert all(p.exists() for p in shared) if 'shared' in locals() else True
           if retired_entries:
               (b/'highfly/p650-retired-previews.json').write_text(json.dumps({'backupArtifact':15407594023,'entries':retired_entries},indent=2))
