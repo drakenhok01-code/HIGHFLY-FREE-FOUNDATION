@@ -24,7 +24,7 @@ export function installApexRuntime(g,world,q){
      }
      if(portal&&portalSite&&p){
       const near=Math.hypot(p.x-portalSite.x,p.z-portalSite.z)<650;
-      if(portal.parent!==scene)scene.add(portal);portal.visible=near;
+      if(portal.parent!==scene)scene.add(portal);if(!portal.userData.hfNexus)portal.visible=near;
       if(near){if(!portal.userData.hfNexus)portal.rotation.y=Math.atan2(cam.position.x-portalSite.x,cam.position.z-portalSite.z);portal.updateWorldMatrix(true,true)}
      }
     }

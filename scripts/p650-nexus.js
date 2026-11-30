@@ -47,7 +47,7 @@ function theme(g,o,world,site,ritual){
  if(!portalSite)portalSite={x:site.x,y:site.y,z:site.z};
  // Smaller rift, off the arrival axis; only exists visually during invocation.
  o.position.set(portalSite.x,portalSite.y+2.25,portalSite.z);o.rotation.y=anchor;
- o.scale.setScalar(.56);o.visible=false;
+ o.scale.setScalar(.56);let requestedVisible=false;Object.defineProperty(o,'visible',{configurable:true,enumerable:true,get(){return ritual.phase!=='closed'&&requestedVisible},set(v){requestedVisible=!!v}});o.visible=false;
  let npcDraws=0,npcModel=null,npcError=null,npcLoading=false;const trackNpc=m=>{if(!m.isMesh)return;m.frustumCulled=false;const prev=m.onAfterRender;m.onAfterRender=function(...a){prev?.apply(this,a);if(a[1]===scene)npcDraws++}};body.traverse(trackNpc);
  // Reuse the loaded hero's original KayKit loader/rig, never another Three renderer.
  // Keep the light procedural NPC if the optional GLB fails.
