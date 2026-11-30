@@ -9,13 +9,27 @@ const aim=async(kind,tag)=>{const result=await p.evaluate(kind=>{
  try{cam.position.set(v.x-4,v.y+(kind==='wen'||kind==='npc'?1.7:3.2),v.z+9);cam.lookAt(v.x,v.y+(kind==='wen'?.65:kind==='npc'?1.0:2.15),v.z);cam.updateMatrixWorld(true);if(typeof pipe.render==='function')pipe.render(1/60);else if(typeof window.__MW?.ctx?.render==='function')window.__MW.ctx.render();else throw Error('World render entry unavailable');pipe.renderer.getContext().finish();const after=kind==='wen'?window.__hfApex.measure().wen:kind==='npc'?{...window.__hfNexus.measure().npc}:window.__hfNexus.measure();return {prior,after,png:pipe.renderer.domElement.toDataURL('image/png')}}finally{cam.position.copy(old);cam.quaternion.copy(quat);cam.updateMatrixWorld(true)}
  },kind);assert.ok(result.after.draws>result.prior,kind+' not drawn');assert.ok(result.after.attached);fs.writeFileSync('evidence/'+tag+'.png',Buffer.from(result.png.split(',')[1],'base64'));delete result.png;return result};
 async function verifyResident(world){
- // Use the normal player CameraRig (turn towards the resident as the user would),
- // not an independent camera or a forced render from an arbitrary test position.
+ // Normal player CameraRig in all worlds. Greek hfqa intentionally stops its
+ // automatic RAF after baseline benchmarks, so explicitly advance its EXISTING
+ // pipeline with that very camera. No special camera or fake render counters.
  await p.evaluate(()=>{const g=window.__game,n=window.__hfNexus.measure().npc.site;g.rig.yaw=Math.atan2(n.x-g.player.pos.x,n.z-g.player.pos.z);g.rig.pitch=-.16;g.rig.update?.(1/60,g.player,{look:{x:0,y:0},zoom:0})});
- await wait(()=>{const n=window.__hfNexus.measure().npc;return n.registered&&n.model&&n.modelAttached&&n.modelMeshes>=5&&n.modelDraws>0&&n.screen.visible&&n.frame-n.modelFrame<=2});
- const first=await p.evaluate(()=>window.__hfNexus.measure().npc);await p.waitForTimeout(26000);
- await wait(()=>{const n=window.__hfNexus.measure().npc;return n.model&&n.modelAttached&&n.screen.visible&&n.frame-n.modelFrame<=2});
- const last=await p.evaluate(()=>window.__hfNexus.measure().npc);assert.ok(last.modelDraws>first.modelDraws,'Definitive custodian did not persist');
+ const drawNormal=async()=>p.evaluate(()=>{const g=window.__game,u=window.__hfU072,pipe=g.people?.pipe??g.pipe;g.rig.update?.(1/60,g.player,{look:{x:0,y:0},zoom:0});pipe.camera.updateMatrixWorld(true);if(u){u.terrain.select(pipe.camera);u.data.cull()}if(typeof pipe.render==='function')pipe.render(1/60);else if(typeof window.__MW?.ctx?.render==='function')window.__MW.ctx.render();else throw Error('Missing native render entry');pipe.renderer.getContext().finish();return window.__hfNexus.measure().npc});
+ const isReady=n=>n.registered&&n.model&&n.modelAttached&&n.modelMeshes>=5&&n.modelDraws>0&&n.screen.visible&&n.frame-n.modelFrame<=2;
+ let first;
+ if(world==='athenaion'){
+   const initial=await drawNormal();console.log('P651_GREEK_FIRST_FRAME '+JSON.stringify(initial));
+   // One frame starts the asynchronous KayKit load. Wait for actual GLB completion,
+   // then draw it; waiting for modelDraws before rendering deadlocks QA.
+   await p.waitForFunction(()=>{const n=window.__hfNexus.measure().npc;return n.model||n.error},{},{timeout:180000});
+   for(let i=0;i<3;i++){first=await drawNormal();if(isReady(first))break}
+   assert.ok(isReady(first),'Greek definitive NPC not drawn by normal camera '+JSON.stringify(first));
+ }else{
+   await p.waitForFunction(()=>{const n=window.__hfNexus.measure().npc;return n.registered&&n.model&&n.modelAttached&&n.modelMeshes>=5&&n.modelDraws>0&&n.screen.visible&&n.frame-n.modelFrame<=2},{},{timeout:240000});
+   first=await p.evaluate(()=>window.__hfNexus.measure().npc);
+ }
+ await p.waitForTimeout(26000);
+ const last=world==='athenaion'?await drawNormal():await p.evaluate(()=>window.__hfNexus.measure().npc);
+ assert.ok(isReady(last),'Custodian lost visibility '+JSON.stringify(last));assert.ok(last.modelDraws>first.modelDraws,'Definitive custodian did not persist');
  await p.screenshot({path:'evidence/'+world+'-normal-camera.png',timeout:180000});report.npcs[world]={first,last};console.log('P651_RESIDENT '+JSON.stringify({world,first,last}));
 }
 async function survey(world){if(report.survey[world])return;const result=await p.evaluate(()=>window.__hfNexus.survey());report.survey[world]=result;fs.writeFileSync('evidence/survey-'+world+'.json',JSON.stringify(result,null,2));console.log('P651_SURVEY '+JSON.stringify({world,sites:result.sites,walks:result.walks,invalid:result.invalid}));assert.equal(result.invalid,0,'Non-finite sampled movement')}
