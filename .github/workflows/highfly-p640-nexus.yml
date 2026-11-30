@@ -1,0 +1,105 @@
+name: HIGHFLY P6.4.0 — NEXUS DIMENSIONAL
+on:
+  push:
+    branches: [experiment/p640-nexus-dimensional]
+    paths: ['scripts/p640-*', '.github/workflows/highfly-p640-nexus.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: highfly-p555-pages
+  cancel-in-progress: false
+jobs:
+  nexus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore exact approved APEX, add NEXUS entry points only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15396178222/zip" > approved.zip
+          echo '588553cf98606e894eeddebc23c42d39b20c60cd52ce6ba4a18ed6393634b327  approved.zip' | sha256sum -c -
+          unzip -q approved.zip -d approved
+          mkdir site
+          tar -xf approved/artifact.tar -C site
+          for f in scripts/p640-*.js scripts/p640-*.mjs; do node --check "$f"; done
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,shutil
+          root=Path('site');b=root/'preview-p55'
+          old={p:hashlib.file_digest(p.open('rb'),'sha256').hexdigest() for p in root.rglob('*') if p.is_file()}
+          for src,dst in [('play-p630.html','play-p640.html'),('floor01-p599/tower-p630.html','floor01-p599/tower-p640.html')]:
+              s=(b/src).read_text();assert s.count('p630-gate.js')==1
+              (b/dst).write_text(s.replace('p630-gate.js','p640-gate.js'))
+          s=(b/'floor02-p630/index.html').read_text()
+          assert s.count('</body>')==1
+          (b/'floor02-p630/nexus.html').write_text(s.replace('</body>','<script type="module" src="../highfly/p640-greek.js"></script></body>'))
+          for n in ['nexus','gate','runtime','greek']:
+              shutil.copyfile('scripts/p640-'+n+'.js',b/('highfly/p640-'+n+'.js'))
+          assert all(hashlib.file_digest(p.open('rb'),'sha256').hexdigest()==h for p,h in old.items())
+          print('P640 preserved',len(old),'files')
+          PY
+          payload=$(find site -type f -printf '%s\n' | awk '{sum+=$1} END {printf "%.0f\n",sum}')
+          echo "NEXUS payload $payload"
+          test "$payload" -lt 1000000000
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Six direct routes, real portal draws and persistent Wen
+        run: |
+          set -euo pipefail
+          mkdir -p evidence test-site
+          ln -s "$PWD/site" test-site/HIGHFLY-FREE-FOUNDATION
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory test-site >evidence/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/play-p640.html -o /tmp/nexus
+          node scripts/p640-roundtrip.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-p640-nexus-evidence
+          path: evidence/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: highfly-p640-pages
+          path: site
+      - name: Wait for indexed Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          consecutive=0
+          for attempt in $(seq 1 60); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name=="highfly-p640-pages" and .expired==false)] | length' 2>/dev/null || echo 0)
+            if [ "$n" = 1 ]; then
+              consecutive=$((consecutive+1))
+              if [ "$consecutive" -ge 3 ]; then exit 0; fi
+            else consecutive=0; fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: highfly-p640-pages
+      - name: Verify public bytes and all entries
+        run: |
+          set -euo pipefail
+          base=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION
+          for p in preview-p55/play-p640.html preview-p55/floor01-p599/tower-p640.html preview-p55/floor02-p630/nexus.html preview-p55/highfly/p640-nexus.js preview-p55/play-p630.html preview-p55/floor02-p630/index.html preview-p55/play-p620.html; do
+            curl -fsSL --retry 12 --retry-delay 5 "$base/$p?v=$GITHUB_RUN_ID" -o /tmp/nexus-live
+            cmp /tmp/nexus-live "site/$p"
+          done

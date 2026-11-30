@@ -1,0 +1,31 @@
+import {chromium} from 'playwright';import assert from 'node:assert/strict';import fs from 'node:fs';
+const base='http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/',browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']}),p=await browser.newPage({viewport:{width:900,height:420},deviceScaleFactor:1,isMobile:true,hasTouch:true}),errors=[],report={routes:[],portals:{}};
+p.on('pageerror',e=>errors.push(String(e)));p.on('console',m=>{if(m.type()==='error'&&/shader|GL_INVALID|framebuffer|NEXUS/i.test(m.text()))errors.push(m.text());if(m.text().startsWith('HF594_GATE'))console.log(m.text())});
+const wait=fn=>p.waitForFunction(fn,{},{timeout:900000}),tap=id=>p.locator(id).tap({timeout:120000});
+const snap=()=>p.evaluate(()=>{const g=window.__game,r=window.__highflyRpg;return {world:window.__hfNexus.world,pos:g.player.pos.toArray(),health:g.player.health,xp:g.xp,appearance:window.__hero?.appearance,coins:r.state.coins,items:r.state.items,slots:r.state.skillSlots,state:g.state}});
+const same=(a,b)=>{for(const k of ['health','xp','appearance','coins','items','slots'])assert.deepEqual(b[k],a[k],k+' mismatch')};
+const aim=async(kind,tag)=>{const result=await p.evaluate(kind=>{
+ const g=window.__game,pipe=g.people?.pipe??g.pipe,cam=pipe.camera,n=window.__hfNexus.measure(),v=kind==='wen'?window.__hfApex.measure().wen:n.site,old=cam.position.clone(),quat=cam.quaternion.clone(),prior=kind==='wen'?window.__hfApex.measure().wen.draws:n.draws;
+ try{cam.position.set(v.x-4,v.y+(kind==='wen'?1.5:4.5),v.z+11);cam.lookAt(v.x,v.y+(kind==='wen'?.65:3.8),v.z);cam.updateMatrixWorld(true);pipe.render(1/60);pipe.renderer.getContext().finish();const after=kind==='wen'?window.__hfApex.measure().wen:window.__hfNexus.measure();return {prior,after,png:pipe.renderer.domElement.toDataURL('image/png')}}finally{cam.position.copy(old);cam.quaternion.copy(quat);cam.updateMatrixWorld(true)}
+ },kind);assert.ok(result.after.draws>result.prior,kind+' not drawn');assert.ok(result.after.attached);fs.writeFileSync('evidence/'+tag+'.png',Buffer.from(result.png.split(',')[1],'base64'));delete result.png;return result};
+async function choose(target,source){
+ await wait(()=>{const b=document.querySelector('#hf640-entry');return b&&!b.hidden&&!b.disabled});
+ await tap('#hf640-entry');assert.equal(await p.locator('[data-destination="'+source+'"]').isDisabled(),true);assert.equal(await p.locator('[data-destination]').count(),3);
+ await tap('[data-destination="'+target+'"]');await tap('#hf640-confirm');
+ await p.waitForURL(u=>target==='aetheria'?u.pathname.endsWith('/play-p640.html'):target==='monolith'?u.pathname.endsWith('/tower-p640.html'):u.pathname.endsWith('/floor02-p630/nexus.html'),{timeout:120000,waitUntil:'domcontentloaded'});
+ await p.waitForFunction(t=>window.__hfNexus?.world===t||window.__hf640Error||window.__RENDER_ERROR,target,{timeout:900000});assert.equal(await p.evaluate(()=>window.__hf640Error||window.__RENDER_ERROR),undefined);
+ const s=await snap();same(report.before,s);report.routes.push({from:source,to:target,...s});assert.equal(s.world,target);console.log('NEXUS_ROUTE '+JSON.stringify({from:source,to:target,pos:s.pos}));
+ const physical=await p.evaluate(()=>{const g=window.__game,scene=(g.people?.pipe??g.pipe).scene;return scene.children.filter(o=>o.name.startsWith('HF640_NEXUS_')||o.name==='HF599_PHOENIX_GATE').map(o=>o.name)});assert.equal(physical.length,1);
+ if(!report.portals[target])report.portals[target]=await aim('portal',target+'-portal');
+}
+try{
+ await p.addInitScript(()=>{if(location.pathname.endsWith('/play-p640.html')&&!localStorage.getItem('unsung-vale-save-v1')){localStorage.setItem('unsung-vale-save-v1',JSON.stringify({intro:true,xp:37,up:{health:1}}));localStorage.setItem('highfly-rpg-f014-v1',JSON.stringify({items:{hp_potion:7,mp_potion:3},coins:123,skillSlots:['dash','attack',null,null,null,null]}));localStorage.setItem('hf-p580-appearance-v1',JSON.stringify({version:1,name:'Fénix prueba',outfit:'#7755aa',accent:'#e1b65a',helmet:false,cape:false}))}});
+ await p.goto(base+'play-p640.html?hfqa=1&hftime=dia',{waitUntil:'domcontentloaded',timeout:120000});await wait(()=>window.__hf594Gate?.world==='aetheria'&&window.__hfNexus);
+ await p.evaluate(()=>{const g=window.__game;g.respawnAtCheckpoint();const l=g.input.lockPointer;g.input.lockPointer=()=>{};try{g.start()}finally{g.input.lockPointer=l}});
+ await wait(()=>window.__game.state==='playing'&&window.__game.player.grounded&&!window.__hfP555Regions.busy);report.before=await snap();
+ report.portals.aetheria=await aim('portal','aetheria-portal');report.wenFirst=await aim('wen','wen-first');await p.waitForTimeout(26000);report.wenLater=await aim('wen','wen-later');report.portalLater=await aim('portal','aetheria-portal-later');
+ await wait(()=>{const b=document.querySelector('#hf640-entry');return b&&!b.hidden&&!b.disabled});await tap('#hf640-entry');await tap('[data-destination="athenaion"]');await tap('#hf640-cancel');assert.equal(await p.locator('#hf640-modal').isVisible(),false);assert.equal(await p.evaluate(()=>sessionStorage.getItem('hf594-dimensional-gate-v1')),null);
+ // All six directed connections, no intermediate map for either direct Aetheria–Athenaion journey.
+ await choose('athenaion','aetheria');await choose('monolith','athenaion');await choose('athenaion','monolith');await choose('aetheria','athenaion');await choose('monolith','aetheria');await choose('aetheria','monolith');
+ report.after=await snap();same(report.before,report.after);assert.ok(Math.hypot(report.after.pos[0]-report.before.pos[0],report.after.pos[2]-report.before.pos[2])<1.5);assert.equal(await p.evaluate(()=>sessionStorage.getItem('hf594-dimensional-gate-v1')),null);assert.deepEqual(errors,[]);report.success=true;
+}catch(e){report.failure=String(e);report.context=await p.evaluate(()=>({url:location.href,stage:window.__hf594Stage,renderError:window.__RENDER_ERROR,nexusError:window.__hf640Error,state:window.__game?.state,nexus:window.__hfNexus?.measure?.()})).catch(()=>null);throw e}finally{fs.writeFileSync('evidence/p640-roundtrip.json',JSON.stringify({...report,errors},null,2));console.log('P640_NEXUS '+JSON.stringify({...report,errors}));await browser.close()}
