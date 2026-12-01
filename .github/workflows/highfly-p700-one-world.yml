@@ -1,0 +1,102 @@
+name: HIGHFLY P7.0.0 — ONE WORLD MONOLITH NATIVE
+on:
+  push:
+    branches: [experiment/p700-one-world-monolith-native]
+    paths: ['scripts/p700-*', '.github/workflows/highfly-p700-one-world.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: highfly-p555-pages
+  cancel-in-progress: false
+jobs:
+  one-world:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore exact last green P652; add isolated native pilot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15439580244/zip" > approved.zip
+          echo '7b736d46ba57b92e87f5c0a4a612395558acee56bab418e662e9cd86ff919533  approved.zip' | sha256sum -c -
+          unzip -q approved.zip -d approved
+          mkdir site
+          tar -xf approved/artifact.tar -C site
+          for f in scripts/p700-*.js scripts/p700-*.mjs; do node --check "$f"; done
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,shutil
+          root=Path('site');b=root/'preview-p55'
+          digest=lambda p:hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
+          old={p:digest(p) for p in root.rglob('*') if p.is_file()}
+          s=(b/'play-p652.html').read_text()
+          assert s.count('p652-gate.js')==1 and s.count('<head>')==1
+          s=s.replace('<head>','<head><script src="./highfly/p700-storage.js"></script>',1).replace('p652-gate.js','p700-one-world.js')
+          assert not (b/'play-p700.html').exists()
+          (b/'play-p700.html').write_text(s)
+          for n in ['one-world','storage']:shutil.copyfile('scripts/p700-'+n+'.js',b/('highfly/p700-'+n+'.js'))
+          assert all(p.exists() and digest(p)==h for p,h in old.items())
+          size=sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+          print('HF700 protected',len(old),'payload',size);assert size<1000000000
+          PY
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Native terrain placement, continuous temple ascent/descent, streaming and RPG preservation
+        run: |
+          set -euo pipefail
+          mkdir -p evidence test-site
+          ln -s "$PWD/site" test-site/HIGHFLY-FREE-FOUNDATION
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory test-site >evidence/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/play-p700.html -o /tmp/oneworld
+          node scripts/p700-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-p700-one-world-evidence
+          path: evidence/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: highfly-p700-pages
+          path: site
+      - name: Wait for indexed Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          consecutive=0
+          for attempt in $(seq 1 60); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name=="highfly-p700-pages" and .expired==false)] | length' 2>/dev/null || echo 0)
+            if [ "$n" = 1 ]; then
+              consecutive=$((consecutive+1))
+              if [ "$consecutive" -ge 3 ]; then exit 0; fi
+            else consecutive=0; fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: highfly-p700-pages
+      - name: Verify published pilot and protected old entries
+        run: |
+          set -euo pipefail
+          base=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION
+          for p in preview-p55/play-p700.html preview-p55/highfly/p700-one-world.js preview-p55/play-p652.html preview-p55/floor01-p599/tower-p652.html preview-p55/floor02-p630/integrity-p652.html preview-p55/play-p651.html preview-p55/play-p650.html; do
+            curl -fsSL --retry 12 --retry-delay 5 "$base/$p?v=$GITHUB_RUN_ID" -o /tmp/oneworld-live
+            cmp /tmp/oneworld-live "site/$p"
+          done

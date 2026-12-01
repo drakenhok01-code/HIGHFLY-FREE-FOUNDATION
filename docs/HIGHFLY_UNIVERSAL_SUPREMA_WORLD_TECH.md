@@ -64,3 +64,7 @@ R1 restored 5935 files unchanged, package 997936235 bytes; Aetheria actual KayKi
 
 ## P6.5.2 RESIDENT INTEGRITY
 User real Android P651 R2: Wen, Aetheria and Greek custodians invisible, Monolith short; stairs traversable but remaining visual gap. Existing visible NPC adapter P492 uses independent skinned root + MeshBasicMaterial with original atlas; previous custodians used hero custom shader and roll pivot, previous Wen runtime explicitly hid P492 holder. Restore Wen's existing P492 holder and keep native fallback only when no skin draws. Custodians use same basic atlas material, independent holder, measured skinned body height 1.82m and corrected foot offset. QA requires actual model body material and height, final framebuffer visible/hidden/restored pixel difference, screenshots; old counters alone insufficient. Widen marble join from 6.8m to shared authored landing width, full podium lip, add narrow visual nosing seams at 16 authored segment joins, retain existing R7 collision fix and all previous travel/survey/stair tests. Exact P651 R2 artifact 15432711925 preserved. Latest report did not include a new video or precise coordinates of remaining gap, so visual coverage is a best-effort based on prior stair geometry; real Android validation still required. Puertaria unchanged.
+
+
+## P700 ONE WORLD EXPERIMENT
+See HIGHFLY_ONE_WORLD_MONOLITH_NATIVE.md. Last green P652 frozen; P653 not approved. Separate original Unsung-native pilot, eleven landmark footprints, no cross-map transfer.
