@@ -12,7 +12,7 @@ try{
  // Exercise the real touch button, not a QA teleport API. Keep exact RPG state.
  const snapshot=()=>p.evaluate(()=>{const g=window.__game,a=g.player,r=window.__highflyRpg;return {xp:g.xp,coins:r.state.coins,items:r.state.items,health:a.health,refrains:a.refrains,checkpoint:g.checkpoint,pos:a.pos.toArray(),state:a.state,grounded:a.grounded,url:location.href,waypoint:window.__hfOneWorld.measure().waypoint,world:window.__hfOneWorld.measure()}});
  await p.evaluate(()=>{const a=window.__game.player;a.health=Math.min(a.healthMax,95);a.refrains=Math.max(0,a.refrainMax-1)});
- const before=await snapshot();await p.locator('#hf701-waypoint').tap({timeout:120000});await p.waitForFunction(()=>window.__hfOneWorld.measure().waypoint.lastTravel,{},{timeout:120000});const after=await snapshot();
+ const before=await snapshot();assert.ok(before.waypoint.candidates>0,'No waypoint candidates '+JSON.stringify(before.waypoint));await p.locator('#hf701-waypoint').tap({timeout:120000});await p.waitForFunction(()=>{const a=window.__hfOneWorld.measure().waypoint;return a.lastTravel||a.lastFailure},{},{timeout:120000});const after=await snapshot();assert.ok(after.waypoint.lastTravel,'Unsafe landing '+JSON.stringify(after.waypoint));
  for(const k of ['xp','coins','items','health','refrains','checkpoint','url'])assert.deepEqual(after[k],before[k],k+' changed in travel');
  assert.ok(after.grounded&&after.state==='move');assert.ok(after.waypoint.lastTravel.distance>=1350&&after.waypoint.lastTravel.distance<=1650);assert.equal(after.waypoint.lastTravel.active,0);
  for(const k of ['sceneSame','rendererSame','playerSame','worldSame','terrainSame','peopleSame'])assert.ok(after.world[k],k);

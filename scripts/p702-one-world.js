@@ -31,9 +31,11 @@ function install(g){
  // Render silhouette remains on horizon. Region-specific collision BVHs
  // are loaded ahead of the player and explicitly released when far away.
  for(const b of buildings){root.add(b.group);b.collider=null;b.group.visible=false;for(const m of b.group.children)m.visible=false;const m=b.group.children[0];g.pipe.shadows?.addCaster(m,g.arch.depthMaterial,{dynamic:true,fixed:false})}
+ // Distance to actual solid geometry, not the much larger planning parcel.
+ function solidDistance(b,x,z){const a=b.geo.boundingBox;return Math.hypot(Math.max(a.min.x-x,0,x-a.max.x),Math.max(a.min.z-z,0,z-a.max.z))}
  function stream(x,z,force=false){for(const b of buildings){const d=Math.hypot(x-b.site.x,z-b.site.z);b.group.visible=d<b.site.r+2350;for(const m of b.group.children)m.visible=b.group.visible&&(m===b.group.children[0]||d<b.site.r+850);
-  if((force||d<b.site.r+220)&&!b.collider){const before=world.solids.length;world.addGeometry(b.geo.clone());b.collider=world.solids[before];loads++}
-  if(!force&&d>b.site.r+420&&b.collider){const i=world.solids.indexOf(b.collider);if(i>=0)world.solids.splice(i,1);b.collider.bvh.geometry.dispose();b.collider=null;unloads++}}
+  if((force||solidDistance(b,x,z)<220)&&!b.collider){const before=world.solids.length;world.addGeometry(b.geo.clone());b.collider=world.solids[before];loads++}
+  if(!force&&solidDistance(b,x,z)>420&&b.collider){const i=world.solids.indexOf(b.collider);if(i>=0)world.solids.splice(i,1);b.collider.bvh.geometry.dispose();b.collider=null;unloads++}}
   active=buildings.filter(b=>b.collider).length;
  }
  const nativeStream=world.stream.bind(world);world.stream=function(x,z,budget){nativeStream(x,z,budget);stream(x,z)};
@@ -48,19 +50,21 @@ function install(g){
  status.style.cssText='color:#e0d4ef;font:10px system-ui;margin-top:4px';panel.insertBefore(jump,list);panel.insertBefore(status,list);
  const temple=plan.sites[0],V=g.player.pos.constructor;
  const origin=g.sites?.spawn??{x:-519,z:-70},toward=Math.atan2(origin.x-temple.x,origin.z-temple.z);
- const candidates=[];for(const radius of [1500,1450,1550,1400,1600,1350,1650])for(const angle of [0,.14,-.14,.28,-.28,.42,-.42,.6,-.6,.9,-.9,1.2,-1.2,1.6,-1.6,2.4,-2.4,Math.PI]){
+ const candidates=[],reject={terrain:0,relief:0,monument:0,native:0,tree:0};const angles=[0,...Array.from({length:36},(_,i)=>[(i+1)*Math.PI/36,-(i+1)*Math.PI/36]).flat(),.42,-.42];
+ const trees=(window.__forest?.trees??[]).filter(t=>Math.abs(Math.hypot(t.x-temple.x,t.z-temple.z)-1500)<180);
+ for(const radius of [1500,1475,1525,1450,1550,1425,1575,1400,1600,1375,1625,1350,1650])for(const angle of angles){
   const yaw=toward+angle,x=temple.x+Math.sin(yaw)*radius,z=temple.z+Math.cos(yaw)*radius,dist=Math.hypot(x-temple.x,z-temple.z),h=g.terrain.heightAt(x,z);
-  if(!Number.isFinite(h)||h<2||h>450||Math.max(Math.abs(x),Math.abs(z))>7600)continue;
+  if(!Number.isFinite(h)||h<2||h>450||Math.max(Math.abs(x),Math.abs(z))>7600){reject.terrain++;continue}
   const samples=[];for(let a=-4;a<=4;a+=2)for(let b=-4;b<=4;b+=2)samples.push(g.terrain.heightAt(x+a,z+b));
-  const relief=Math.max(...samples)-Math.min(...samples);if(relief>.85||Math.min(...samples)<1.4)continue;
-  if(plan.sites.some(s=>Math.hypot(s.x-x,s.z-z)<s.r+350))continue;
-  if(g.arch.group.children.some(m=>{const b=m.geometry?.boundingBox;return b&&x+4>b.min.x&&x-4<b.max.x&&z+4>b.min.z&&z-4<b.max.z}))continue;
-  if((window.__forest?.trees??[]).some(t=>Math.hypot(t.x-x,t.z-z)<4.5))continue;
+  const relief=Math.max(...samples)-Math.min(...samples);if(relief>.85||Math.min(...samples)<1.4){reject.relief++;continue}
+  if(buildings.some(b=>solidDistance(b,x,z)<245)){reject.monument++;continue}
+  if(g.arch.group.children.some(m=>{const b=m.geometry?.boundingBox;return b&&x+4>b.min.x&&x-4<b.max.x&&z+4>b.min.z&&z-4<b.max.z})){reject.native++;continue}
+  if(trees.some(t=>Math.hypot(t.x-x,t.z-z)<4.5)){reject.tree++;continue}
   candidates.push({x,z,y:h,dist,score:Math.abs(dist-1500)*.025+Math.abs(angle)*1.7+relief*2});
  }
  candidates.sort((a,b)=>a.score-b.score);
- let destination=null,lastTravel=null,busy=false;
- function clearLanding(a){for(let i=0;i<6;i++)world.stream(a.x,a.z,8);
+ let destination=null,lastTravel=null,busy=false,landingAttempts=0,lastFailure=null;
+ function clearLanding(a){landingAttempts++;for(let i=0;i<6;i++)world.stream(a.x,a.z,8);
   const floor=world.floorBelow(a.x,a.y+2.5,a.z,5),water=world.waterLevel(a.x,a.z);
   if(!Number.isFinite(floor)||Math.abs(floor-a.y)>.35||(Number.isFinite(water)&&floor<water+.1))return null;
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[.707,.707],[-.707,.707],[.707,-.707],[-.707,-.707]]){const d=new V(dx,0,dz);if(world.raycast(new V(a.x,floor+1,a.z),d,2.2)<2.15)return null;const f=world.floorBelow(a.x+dx*1.4,floor+1.5,a.z+dz*1.4,3);if(Math.abs(f-floor)>.35)return null}
@@ -73,7 +77,7 @@ function install(g){
   busy=true;try{
    destination=destination?clearLanding(destination):null;
    if(!destination)for(const a of candidates){destination=clearLanding(a);if(destination)break}
-   if(!destination){status.textContent='No encontramos un mirador seguro.';return false}
+   if(!destination){lastFailure='No safe landing';status.textContent='No encontramos un mirador seguro.';stream(p.pos.x,p.pos.z);return false}lastFailure=null;
    const from=p.pos.toArray(),yaw=Math.atan2(temple.x-destination.x,temple.z-destination.z);
    // Preserve health, stamina, XP, skills, inventory, checkpoint, combat
    // cooldowns and object identity. Never call Player.spawn (heals/refills).
@@ -87,7 +91,7 @@ for(const s of plan.sites){const b=document.createElement('button');b.textConten
  const hud=()=>{if(g.state!=='playing'){panel.style.display='none';return}panel.style.display='block';const p=g.player.pos,d=Math.hypot(p.x-target.x,p.z-target.z),heading=Math.atan2(target.x-p.x,target.z-p.z),angle=Math.atan2(Math.sin(heading-g.rig.yaw),Math.cos(heading-g.rig.yaw));const arrows=['↑','↗','→','↘','↓','↙','←','↖'];label.textContent='MONOLITH NATIVE · '+target.label+' '+arrows[(Math.round(angle/(Math.PI/4))+8)%8]+' '+Math.round(d)+' m'};
  pipe.onBeforeScene.push(()=>{const p=g.player.pos;stream(p.x,p.z);if(++epoch%20===0)hud()});
  const initial={scene:pipe.scene,renderer:pipe.renderer,player:g.player,world:g.world,people:g.people.list.map(n=>n.def.id),terrain:g.terrain};
- function measure(){return {world:'unsung-one-world',waypoint:{candidates:candidates.length,destination,lastTravel},bounds:plan.bounds,reservation:plan.reservation,survey:plan.survey,center:[plan.cx,plan.cz],sites:plan.sites,triangles:buildings.reduce((a,b)=>a+b.triangles,0),meshes:buildings.reduce((a,b)=>a+b.group.children.length,0),active,loads,unloads,sceneSame:initial.scene===g.pipe.scene,rendererSame:initial.renderer===g.pipe.renderer,playerSame:initial.player===g.player,terrainSame:initial.terrain===g.terrain,peopleSame:initial.people.join()===g.people.list.map(n=>n.def.id).join(),worldSame:initial.world===g.world}}
+ function measure(){return {world:'unsung-one-world',waypoint:{candidates:candidates.length,reject,landingAttempts,lastFailure,destination,lastTravel},bounds:plan.bounds,reservation:plan.reservation,survey:plan.survey,center:[plan.cx,plan.cz],sites:plan.sites,triangles:buildings.reduce((a,b)=>a+b.triangles,0),meshes:buildings.reduce((a,b)=>a+b.group.children.length,0),active,loads,unloads,sceneSame:initial.scene===g.pipe.scene,rendererSame:initial.renderer===g.pipe.renderer,playerSame:initial.player===g.player,terrainSame:initial.terrain===g.terrain,peopleSame:initial.people.join()===g.people.list.map(n=>n.def.id).join(),worldSame:initial.world===g.world}}
  function qaWalk(){
   if(!qa)throw Error('QA only');const s=plan.sites[0],route=s.route;
   const p=new g.player.constructor(world),first=route[0];stream(first.x,first.z);p.spawn(first.x,first.y+.025,first.z,Math.PI);p.grounded=true;
