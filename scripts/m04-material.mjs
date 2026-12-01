@@ -48,7 +48,7 @@ if(uKind>0.5&&uKind<1.5){base*=mix(.83,1.12,grain*.65+fine*.35);rough=clamp(roug
 if(uKind>1.5&&uKind<2.5){base*=mix(.82,1.12,fine);rough=clamp(rough+(grain-.5)*.16,.18,1.);}
 if(uKind>2.5&&uKind<3.5){base*=mix(.78,1.16,grain);rough=clamp(rough+(fine-.5)*.18,.18,1.);}
 
-vec3 c=shadeSurface(max(base,vec3(.005)),rough,uMetal,N,V,sunVisibility(vW+N*.08),ao,uMaskTint*.38);c+=base*lampLight(vW,N)*ao; c+=base*.045;
+vec3 c=shadeSurface(max(base,vec3(.005)),rough,uMetal,N,V,sunVisibility(vW+N*.08),ao,uMaskTint*.38);c+=base*lampLight(vW,N)*ao; c+=base*.065;
 gl_FragColor=vec4(c+uEmission,alpha);}`;
 export function materialAdapter(pipe){
  const cache=new Map(),tile=stoneTile(),stats={variants:0,mapped:0,vertexTint:0,aux:0,stone:0,japanese:0,emissive:0};
