@@ -1,0 +1,104 @@
+name: HIGHFLY P6.5.3 — SUPREME POLISH
+on:
+  push:
+    branches: [experiment/p653-supreme-polish]
+    paths: ['scripts/p653-*', '.github/workflows/highfly-p653-integrity.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: highfly-p555-pages
+  cancel-in-progress: false
+jobs:
+  integrity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore exact verified P652 and add isolated P653 entries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15439580244/zip" > approved.zip
+          echo '7b736d46ba57b92e87f5c0a4a612395558acee56bab418e662e9cd86ff919533  approved.zip' | sha256sum -c -
+          unzip -q approved.zip -d approved
+          mkdir site
+          tar -xf approved/artifact.tar -C site
+          for f in scripts/p653-*.js scripts/p653-*.mjs; do node --check "$f"; done
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,shutil
+          root=Path('site');b=root/'preview-p55'
+          digest=lambda p:hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
+          old={p:digest(p) for p in root.rglob('*') if p.is_file()}
+          for src,dst,previous,new in [
+            ('play-p652.html','play-p653.html','p652-gate.js','p653-gate.js'),
+            ('floor01-p599/tower-p652.html','floor01-p599/tower-p653.html','p652-gate.js','p653-gate.js'),
+            ('floor02-p630/integrity-p652.html','floor02-p630/polish-p653.html','p652-greek.js','p653-greek.js')]:
+            s=(b/src).read_text();assert s.count(previous)==1;assert not (b/dst).exists()
+            (b/dst).write_text(s.replace(previous,new))
+          for n in ['nexus','gate','runtime','greek','greek-integrity','survey','body-bounds']:
+            shutil.copyfile('scripts/p653-'+n+'.js',b/('highfly/p653-'+n+'.js'))
+          assert all(p.exists() and digest(p)==h for p,h in old.items())
+          size=sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+          print('P653 preserved files',len(old),'payload',size);assert size<1000000000
+          PY
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Three-world survey, definitive NPC persistence, continuous stairs, six routes
+        run: |
+          set -euo pipefail
+          mkdir -p evidence test-site
+          ln -s "$PWD/site" test-site/HIGHFLY-FREE-FOUNDATION
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory test-site >evidence/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/play-p653.html -o /tmp/integrity
+          node scripts/p653-roundtrip.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-p653-integrity-evidence
+          path: evidence/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: highfly-p653-pages
+          path: site
+      - name: Wait for indexed Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          consecutive=0
+          for attempt in $(seq 1 60); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name=="highfly-p653-pages" and .expired==false)] | length' 2>/dev/null || echo 0)
+            if [ "$n" = 1 ]; then
+              consecutive=$((consecutive+1))
+              if [ "$consecutive" -ge 3 ]; then exit 0; fi
+            else consecutive=0; fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: highfly-p653-pages
+      - name: Verify public bytes and all entries
+        run: |
+          set -euo pipefail
+          base=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION
+          for p in preview-p55/play-p653.html preview-p55/floor01-p599/tower-p653.html preview-p55/floor02-p630/polish-p653.html preview-p55/highfly/p653-nexus.js preview-p55/play-p652.html preview-p55/floor02-p630/integrity-p652.html preview-p55/play-p651.html preview-p55/floor02-p630/integrity-p651.html preview-p55/play-p650.html preview-p55/floor02-p630/rebirth.html preview-p55/play-p640.html preview-p55/play-p630.html preview-p55/play-p620.html; do
+            curl -fsSL --retry 12 --retry-delay 5 "$base/$p?v=$GITHUB_RUN_ID" -o /tmp/integrity-live
+            cmp /tmp/integrity-live "site/$p"
+          done
