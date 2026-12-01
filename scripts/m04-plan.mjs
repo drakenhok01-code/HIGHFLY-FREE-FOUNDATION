@@ -1,3 +1,4 @@
+import {familyOf} from './hf-catalog.js';
 import {sites,island} from './hf-field.js';
 // Semantic, deterministic plan shared by renderer, navigation and tests.
 export function planWorld(){const buildings=[],walls=[],gates=[],fields=[],torii=[];
@@ -10,4 +11,4 @@ const f=sites[3];for(const dx of [-34,34])for(const dz of [-25,0])fields.push({x
 const k=sites[4];enclosure(k);b('dojo','temple',k.x,k.z-14,25,15,6);for(const dx of [-25,25])b('barracks-'+dx,'house',k.x+dx,k.z+19,13,10,4);
 const t=sites[5];for(let i=0;i<6;i++)torii.push({x:t.x,z:t.z-20+i*10});b('forest-shrine','temple',t.x,t.z-25,12,10,5);
 b('island-shrine','temple',island.x,island.z-24,18,12,8,'gold');b('island-east','temple',island.x+23,island.z+1,11,13,6,'gold');b('island-south','temple',island.x+16,island.z+24,13,10,6,'gold');torii.push({x:36,z:-901});
-return {buildings,walls,gates,fields,torii}}
+for(const b of buildings){b.nipponFamily=familyOf(b);b.nipponTier=b.id==='temple'||b.type==='castle'?'T3':b.type==='pagoda'||b.type==='temple'?'T2':'T1'}return {buildings,walls,gates,fields,torii}}
