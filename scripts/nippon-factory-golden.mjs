@@ -42,7 +42,7 @@ export function slidingDoor(world,M,{x=0,y=0,z=0,w=2.8,h=3,kind='shoji',yaw=0}={
 }
 export function sacredSakura(M,world){const root=new THREE.Group(),wood=new PropAcc(),rand=seeded(902),V=(x,y,z)=>new THREE.Vector3(x,y,z),branches=[],tips=[];
  const trunk=[V(0,.16,0),V(-.35,2.8,.18),V(.45,5.5,-.2),V(.2,8.2,.45),V(-.4,11.4,0),V(.1,14.6,-.4)];
- function tube(points,r0,r1,n=12){taperTube(wood,points.map(v=>v.toArray()),t=>r0+(r1-r0)*t,{radial:n,segs:Math.max(8,points.length*3)});}
+ function tube(points,r0,r1,n=12){taperTube(wood,points,t=>r0+(r1-r0)*t,{radial:n,segs:Math.max(8,points.length*3)});}
  tube(trunk,1.65,.12,24);world.addCapsule([0,0,0],[0,6,0],1.65);
  for(let j=0;j<10;j++){const a=j*TAU/10+.12,rr=3.7+rand.next()*1.2;const points=[V(Math.cos(a)*.65,.95,Math.sin(a)*.65),V(Math.cos(a)*1.7,.47,Math.sin(a)*1.7),V(Math.cos(a)*rr,.16,Math.sin(a)*rr)];tube(points,.60,.05,10);world.addCapsule(points[1].toArray(),points[2].toArray(),.25)}
  function branch(start,angle,len,r,depth){const dy=len*(depth===2?.60:.35+rand.next()*.23),end=start.clone().add(V(Math.cos(angle)*len,dy,Math.sin(angle)*len)),mid=start.clone().lerp(end,.5).add(V(-Math.sin(angle)*len*.15,len*.13,Math.cos(angle)*len*.15));tube([start,mid,end],r,r*.20,depth===2?12:7);if(depth){for(let k=0;k<3;k++)branch(mid.clone().lerp(end,.3+k*.30),angle+(k-1)*.78+(rand.next()-.5)*.3,len*(.49+rand.next()*.12),r*.42,depth-1)}else tips.push(end)}
@@ -51,7 +51,7 @@ export function sacredSakura(M,world){const root=new THREE.Group(),wood=new Prop
  // Thousands of actual five-petal blossoms in one instanced mesh, no solid pink spheres.
  const petal=new THREE.SphereGeometry(1,6,4);petal.scale(.145,.042,.092);const blossomMat=M.blossom,blossoms=new THREE.InstancedMesh(petal,blossomMat,tips.length*38*5);let ix=0;const o=new THREE.Object3D(),color=new THREE.Color();
  for(const p of tips)for(let j=0;j<38;j++){const a=rand.next()*TAU,u=rand.next()*2-1,rr=Math.cbrt(rand.next())*1.35,center=p.clone().add(V(Math.cos(a)*Math.sqrt(1-u*u)*rr,u*rr*.78,Math.sin(a)*Math.sqrt(1-u*u)*rr));const rot=rand.next()*TAU,sc=.8+rand.next()*.65;for(let k=0;k<5;k++){const t=k*TAU/5+rot;o.position.copy(center).add(V(Math.cos(t)*.09*sc,0,Math.sin(t)*.09*sc));o.rotation.set(.18*Math.sin(t),-t,0);o.scale.setScalar(sc);o.updateMatrix();blossoms.setMatrixAt(ix,o.matrix);color.setHSL(.93+rand.next()*.04,.53+rand.next()*.16,.65+rand.next()*.23);blossoms.setColorAt(ix++,color)}}
- blossoms.instanceMatrix.needsUpdate=true;blossoms.instanceColor.needsUpdate=true;blossoms.computeBoundingSphere();root.add(blossoms);return {root,flowers:ix/5,height:root.children[0].geometry.boundingBox?.max.y??15}
+ blossoms.instanceMatrix.needsUpdate=true;blossoms.instanceColor.needsUpdate=true;blossoms.computeBoundingSphere();root.add(blossoms);return {root,flowers:ix/5,height:14.6}
 }
 export function sacredCourt({cube,roof,append,M,world,kit,doors}){const w=32,d=30,inner=12,h=5.2,y=.22;
  // Four roofed galleries enclose a genuinely open courtyard for the ancient tree.
