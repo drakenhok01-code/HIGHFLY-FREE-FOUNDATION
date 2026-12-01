@@ -1,0 +1,123 @@
+name: HIGHFLY G0.1 — publish validated Golden Temple
+on:
+  push:
+    branches: [experiment/golden-temple-reborn-g01]
+    paths: ['.github/workflows/highfly-g01-pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  deployments: read
+  pages: write
+  id-token: write
+concurrency:
+  group: highfly-p555-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BASE: https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore validated G0.1 from exact successful commit
+        run: |
+          set -euo pipefail
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=ca5df9d42179bec8c329245180212578e696dbca&status=success" --jq '.workflow_runs[] | select(.path==".github/workflows/highfly-g01-lab.yml") | .id' | head -1)
+          test -n "$run"
+          gh run download "$run" --name highfly-g01-validated-lab --dir g01-lab
+          test -f g01-lab/index.html
+      - name: Restore exact artifact of last successful live Pages deployment
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, subprocess, re, os
+          repo=os.environ['GITHUB_REPOSITORY']
+          def api(p): return json.loads(subprocess.check_output(['gh','api',p]))
+          deployments=api(f'repos/{repo}/deployments?environment=highfly-free-preview&per_page=100')
+          chosen=None
+          for d in deployments:
+              s=api(f'repos/{repo}/deployments/{d["id"]}/statuses')
+              if not s or s[0]['state'] not in ('success','inactive'): continue
+              # An inactive deployment is historical and must never replace the active one.
+              if s[0]['state']!='success': continue
+              chosen=(d,s[0]);break
+          if not chosen: raise SystemExit('Cannot identify active successful Pages deployment; refusing to replace')
+          d,s=chosen
+          match=re.search(r'/actions/runs/(\d+)',str(s))
+          if match: runs=[int(match[1])]
+          else:
+              runs=[r['id'] for r in api(f'repos/{repo}/actions/runs?head_sha={d["sha"]}&status=success')['workflow_runs']]
+          artifacts=[]
+          for run in runs:
+              for a in api(f'repos/{repo}/actions/runs/{run}/artifacts?per_page=100')['artifacts']:
+                  if not a['expired'] and ('pages' in a['name'].lower() or a['name']=='github-pages'): artifacts.append(a)
+          if len(artifacts)!=1: raise SystemExit(f'Expected exactly one live Pages artifact, got {len(artifacts)}; refusing to replace')
+          a=artifacts[0]
+          print('Restoring active deployment',d['id'],'artifact',a['id'],a['name'])
+          with open('previous.zip','wb') as f: subprocess.run(['gh','api',f'repos/{repo}/actions/artifacts/{a["id"]}/zip'],stdout=f,check=True)
+          PY
+          unzip -q previous.zip -d previous
+          mkdir site
+          TAR=$(find previous -name artifact.tar -type f -print -quit)
+          test -n "$TAR"
+          tar -xf "$TAR" -C site
+          for p in preview-p55/play-p581.html preview-p55/play-p599.html preview-p55/play-p614.html preview-p55/athenaion-reborn-u072/index.html; do
+            test -f "site/$p"
+            curl -fsSL --retry 3 "$BASE/$p" -o /tmp/g01-live
+            cmp /tmp/g01-live "site/$p"
+          done
+      - name: Add new Japanese map without changing any existing published file
+        run: |
+          set -euo pipefail
+          node scripts/g01-pages-publish.mjs
+          payload=$(find site -type f -printf '%s\n' | awk '{sum+=$1} END {printf "%.0f\n",sum}')
+          echo "Final payload bytes $payload"
+          test "$payload" -lt 1000000000
+          tar -cf /tmp/check.tar -C site .
+          test "$(stat -c %s /tmp/check.tar)" -lt 1010000000
+          rm /tmp/check.tar
+      - name: Validate nested Pages path and native WebGL scene
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory site >/tmp/g01-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';import assert from 'node:assert/strict';
+          const b=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+          const p=await b.newPage({viewport:{width:900,height:420},isMobile:true,hasTouch:true,deviceScaleFactor:2});const errors=[],failed=[];
+          p.on('pageerror',e=>errors.push(String(e)));p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});p.on('response',r=>{if(r.status()>=400)failed.push(r.url())});
+          try{
+            await p.goto('http://127.0.0.1:4173/preview-p55/golden-temple-reborn-g01/index.html?hfqa=1',{waitUntil:'domcontentloaded'});
+            await p.waitForFunction(()=>window.__hfG01?.ready||window.__RENDER_ERROR,{},{timeout:1800000});
+            const d=await p.evaluate(()=>({r:window.__hfG01?.report,error:window.__RENDER_ERROR,hits:window.__hfSharedAssets?.hits}));
+            assert.ok(!d.error,d.error);assert.equal(d.r.renderer,'Unsung Pipeline');assert.equal(Object.keys(d.r.groups).length,9);
+            assert.ok(d.r.walk.up.reached&&d.r.walk.down.reached);assert.ok(d.hits.some(x=>x.startsWith('models/')));
+            assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
+          }finally{await b.close()}
+          JS
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: highfly-g01-shared-pages
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: highfly-g01-shared-pages
+      - name: Verify new live URL and retained worlds
+        run: |
+          set -euo pipefail
+          for p in preview-p55/golden-temple-reborn-g01/index.html preview-p55/golden-temple-reborn-g01/shared-assets.json preview-p55/play-p581.html preview-p55/play-p599.html preview-p55/play-p614.html preview-p55/athenaion-reborn-u072/index.html; do
+            curl -fsSL --retry 6 --retry-delay 5 "$BASE/$p" -o /tmp/g01-live
+            cmp /tmp/g01-live "site/$p"
+          done
