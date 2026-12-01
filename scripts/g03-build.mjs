@@ -21,7 +21,7 @@ write('src/world/layout.js',read('src/world/layout.js').replaceAll(/\bPOOLS\b/g,
 // Focus static shadow texels on Japanese precinct rather than Unsung's 2 km core.
 patch('src/engine/shadows.js','for (const x of [-1040, 1040]) for (const y of [-5, 340]) for (const z of [-1040, 1040])','for (const x of [-100, 100]) for (const y of [-5, 55]) for (const z of [-100, 100])');
 // Japanese courtyard gravel integrated directly into native terrain shader.
-patch('src/world/terrain.js','  float ao = B.a * (0.25 + 0.75 * aoM)', '  float jp = smoothstep(-24.0,-21.0,xz.x)*(1.0-smoothstep(42.0,45.0,xz.x))*smoothstep(-10.0,-8.0,xz.y)*(1.0-smoothstep(5.0,7.0,xz.y))*smoothstep(0.1,0.48,h);\\n  float rake = 0.5+0.5*cos(xz.y*32.0+0.35*sin(xz.x*1.5));\\n  vec3 gravelJP = vec3(0.39,0.365,0.315)*(0.83+0.17*rake+0.14*n1.r);\\n  alb=mix(alb,gravelJP,jp*0.93);rough=mix(rough,0.86,jp);farMeadow*=1.0-jp;\\n  float ao = B.a * (0.25 + 0.75 * aoM)');
+patch('src/world/terrain.js','  float ao = B.a * (0.25 + 0.75 * aoM)', '  float jp = smoothstep(-24.0,-21.0,xz.x)*(1.0-smoothstep(42.0,45.0,xz.x))*smoothstep(-10.0,-8.0,xz.y)*(1.0-smoothstep(5.0,7.0,xz.y))*smoothstep(0.1,0.48,h);\n  float rake = 0.5+0.5*cos(xz.y*32.0+0.35*sin(xz.x*1.5));\n  vec3 gravelJP = vec3(0.39,0.365,0.315)*(0.83+0.17*rake+0.14*n1.r);\n  alb=mix(alb,gravelJP,jp*0.93);rough=mix(rough,0.86,jp);farMeadow*=1.0-jp;\n  float ao = B.a * (0.25 + 0.75 * aoM)');
 // Native Unsung terrain, shader uniforms and height sampling use exactly the same grid.
 patch('src/world/terrain.js',"fetch('/world/world.json')","fetch(new URL('./world/world.json',location.href))");
 patch('src/world/terrain.js',"loadHeights('/world/core_h.bin', meta.core)","loadHeights(new URL('./world/core_h.bin',location.href), meta.core)");
