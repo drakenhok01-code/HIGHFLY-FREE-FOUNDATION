@@ -1,0 +1,73 @@
+name: HIGHFLY G0.3 — Golden Temple native Unsung lab
+on:
+  push:
+    branches: [experiment/golden-temple-reborn-g03]
+    paths: ['scripts/g03-*.mjs', '.github/workflows/highfly-g03-lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-p581-build
+          run-id: 46076242014
+          github-token: ${{ github.token }}
+          path: r3
+      - name: Build native Unsung with original Japanese generators
+        run: |
+          set -euo pipefail
+          for f in scripts/g03-*.mjs; do node --check "$f"; done
+          node scripts/g03-build.mjs
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Real WebGL render and physical bridge traversal
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory g01-lab >evidence/server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';import fs from 'node:fs';import assert from 'node:assert/strict';
+          const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+          const p=await browser.newPage({viewport:{width:900,height:420},isMobile:true,hasTouch:true,deviceScaleFactor:2});const errors=[],failed=[];
+          p.on('pageerror',e=>errors.push(String(e)));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());console.log(m.text())});p.on('response',r=>{if(r.status()>=400)failed.push([r.status(),r.url()])});
+          try{
+            await p.goto('http://127.0.0.1:4173/?hfqa=1',{waitUntil:'domcontentloaded'});
+            await p.waitForFunction(()=>window.__hfG01?.ready||window.__RENDER_ERROR,{},{timeout:1800000});
+            const {report,error}=await p.evaluate(()=>({report:window.__hfG01?.report,error:window.__RENDER_ERROR}));
+            if(error)throw Error(error);assert.ok(report);
+            fs.writeFileSync('evidence/golden-temple.png',Buffer.from(report.png.split(',')[1],'base64'));delete report.png;
+            fs.writeFileSync('evidence/report.json',JSON.stringify({...report,errors,failed},null,2));
+            assert.equal(report.renderer,'Unsung Pipeline');assert.equal(report.terrain,'Unsung CDLOD');assert.equal(report.water,'Unsung Water');
+            assert.equal(Object.keys(report.groups).length,9);assert.ok(report.stats.scene.terrainPatches>0);assert.ok(report.solids>0);assert.ok(report.ms.every(Number.isFinite));assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
+            assert.ok(report.walk.up.reached&&report.walk.down.reached,'Bridge physical traversal failed');
+            assert.ok(report.walk.hallUp.reached&&report.walk.hallDown.reached,'Hall staircase physical traversal failed');
+            assert.ok(report.material.japanese>0,'Japanese material mapping missing');
+            assert.ok(report.walk.entry.reached&&report.walk.plaza.reached,'Entry/plaza physical traversal failed');
+          }finally{await browser.close()}
+          JS
+          python3 -m pip install --quiet pillow numpy
+          python3 - <<'PY'
+          from PIL import Image
+          import numpy as np
+          a=np.array(Image.open('evidence/golden-temple.png').convert('RGB'))
+          assert a.std()>5 and (a.mean(axis=2)>25).mean()>.15
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-g03-evidence
+          path: evidence/
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: highfly-g03-validated-lab
+          path: g01-lab/
