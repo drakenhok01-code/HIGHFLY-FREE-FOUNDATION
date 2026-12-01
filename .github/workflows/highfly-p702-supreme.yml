@@ -43,10 +43,10 @@ jobs:
           old={p:digest(p) for p in root.rglob('*') if p.is_file()}
           s=(b/'play-p701.html').read_text()
           assert s.count('p701-one-world.js')==1
-          s=s.replace('p701-one-world.js','p702-one-world.js')
+          s=s.replace('p701-one-world.js','p702-one-world.js').replace('p700-storage.js','p702-storage.js')
           assert not (b/'play-p702.html').exists()
           (b/'play-p702.html').write_text(s)
-          for n in ['one-world','placement','monuments']:
+          for n in ['one-world','placement','monuments','storage']:
             shutil.copyfile('scripts/p702-'+n+'.js',b/('highfly/p702-'+n+'.js'))
           assert all(p.exists() and digest(p)==h for p,h in old.items())
           size=sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
@@ -97,7 +97,7 @@ jobs:
         run: |
           set -euo pipefail
           base=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION
-          for p in preview-p55/play-p702.html preview-p55/highfly/p702-one-world.js preview-p55/highfly/p702-placement.js preview-p55/highfly/p702-monuments.js preview-p55/play-p701.html preview-p55/highfly/p701-one-world.js preview-p55/play-p700.html preview-p55/highfly/p700-one-world.js preview-p55/play-p652.html preview-p55/floor01-p599/tower-p652.html preview-p55/floor02-p630/integrity-p652.html preview-p55/play-p651.html preview-p55/play-p650.html; do
+          for p in preview-p55/play-p702.html preview-p55/highfly/p702-one-world.js preview-p55/highfly/p702-placement.js preview-p55/highfly/p702-monuments.js preview-p55/highfly/p702-storage.js preview-p55/play-p701.html preview-p55/highfly/p701-one-world.js preview-p55/play-p700.html preview-p55/highfly/p700-one-world.js preview-p55/play-p652.html preview-p55/floor01-p599/tower-p652.html preview-p55/floor02-p630/integrity-p652.html preview-p55/play-p651.html preview-p55/play-p650.html; do
             curl -fsSL --retry 12 --retry-delay 5 "$base/$p?v=$GITHUB_RUN_ID" -o /tmp/oneworld-live
             cmp /tmp/oneworld-live "site/$p"
           done

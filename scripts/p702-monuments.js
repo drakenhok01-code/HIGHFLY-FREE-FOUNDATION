@@ -79,7 +79,7 @@ export function buildSupreme(g,K,s,intersects){
   }
   const top=levels*6;
   for(const X of [-1,1])for(const Z of [-1,1]){column(X*125,top,Z*125,2.3,19,M.dark);frustum(X*125,top+19,Z*125,3,.15,10,M.gold,8,false)}
-  for(let i=0;i<24;i++){const a=i*TAU/24;column(Math.cos(a)*22,top,Math.sin(a)*22,1.15,12);ring(0,top+12,0,22,.75,.75,M.gold,'y',96)}
+  for(let i=0;i<24;i++){const a=i*TAU/24;column(Math.cos(a)*22,top,Math.sin(a)*22,1.15,12)}ring(0,top+12,0,22,.75,.75,M.gold,'y',96);
   frustum(0,top,0,8,5,10,M.marble,16,true);frustum(0,top+10,0,5,.15,24,M.gold,16,false);
   ring(0,top+25,0,18,1,1,M.gold,'z',96);s.height=top+34;s.width=282;s.tiers=16;s.levels=48;s.steps=48*30;
   // Proven initial lower route plus two additional levels; all upper surfaces
@@ -112,7 +112,7 @@ export function buildSupreme(g,K,s,intersects){
  }else if(id==='observatory'){
   // Actual native estuary, dome springs near water and opens into a dry deck.
   const R=118;frustum(0,-3,0,127,124,3,M.dark,96,true);ring(0,.0,0,R+5,3.5,3.5,M.marble,'y',128,true);
-  for(let i=0;i<32;i++){const a=i*TAU/32;column(Math.cos(a)*R,-2,Math.sin(a)*R,2.2,27,M.dark);if(i%4!==1){for(let j=0;j<24;j++){if((i*7+j)%23===0)continue;const p=t=>[Math.cos(a)*R*Math.cos(t)+12*Math.sin(t),25+R*Math.sin(t)*.84,Math.sin(a)*R*Math.cos(t)];beam(p(j*Math.PI/48),p((j+1)*Math.PI/48),2.8,3.1,M.marble)}if(i%2===0)for(let j=1;j<5;j++){const t=j*Math.PI/12;ring(12*Math.sin(t),25+R*Math.sin(t)*.84,0,R*Math.cos(t),1.1,1.1,M.gold,'y',128)}}}
+  for(let i=0;i<32;i++){const a=i*TAU/32;column(Math.cos(a)*R,-2,Math.sin(a)*R,2.2,27,M.dark);if(i%4!==1){for(let j=0;j<24;j++){if((i*7+j)%23===0)continue;const p=t=>[Math.cos(a)*R*Math.cos(t)+12*Math.sin(t),25+R*Math.sin(t)*.84,Math.sin(a)*R*Math.cos(t)];beam(p(j*Math.PI/48),p((j+1)*Math.PI/48),2.8,3.1,M.marble)}}}for(let j=1;j<5;j++){const t=j*Math.PI/12;ring(12*Math.sin(t),25+R*Math.sin(t)*.84,0,R*Math.cos(t),1.1,1.1,M.gold,'y',128)}
   ring(0,25,0,R,5,5,M.marble,'y',128,true);ring(0,27,0,R,1.1,5.2,M.gold,'y',128);
   frustum(0,0,0,31,30,4,M.paving,48,true);ring(0,7,0,24,1.7,2,M.gold,'z',96);
   beam([-42,11,-24],[43,65,27],9,11,M.dark);for(let i=0;i<12;i++){const f=i/12;ring(-42+85*f,11+54*f,-24+51*f,5+i*.45,.5,.6,M.gold,'x',24)}
