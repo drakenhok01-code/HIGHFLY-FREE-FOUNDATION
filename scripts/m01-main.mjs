@@ -1,3 +1,4 @@
+import {installTravel} from './hf-travel.js';
 import {roadPaths} from './hf-field.js';
 import * as THREE from 'three';
 import {installAndroidPhysicalResolution} from './highfly/p498-android-resolution.mjs';
@@ -11,7 +12,7 @@ try{
  await stage('Iluminación precalculada');while(terrain.bakeStep(2)>0)await new Promise(r=>setTimeout(r,0));
  const water=new Water(pipe,terrain);pipe.sceneT.add(water.group);
  const data=await buildGolden(pipe,terrain,stage);window.__hfG01={data,pipe,terrain,times,ready:false};
- await stage('Personaje y física');const actor=await avatar(pipe,data);pipe.scene.updateMatrixWorld(true);pipe.sceneT.updateMatrixWorld(true);
+ await stage('Personaje y física');const actor=await avatar(pipe,data);if(!qa)installTravel(actor,data,terrain,pipe);pipe.scene.updateMatrixWorld(true);pipe.sceneT.updateMatrixWorld(true);
  const governor=new Governor(pipe);governor.min=.70;governor.setLimits(.90,qa?0:60);
  if(qa)pipe.setRenderScale(1);
  const px=new URLSearchParams(location.search);if(!px.has('hfpx'))px.set('hfpx','mid');
@@ -34,4 +35,4 @@ try{
  }
  window.__hfG01.ready=true;window.__hfG02=window.__hfG01;window.__hfM01=window.__hfG01;boot.remove();
  if(q.has('hfdebug')){const el=document.createElement('div');el.id='diag';document.body.append(el);setInterval(()=>{const a=stats.intervals;el.textContent=(a.length?(1000*a.length/a.reduce((x,y)=>x+y,0)).toFixed(1):'–')+' FPS\\n'+JSON.stringify(stats.scene)+'\\nEscala '+pipe.renderScale.toFixed(2)},800)}
-}catch(e){console.error(e);window.__RENDER_ERROR=String(e);boot.textContent='Error M0.1: '+e.message}
+}catch(e){console.error(e);window.__RENDER_ERROR=String(e);boot.textContent='Error M0.1.1: '+e.message}
