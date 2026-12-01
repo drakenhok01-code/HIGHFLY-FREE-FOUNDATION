@@ -48,6 +48,7 @@ if(uKind>0.5&&uKind<1.5){base*=mix(.83,1.12,grain*.65+fine*.35);rough=clamp(roug
 if(uKind>1.5&&uKind<2.5){base*=mix(.82,1.12,fine);rough=clamp(rough+(grain-.5)*.16,.18,1.);}
 if(uKind>2.5&&uKind<3.5){base*=mix(.78,1.16,grain);rough=clamp(rough+(fine-.5)*.18,.18,1.);}
 
+if(uKind>1.5&&uKind<2.5){float age=.5+.5*sin(wp.x*.77+sin(wp.z*1.13)+wp.y*.9);base*=mix(.79,1.08,age);} if(uKind>2.5&&uKind<3.5){float ring=.5+.5*sin(wp.y*8.+wp.z*1.7+sin(wp.x*3.4)*.7);base*=mix(.83,1.08,ring);}
 vec3 c=shadeSurface(max(base,vec3(.005)),rough,uMetal,N,V,sunVisibility(vW+N*.08),ao,uMaskTint*.38);c+=base*lampLight(vW,N)*ao; c+=base*.065;
 gl_FragColor=vec4(c+uEmission,alpha);}`;
 export function materialAdapter(pipe){
