@@ -1,5 +1,5 @@
 import {chromium} from 'playwright';import assert from 'node:assert/strict';import fs from 'node:fs';
-const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']}),p=await browser.newPage({viewport:{width:900,height:420},deviceScaleFactor:1,isMobile:true,hasTouch:true}),errors=[],report={};
+let browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']}),p=await browser.newPage({viewport:{width:900,height:420},deviceScaleFactor:1,isMobile:true,hasTouch:true}),errors=[],report={};
 p.on('pageerror',e=>errors.push(String(e)));p.on('console',m=>{if(/HF704/.test(m.text()))console.log(m.text());if(m.type()==='error'&&/shader|GL_INVALID|framebuffer/i.test(m.text()))errors.push(m.text())});
 try{
  await p.addInitScript(()=>{localStorage.setItem('unsung-vale-save-v1',JSON.stringify({intro:true,xp:37,up:{health:1}}));localStorage.setItem('highfly-rpg-f014-v1',JSON.stringify({items:{hp_potion:7},coins:123,skillSlots:['dash','attack',null,null,null,null]}))});
@@ -61,11 +61,19 @@ try{
  console.log('HF704_SECRETS '+JSON.stringify(report.secrets));
  assert.ok(report.secrets.discovered.mapPins.includes('hf703:temple'));assert.equal(report.secrets.stages.length,16);assert.ok(report.secrets.claim&&!report.secrets.again);assert.equal(report.secrets.coinsDelta,500);assert.equal(report.secrets.xpDelta,350);assert.equal(report.secrets.saved.temple.status,'done');assert.equal(report.secrets.saved.temple.cleared,16);assert.equal(Object.keys(report.secrets.saved.temple.kills).length,32);assert.equal(report.secrets.final.activeEnemies,0);
  assert.deepEqual(errors,[]);
+ // Separate Chromium processes: no concurrent full-world SwiftShader contexts.
+ await p.close();await browser.close();
+ browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
  const visual=await browser.newPage({viewport:{width:900,height:420},deviceScaleFactor:1,isMobile:true,hasTouch:true});
- visual.on('pageerror',e=>errors.push(String(e)));
+ visual.on('pageerror',e=>{errors.push(String(e));console.error('HF704_INSPECT_PAGEERROR',String(e))});
+ visual.on('console',m=>{if(m.type()==='error'||m.type()==='warning'||/HF704|hero|P555|WebGL|loaded/i.test(m.text()))console.log('HF704_INSPECT_CONSOLE',m.type(),m.text().slice(0,1800));if(m.type()==='error'&&/shader|GL_INVALID|framebuffer/i.test(m.text()))errors.push(m.text())});
+ visual.on('requestfailed',req=>console.log('HF704_INSPECT_REQUEST_FAILED',req.url(),req.failure()?.errorText));
+ visual.on('response',res=>{if(res.status()>=400)console.log('HF704_INSPECT_HTTP',res.status(),res.url())});
  await visual.addInitScript(()=>{localStorage.setItem('unsung-vale-save-v1',JSON.stringify({intro:true,xp:37,up:{health:1}}));localStorage.setItem('highfly-rpg-f014-v1',JSON.stringify({items:{hp_potion:7},coins:123}));window.__beforeStorage=Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)])});
  await visual.goto('http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/play-p704-inspect.html?hfqa=1&hftime=dia',{waitUntil:'domcontentloaded',timeout:120000});
- await visual.waitForFunction(()=>window.__hf704Inspector||window.__hf704Error,{},{timeout:900000});assert.equal(await visual.evaluate(()=>window.__hf704Error),undefined);
+ await visual.waitForFunction(()=>window.__hf704Inspector||window.__hf704Error,{},{timeout:1100000});
+ report.inspectorBoot=await visual.evaluate(()=>({error:window.__hf704Error??null,game:!!window.__game,arch:!!window.__game?.arch?.group,hero:!!window.__hero?.diagnostics,regions:!!window.__hfP555Regions,director:!!window.__director,renderError:window.__RENDER_ERROR??null,heroStatus:window.__highflyHeroStatus??null}));
+ console.log('HF704_INSPECT_BOOT '+JSON.stringify(report.inspectorBoot));assert.equal(report.inspectorBoot.error,null,JSON.stringify(report.inspectorBoot));
  await visual.evaluate(()=>{const g=window.__game;g.respawnAtCheckpoint();const lock=g.input.lockPointer;g.input.lockPointer=()=>{};try{g.start()}finally{g.input.lockPointer=lock}});
  await visual.waitForFunction(()=>window.__game.state==='playing'&&window.__game.player.grounded,{},{timeout:180000});
  report.inspection=[];
@@ -73,7 +81,7 @@ try{
   await visual.locator('#hf704-inspector').tap({timeout:120000});await visual.locator('[data-hf704-go="'+id+'"]').tap({timeout:120000});
   await visual.waitForFunction(id=>window.__hf704Inspector.last()?.id===id,id,{timeout:30000});
   const m=await visual.evaluate(()=>({last:window.__hf704Inspector.last(),secrets:window.__hfMonolithSecrets.summary(),world:window.__hfOneWorld.measure().sceneSame}));
-  assert.ok(m.last.ok&&m.last.visible&&m.last.collision,id+' direct arrival '+JSON.stringify(m.last));assert.equal(m.secrets.discovered.length,0);assert.equal(m.secrets.mapPins.length,0);assert.equal(m.secrets.activeEnemies,0);assert.ok(m.world);report.inspection.push(m.last);
+  assert.ok(m.last.ok&&m.last.visible&&m.last.collision,id+' direct arrival '+JSON.stringify(m.last));assert.equal(m.secrets.discovered.length,0);assert.equal(m.secrets.mapPins.length,0);assert.equal(m.secrets.activeEnemies,0);assert.ok(m.world);report.inspection.push(m.last);console.log('HF704_INSPECT_ARRIVAL '+JSON.stringify(m.last));
  }
  const isolation=await visual.evaluate(()=>({before:window.__beforeStorage,after:Object.keys(localStorage).sort().map(k=>[k,Storage.prototype.getItem.call(localStorage,k)]),journal:localStorage.getItem('hf703-monolith-journal-v1'),stored:Object.keys(localStorage).filter(k=>k.startsWith('hf704-one-world:'))}));
  assert.equal(isolation.journal,null);assert.equal(isolation.stored.length,0);

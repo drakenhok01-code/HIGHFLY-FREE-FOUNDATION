@@ -108,5 +108,10 @@ function refreshJournal(){list.replaceChildren();for(const s of plan.sites){cons
  }
  window.__hfOneWorld={measure,qaWalk,buildings,plan};console.info('HF704_PLAN '+JSON.stringify(measure()));hud();return window.__hfOneWorld;
 }
-async function start(){const deadline=performance.now()+720000;while(!window.__game?.arch?.group||!window.__hero?.diagnostics||!window.__hfP555Regions||!window.__director){if(window.__RENDER_ERROR)throw Error(window.__RENDER_ERROR);if(performance.now()>deadline)throw Error('Native world not ready');await sleep(100)}install(window.__game)}
+async function start(){const deadline=performance.now()+900000;let last=-Infinity;
+ const readiness=()=>({game:!!window.__game,arch:!!window.__game?.arch?.group,hero:!!window.__hero?.diagnostics,regions:!!window.__hfP555Regions,director:!!window.__director});
+ while(!Object.values(readiness()).every(Boolean)){if(window.__RENDER_ERROR)throw Error(window.__RENDER_ERROR);
+ if(performance.now()-last>30000){last=performance.now();console.info('HF704_BOOT '+JSON.stringify(readiness()))}
+ if(performance.now()>deadline)throw Error('Native world not ready: '+JSON.stringify(readiness()));await sleep(100)}
+ install(window.__game)}
 start().catch(e=>{window.__hf704Error=String(e);console.error('HF704',e);const el=document.createElement('div');el.style.cssText='position:fixed;z-index:100100;top:95px;left:10px;background:#5c2034;color:white;padding:8px';el.textContent='Monolith Native: '+e.message;document.body.append(el)});

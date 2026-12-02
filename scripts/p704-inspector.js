@@ -46,7 +46,11 @@ export function installInspector(g,plan,buildings,panel,stream){
      if(y>1.4&&y<950)candidates.push([x,y,z])
     }
    }
-   candidates.push(a,...(s.interest??[]).map(v=>[v.x,v.y,v.z]),[s.entry.x,s.entry.y,s.entry.z]);
+   const anchors0=[a,...(s.interest??[]).map(v=>[v.x,v.y,v.z]),[s.entry.x,s.entry.y,s.entry.z]].filter(v=>v&&finite(v));
+   candidates.push(...anchors0);
+   // Try nearby positions on the very same level if a new ornament blocks
+   // the original anchor. Native floor, water and clearance checks remain mandatory.
+   for(const v of anchors0)for(const R of [1.6,3,4.5])for(let j=0;j<8;j++){const a=j*Math.PI/4;candidates.push([v[0]+Math.cos(a)*R,v[1],v[2]+Math.sin(a)*R])}
    for(const v of candidates){if(!v||!finite(v))continue;W.stream(v[0],v[2],8);at=safe(v);if(at)break}
    if(!at){W.stream(previous[0],previous[2],8);status.textContent='No hay llegada segura para '+s.label;last={id,ok:false};return false}
    const [x,y,z]=at,bb=b.geo.boundingBox,cx=(bb.min.x+bb.max.x)*.5,cz=(bb.min.z+bb.max.z)*.5;

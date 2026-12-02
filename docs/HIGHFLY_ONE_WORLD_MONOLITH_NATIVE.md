@@ -36,3 +36,5 @@ Two independent tracks: discovery + ordinary exploration and repeatable/one-time
 | Cloister | explore cells and archive | decipher three hidden cells + moonlit window | Labyrinth of the Silent Monks |
 | Isles | reach mother isle, exploration loot | restore tethers + flight mastery + aurora | Sanctuary Above the Clouds |
 Conditions/names provisional. First next implementation: physical ordinary chest, persistent eligibility state, visible sealed door and actual streamed EX scenario on Stair; do not claim completion before tested.
+
+R2: R1 normal mode passed terrain/11 generation, 1,170,938 tris, waypoint, stairs/48 floors, all 16 waves and 10 archives. Inspector timed out at native boot; exact missing dependency was not recorded. Close full normal Chromium before launching fresh inspector Chromium; log readiness flags and HTTP/console failures. Keep timeout bounded; preserve actual touch tests and safe landings, add local same-level fallback anchors. No artistic rollback, no weakened acceptance criteria.
