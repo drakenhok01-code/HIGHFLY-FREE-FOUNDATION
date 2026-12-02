@@ -51,7 +51,7 @@ function palette(g){
 }
 function mesh(K,geo,mat,name){const m=new K.Mesh(geo,mat);m.name=name;m.frustumCulled=true;return m}
 function building(g,K,s,mat,tex,lamps){
- const {B,Group}=K,S=new B(),D=new B(),I=new B(),C=new B(),O=new B(),{x,y,z,w,d,floors,facing:F,id}=s;
+ const {B:Builder,Group}=K,S=new Builder(),D=new Builder(),I=new Builder(),C=new Builder(),O=new Builder(),{x,y,z,w,d,floors,facing:F,id}=s;
  const root=new Group();root.name='HF710_'+id;
  const xyz=(X,Y,Z)=>[x+F*X,y+Y,z+F*Z];
  const p=(b,X,Y,Z,W,H,L,m)=>{if(W>0&&H>0&&L>0)b.box(...xyz(X,Y,Z),W,H,L,m)};
@@ -88,6 +88,7 @@ function building(g,K,s,mat,tex,lamps){
    box((-w/2+a)/2,L-.25,0,a+w/2,.25,d-.7,M.oak);box((b+w/2)/2,L-.25,0,w/2-b,.25,d-.7,M.oak);
    box(sx,L-.25,(-d/2+.35+za)/2,2.26,.25,za+d/2-.35,M.oak);box(sx,L-.25,(zb+d/2-.35)/2,2.26,.25,d/2-.35-zb,M.oak);
    for(let i=0;i<20;i++){const Z=3.85-(i+.5)*.4,Y=(i+1)*L/20;box(sx,Y-.22,Z,1.98,.22,.412,M.oak);if(i%3===0)prop(sx+1.05,Y,Z,.09,.9,.09,M.iron,false)}
+   box(sx,L-.22,-4.3,2.1,.22,.34,M.oak);
    for(const X of [a-.10,b+.10])box(X,L,-.15,.12,1,8.6,M.oak);
    box(sx,L,zb+.10,2.40,.95,.12,M.oak);
    s.stair={bottom:xyz(sx,0,4.35),top:xyz(sx,L,-4.85)};
@@ -215,7 +216,13 @@ export function installArvelia(g,K){
   for(const b of buildings){const s=b.site;W.stream(s.x,s.z,8);const floor=W.floorBelow(s.x,s.y+.7,s.z,1.4),upper=s.floors>1?W.floorBelow(s.x,s.y+4.3,s.z,1.4):null;rows.push({id:s.id,floor,expected:s.y,upper,upperExpected:s.floors>1?s.y+3.8:null,door:!!b.closed,triangles:b.triangles,relief:s.relief})}
   const bridge=plan.bridge.samples.map(a=>{W.stream(a.x,a.z,8);return {...a,actual:W.floorBelow(a.x,a.y+.75,a.z,1.5)}});
   const gld=buildings.find(b=>b.site.id==='guild-b'),s=gld.site;W.stream(s.x,s.z,8);const V=g.player.pos.constructor,at=new V(s.x,s.y+1.2,s.z+s.facing*(s.d/2+1.1)),dir=new V(0,0,-s.facing),closedHit=W.raycast(at,dir,2.1);gld.open=true;door(gld);const openHit=W.raycast(at,dir,2.1);gld.open=false;door(gld);
-  return {rows,bridge,closedHit,openHit,registry:CATALOG.length}
+  // Walk the actual native Player up and back down the guild stair flight.
+  const stair=s.stair,bottom=stair.bottom,top=stair.top,probe=new g.player.constructor(W);
+  probe.spawn(bottom[0],bottom[1]+.025,bottom[2],0);probe.grounded=true;
+  const input={move:{x:0,y:1},look:{x:0,y:0},held:new Set(),pressed:new Set()};
+  const follow=t=>{let i=0;for(;i<2200&&Math.hypot(probe.pos.x-t[0],probe.pos.z-t[2])>.28;i++){W.stream(probe.pos.x,probe.pos.z,4);probe.update(1/60,input,Math.atan2(t[0]-probe.pos.x,t[2]-probe.pos.z));if(!Number.isFinite(probe.pos.y)||probe.state==='dead')break}return {actual:probe.pos.toArray(),target:t,frames:i,ok:Math.hypot(probe.pos.x-t[0],probe.pos.z-t[2])<.65&&Math.abs(probe.pos.y-t[1])<.60}};
+  const up=follow(top),down=up.ok?follow(bottom):null;W.stream(g.player.pos.x,g.player.pos.z,8);
+  return {rows,bridge,closedHit,openHit,stairs:{up,down},registry:CATALOG.length}
  }
  window.__hfArvelia={state,qaAudit,buildings,plan};console.log('HF710_ARVELIA '+JSON.stringify(state()));return window.__hfArvelia
 }
