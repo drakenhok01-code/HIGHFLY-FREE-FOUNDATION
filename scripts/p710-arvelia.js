@@ -41,12 +41,12 @@ function choose(g){
  return best
 }
 function palette(g){
- const src=g.arch.material,m=src.clone();m.uniforms=src.uniforms;let f=src.fragmentShader;
+ const src=g.arch.material,m=src.clone();m.uniforms={...src.uniforms,uArveliaHeat:{value:0}};let f='uniform float uArveliaHeat;\n'+src.fragmentShader;
  const a='int m = int(vMat + 0.5);',b='if (m == 7) metal = 0.6;',c='gl_FragColor = vec4(col, 1.0);';
  if(!f.includes(a)||!f.includes(b)||!f.includes(c))throw Error('Arvelia native shader anchors changed');
  f=f.replace(a,a+'\n int kind=m; if(m>=8) m=(kind==11?3:(kind==13?7:1));');
  f=f.replace(b,b+'\n if(kind>=8){float grain=.90+.10*sin(vWorld.x*31.0+sin(vWorld.z*6.0)*2.0+vWorld.y*4.0);float t=.8+.2*clamp(luma(alb),0.0,1.0);rough=.85;metal=0.0; if(kind==8)alb=vec3(.37,.19,.085)*grain*t; if(kind==9)alb=vec3(.77,.65,.47)*t; if(kind==10)alb=vec3(.18,.065,.29)*t; if(kind==11)alb=vec3(.42,.125,.07)*t; if(kind==12)alb=vec3(.12,.26,.11)*t; if(kind==13){alb=vec3(.22,.24,.27)*t;metal=.5;} if(kind==14)alb=vec3(1.0,.35,.055); if(kind==15)alb=vec3(.08,.18,.33)*t; if(kind==16)alb=vec3(.78,.69,.51)*t;}');
- f=f.replace(c,'if(kind==14) col+=vec3(2.8,.65,.08);\n'+c);
+ f=f.replace(c,'if(kind==14) col+=vec3(2.8,.65,.08)*(.88+.12*sin(uArveliaHeat*6.5+vWorld.x*4.0));\n'+c);
  m.fragmentShader=f;m.name='HF710_Stylized_Native';m.needsUpdate=true;return m
 }
 function mesh(K,geo,mat,name){const m=new K.Mesh(geo,mat);m.name=name;m.frustumCulled=true;return m}
@@ -75,10 +75,11 @@ function building(g,K,s,mat,tex,lamps){
   for(let i=0;i<es.length-1;i++)for(let j=0;j<hs.length-1;j++){const a=es[i],b=es[i+1],lo=hs[j],hi=hs[j+1],X=(a+b)/2,Y=(lo+hi)/2;
    if(b-a<.01||hi-lo<.01||opens.some(o=>Math.abs(X-o.x)<o.w/2-.001&&Y>o.y+.001&&Y<o.y+o.h-.001))continue;
    seg(S,X,lo,b-a,hi-lo,t,lo<1.03?M.stone:M.plaster)}
-  for(const a of opens){if(!side)arch(a.x,a.y,Z+(front?.22:-.22),a.w,a.h);if(a.door)continue;seg(D,a.x,a.y,a.w,a.h,.065,M.glass);seg(D,a.x,a.y-.12,a.w+.27,.13,.52,M.cream);seg(D,a.x,a.y,.08,a.h,.14,M.iron);seg(D,a.x,a.y+.83,a.w,.08,.14,M.iron)}
+  for(const a of opens){if(!side)arch(a.x,a.y,Z+(front?.22:-.22),a.w,a.h);if(a.door)continue;seg(S,a.x,a.y,a.w,a.h,.065,M.glass);seg(D,a.x,a.y-.12,a.w+.27,.13,.52,M.cream);seg(D,a.x,a.y,.08,a.h,.14,M.iron);seg(D,a.x,a.y+.83,a.w,.08,.14,M.iron)}
   for(const X of [-len/2+.25,-len*.15,len*.15,len/2-.25])seg(D,X,0,.18,H,.48,M.oak);
   for(let j=1;j<floors;j++)seg(D,0,j*3.8-.14,len,.24,.49,M.oak);
   seg(D,0,H-.25,len+.2,.25,.50,M.oak);
+  if(!side)for(const sign of [-1,1]){const face=Z+(front?.22:-.22),a=sign*(w*.43),b=sign*(w*.37);beam(D,[a,.38,face],[b,1.03,face],.15,.16,M.oak);beam(D,[a,H-.32,face],[b,H-1.12,face],.16,.16,M.oak)}
  }
  if(floors){
   wall(d/2-t/2,true);wall(-d/2+t/2,false);wall(w/2-t/2,false,true);wall(-w/2+t/2,false,true);
@@ -115,7 +116,7 @@ function building(g,K,s,mat,tex,lamps){
  function chest(X,Y,Z){prop(X,Y,Z,.94,.52,.55);prop(X,Y+.50,Z,.96,.16,.57);for(const a of [-1,1])prop(X+a*.28,Y+.04,Z+.29,.065,.58,.04,M.iron,false);prop(X,Y+.31,Z+.31,.16,.12,.05,M.gold,false)}
  function barrel(X,Y,Z,r=.38){cyl(S,X,Y,Z,r*.87,r,1,M.oak);for(const a of [.12,.77])cyl(I,X,Y+a,Z,r*1.035,r*1.035,.08,M.iron)}
  function rug(X,Y,Z,W,Q){prop(X,Y+.012,Z,W,.022,Q,M.purple,false);for(const a of [-1,1]){prop(X+a*(W/2-.11),Y+.038,Z,.10,.015,Q-.12,M.gold,false);prop(X,Y+.038,Z+a*(Q/2-.11),W-.12,.015,.10,M.gold,false)}}
- function lamp(X,Y,Z){prop(X,Y-.18,Z,.24,.18,.24,M.iron,false);prop(X,Y,Z,.20,.38,.20,M.glass,false);prop(X,Y+.38,Z,.28,.10,.28,M.iron,false);lamps.push(xyz(X,Y+.23,Z))}
+ function lamp(X,Y,Z){prop(X,Y-.18,Z,.24,.18,.24,M.iron,false);prop(X,Y,Z,.20,.38,.20,M.glass,false);prop(X,Y+.38,Z,.28,.10,.28,M.iron,false);const top=floors>1&&Y<3.8?3.54:floors?H-.12:3.92;beam(I,[X,Y+.48,Z],[X,top,Z],.035,.035,M.iron);lamps.push(xyz(X,Y+.23,Z))}
  function counter(X,Y,Z,W){prop(X,Y,Z,W,1.02,.76);prop(X,Y+1.02,Z,W+.12,.10,.90,M.cream);for(let i=0;i<Math.floor(W/.65);i++)prop(X-W/2+.35+i*.65,Y+.16,Z+.4,.45,.65,.05,M.frieze,false)}
  function hearth(X,Y,Z){prop(X,Y,Z,2.25,.28,1.16,M.stone);prop(X-1,Y+.28,Z,.32,1.8,.85,M.stone);prop(X+1,Y+.28,Z,.32,1.8,.85,M.stone);prop(X,Y+1.68,Z,2.3,.34,1,M.stone);prop(X,Y+2.02,Z,1.24,1.35,.86,M.stone);for(let i=0;i<4;i++)cyl(I,X+(i-1.5)*.29,Y+.28,Z,.13,.03,.43+(i%2)*.18,M.fire,8);lamps.push(xyz(X,Y+.8,Z+.25));s.hearth=true}
  function mate(X,Y,Z){cyl(I,X,Y,Z,.045,.065,.075,M.oak);cyl(I,X,Y+.075,Z,.065,.052,.04,M.green);beam(I,[X+.012,Y+.1,Z],[X+.065,Y+.255,Z-.025],.013,.013,M.gold);s.mate=true}
@@ -149,7 +150,17 @@ function building(g,K,s,mat,tex,lamps){
  }else if(id==='market-b'){
   for(const sign of [-1,1])for(const Z of [-d*.28,0,d*.28]){const X=sign*w*.31;counter(X,0,Z,3.5);for(const a of [-1,1])post(X+a*1.8,Z,2.7);prop(X,2.65,Z,3.9,.12,2.2,sign===1?M.green:M.purple,false);barrel(X+sign*2.1,0,Z,.35);chest(X-sign*.3,0,Z-1)}
  }
- for(const X of [-w*.27,w*.27]){lamp(X,2.55,-d*.30);lamp(X,2.55,d*.30);if(floors>1){lamp(X,L+2.5,-d*.3);lamp(X,L+2.5,d*.3)}}
+ for(const Z of [-d*.3,d*.3]){
+  prop(0,floors>1?3.5:floors?H-.21:3.85,Z,w-.55,.22,.21,M.oak,false);
+  if(floors>1)prop(0,H-.21,Z,w-.55,.22,.21,M.oak,false);
+  for(const X of [-w*.27,w*.27]){lamp(X,2.55,Z);if(floors>1)lamp(X,L+2.5,Z)}
+ }
+ if(s.hearth&&floors){const X=w*.32,Z=-d*.34;const start=H-.05,top=H+Math.max(2.4,w*.20)+1.2;box(X,start,Z,1.15,top-start,1.25,M.stone);trim(X,top-.12,Z,1.42,.22,1.52,M.cream);trim(X,top+.10,Z,1.02,.25,1.12,M.dark)}
+ // Real Spanish establishment signs; small canvas textures share the native renderer.
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#37251c';ctx.fillRect(0,0,512,96);ctx.strokeStyle='#d9b777';ctx.lineWidth=5;ctx.strokeRect(6,6,500,84);ctx.fillStyle='#ffebbf';ctx.font='bold 32px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.label,256,48,478);
+ const signTex=new THREE.CanvasTexture(canvas);signTex.colorSpace=THREE.SRGBColorSpace;
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(4.2,.79),new THREE.MeshBasicMaterial({map:signTex,side:THREE.DoubleSide,toneMapped:false}));sign.position.set(...xyz(floors?dw/2+2.25:0,floors?2.85:3.78,d/2+.32));sign.rotation.y=F===1?0:Math.PI;root.add(sign);
  function crest(X,Y,Z,W,H){const q=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.08,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));q.position.set(...xyz(X,Y,Z));q.rotation.y=F===1?0:Math.PI;root.add(q)}
  if(floors){trim(0,dh+.22,d/2+.13,dw+1.6,.92,.14,M.purple);crest(0,dh+.68,d/2+.22,dw+1.35,.75);if(['guild-b','town-hall-b'].includes(id))for(const X of [-w*.30,w*.30]){trim(X,1.2,d/2+.16,1.65,2.65,.065,M.purple);crest(X,2.55,d/2+.21,1.44,1)}}
  const geo=S.geo(),dg=D.i.length?D.geo():null,ig=I.i.length?I.geo():null,primary=mesh(K,geo,mat,'HF710_SOLID_'+id);root.add(primary);
@@ -192,7 +203,10 @@ export function installArvelia(g,K){
  function add(geo){const k=W.solids.length;W.addGeometry(geo.clone());return W.solids[k]}
  function drop(c){if(!c)return;const i=W.solids.indexOf(c);if(i>=0)W.solids.splice(i,1);c.bvh.geometry.dispose()}
  const distance=(b,x,z)=>{const a=b.geo.boundingBox;return Math.hypot(Math.max(a.min.x-x,0,x-a.max.x),Math.max(a.min.z-z,0,z-a.max.z))};
- function door(b){if(!b.closed)return;b.closed.visible=!b.open;b.opened.visible=b.open;if(b.collider&&!b.open&&!b.doorCollider)b.doorCollider=add(b.closed.geometry);if((!b.collider||b.open)&&b.doorCollider){drop(b.doorCollider);b.doorCollider=null}}
+ function door(b){if(!b.closed)return;b.closed.visible=!b.open;b.opened.visible=b.open;
+  if(b.doorCollider&&(!b.collider||b.doorColliderState!==b.open)){drop(b.doorCollider);b.doorCollider=null}
+  if(b.collider&&!b.doorCollider){b.doorCollider=add((b.open?b.opened:b.closed).geometry);b.doorColliderState=b.open}
+ }
  for(const b of parts){root.add(b.root);b.root.visible=false;b.primary.visible=false;pipe.shadows?.addCaster(b.primary,g.arch.depthMaterial,{dynamic:true,fixed:false})}
  function stream(x,z){for(const b of parts){const d=distance(b,x,z);b.root.visible=d<1050;b.primary.visible=b.root.visible;if(b.dm)b.dm.visible=d<180;if(b.im)b.im.visible=d<55;
   if(d<100&&!b.collider){b.collider=add(b.geo);loads++}else if(d>165&&b.collider){drop(b.collider);b.collider=null;unloads++}if(b.closed)door(b)}active=parts.filter(b=>b.collider).length}
@@ -210,12 +224,12 @@ export function installArvelia(g,K){
  }
  jump.onclick=travel;
  use.onclick=()=>{if(!nearDoor)return;const p=g.player,s=nearDoor.site;if(nearDoor.open&&Math.abs(p.pos.z-(s.z+s.facing*s.d/2))<.55&&Math.abs(p.pos.x-s.x)<1.9)return;nearDoor.open=!nearDoor.open;door(nearDoor);use.textContent=(nearDoor.open?'Cerrar · ':'Abrir · ')+s.label};
- pipe.onBeforeScene.push(()=>{const p=g.player.pos;stream(p.x,p.z);if(++frame%15)return;panel.style.display=g.state==='playing'?'block':'none';nearDoor=buildings.find(b=>b.closed&&Math.hypot(p.x-b.site.x,p.z-(b.site.z+b.site.facing*b.site.d/2))<3.8&&Math.abs(p.y-b.site.y)<2);use.hidden=!nearDoor;if(nearDoor)use.textContent=(nearDoor.open?'Cerrar · ':'Abrir · ')+nearDoor.site.label;title.textContent='ARVELIA · '+Math.round(Math.hypot(p.x-plan.cx,p.z-plan.banks[0].z))+' m'});
+ pipe.onBeforeScene.push(()=>{mat.uniforms.uArveliaHeat.value=pipe.time??0;const p=g.player.pos;stream(p.x,p.z);if(++frame%15)return;panel.style.display=g.state==='playing'?'block':'none';nearDoor=buildings.find(b=>b.closed&&Math.hypot(p.x-b.site.x,p.z-(b.site.z+b.site.facing*b.site.d/2))<3.8&&Math.abs(p.y-b.site.y)<2);use.hidden=!nearDoor;if(nearDoor)use.textContent=(nearDoor.open?'Cerrar · ':'Abrir · ')+nearDoor.site.label;title.textContent='ARVELIA · '+Math.round(Math.hypot(p.x-plan.cx,p.z-plan.banks[0].z))+' m'});
  function state(){return {plots:plan.plots,banks:plan.banks,bridge:plan.bridge,triangles:parts.reduce((a,b)=>a+b.triangles,0),parts:parts.length,active,loads,unloads,lamps:lamps.length,registry:CATALOG.length,built:buildings.length,lastTravel,treesInspected:plan.treesInspected,mates:plan.plots.filter(p=>p.mate).length,doors:buildings.filter(b=>b.closed).length,cityRoot:root.parent===pipe.scene}}
  function qaAudit(){if(!new URLSearchParams(location.search).has('hfqa'))throw Error('QA only');const rows=[];
   for(const b of buildings){const s=b.site;W.stream(s.x,s.z,8);const floor=W.floorBelow(s.x,s.y+.7,s.z,1.4),upper=s.floors>1?W.floorBelow(s.x,s.y+4.3,s.z,1.4):null;rows.push({id:s.id,floor,expected:s.y,upper,upperExpected:s.floors>1?s.y+3.8:null,door:!!b.closed,triangles:b.triangles,relief:s.relief})}
   const bridge=plan.bridge.samples.map(a=>{W.stream(a.x,a.z,8);return {...a,actual:W.floorBelow(a.x,a.y+.75,a.z,1.5)}});
-  const gld=buildings.find(b=>b.site.id==='guild-b'),s=gld.site;W.stream(s.x,s.z,8);const V=g.player.pos.constructor,at=new V(s.x,s.y+1.2,s.z+s.facing*(s.d/2+1.1)),dir=new V(0,0,-s.facing),closedHit=W.raycast(at,dir,2.1);gld.open=true;door(gld);const openHit=W.raycast(at,dir,2.1);gld.open=false;door(gld);
+  const gld=buildings.find(b=>b.site.id==='guild-b'),s=gld.site;W.stream(s.x,s.z,8);const V=g.player.pos.constructor,at=new V(s.x+.38,s.y+1.2,s.z+s.facing*(s.d/2+1.1)),dir=new V(0,0,-s.facing),closedHit=W.raycast(at,dir,2.1);gld.open=true;door(gld);const openHit=W.raycast(at,dir,2.1);gld.open=false;door(gld);
   // Walk the actual native Player up and back down the guild stair flight.
   const stair=s.stair,bottom=stair.bottom,top=stair.top,probe=new g.player.constructor(W);
   probe.spawn(bottom[0],bottom[1]+.025,bottom[2],0);probe.grounded=true;
