@@ -3,25 +3,64 @@ import {kit} from './p712-native-kit.js';
 import {palette,nativeArt,building} from './p712-builders.js';
 import {plazaPulse} from './p711-masterplan.mjs';
 const TAU=Math.PI*2;
-function pick(g){
- const H=(x,z)=>g.terrain.heightAt(x,z),native=g.arch.group.children.map(m=>m.geometry?.boundingBox).filter(Boolean),trees=Array.isArray(window.__forest?.trees)?window.__forest.trees:[];
- const blocked=(x,z,w,d)=>native.some(b=>x+w/2>b.min.x&&x-w/2<b.max.x&&z+d/2>b.min.z&&z-d/2<b.max.z)||trees.some(t=>Math.abs(t.x-x)<w/2+2&&Math.abs(t.z-z)<d/2+2);
+// Survey the real terrain, retaining the 76m plaza and 360m city reserve.
+export function pick(g,forest=globalThis.__forest){
+ const H=(x,z)=>g.terrain.heightAt(x,z),native=g.arch.group.children.map(m=>m.geometry?.boundingBox).filter(Boolean);
+ const trees=(Array.isArray(forest?.trees)?forest.trees:[]).filter(t=>t.x>470&&t.x<2250&&t.z>-1450&&t.z<-180);
+ const reject={city:0,plazaDry:0,plazaRelief:0,native:0,trees:0,access:0},stats={tested:0,trees:trees.length,native:native.length,accessFailures:[0,0,0,0],nearestRejected:[]};
+ const nativeHit=(x,z,w,d)=>native.some(b=>x+w/2>b.min.x&&x-w/2<b.max.x&&z+d/2>b.min.z&&z-d/2<b.max.z);
+ const treeHit=(x,z,w,d)=>trees.some(t=>Math.abs(t.x-x)<w/2+4&&Math.abs(t.z-z)<d/2+4);
+ function survey(x,z,half,step){let lo=Infinity,hi=-Infinity;const n=Math.ceil(2*half/step);for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){const h=H(x-half+2*half*i/n,z-half+2*half*j/n);lo=Math.min(lo,h);hi=Math.max(hi,h)}return {lo,hi}}
+ const points=[];for(let x=700;x<=2050;x+=15)for(let z=-1250;z<=-400;z+=15)points.push({x,z,dist:Math.hypot(x-1000,z+700)});
+ points.sort((a,b)=>a.dist-b.dist);
  const candidates=[];
- for(let dx=-120;dx<=120;dx+=15)for(let dz=-120;dz<=120;dz+=15){
-  const x=1000+dx,z=-700+dz;if(blocked(x,z,100,100))continue;
-  let lo=Infinity,hi=-Infinity;for(let i=-38;i<=38;i+=2)for(let j=-38;j<=38;j+=2){const y=H(x+i,z+j);lo=Math.min(lo,y);hi=Math.max(hi,y)}
-  if(lo<1.5||hi-lo>4.5||!Number.isFinite(hi))continue;
-  const y=hi+.25,edges=[];let good=true;
-  for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){
-   const end=H(x+u*49,z+v*49);if(end<1.5||end>y+.1||y-end>4.7){good=false;break}
-   for(let a=0;a<=11;a++){const Y=y+(end-y)*a/11;if(H(x+u*(38+a),z+v*(38+a))>Y+.16)good=false}
-   edges.push({u,v,end})
+ for(const {x,z,dist} of points){
+  stats.tested++;
+  // Do not allocate a plaza where future walled city would be largely wet.
+  const city=survey(x,z,180,40);if(city.lo<1.2||city.hi>95||city.hi-city.lo>28){reject.city++;continue}
+  if(nativeHit(x,z,80,80)){reject.native++;continue}
+  if(treeHit(x,z,76,76)){reject.trees++;continue}
+  const {lo,hi}=survey(x,z,38,2);
+  if(lo<1.5||!Number.isFinite(hi)){reject.plazaDry++;continue}
+  if(hi-lo>6.5){reject.plazaRelief++;continue}
+  // Raise the terrace just enough for all approaches; check full 9m stair
+  // width. Independent lengths, physical treads, no terrain excavation.
+  let found=null;
+  for(const lift of [.25,.65,1.15,1.65,2.15]){
+   const y=hi+lift;if(y-lo>8)continue;
+   const edges=[];let good=true;
+   for(const [i,[u,v]] of [[1,0],[-1,0],[0,1],[0,-1]].entries()){
+    let best=null;
+    for(const len of [12,16,20,24,28,32,36]){
+     const X=x+u*(38+len/2),Z=z+v*(38+len/2);
+     if(nativeHit(X,Z,u?len+2:11,u?11:len+2)||treeHit(X,Z,u?len+2:11,u?11:len+2))continue;
+     const ex=x+u*(38+len),ez=z+v*(38+len);
+     const end=H(ex,ez)+.06;
+     if(end<1.5||end>y||y-end>6.4)continue;
+     const n=Math.max(1,Math.ceil((y-end)/.17)),run=len/n;
+     if(run<.30)continue;
+     let bad=false,min=Infinity,max=-Infinity;
+     // Each tread covers the whole width; its downhill lip is the limiting height.
+     for(let j=0;j<n&&!bad;j++)for(const f of [0,.5,1])for(const off of [-4.5,-2.25,0,2.25,4.5]){
+      const along=38+(j+f)*run,ground=H(x+u*along-v*off,z+v*along+u*off);
+      if(ground<1.2||ground>y-(y-end)*j/n+.06){bad=true;break}
+      if(j===n-1&&f===1){min=Math.min(min,ground);max=Math.max(max,ground)}
+     }
+     if(bad||max-min>.42||Math.abs(end-max)>.30)continue;
+     best={u,v,end,len,n,run};break
+    }
+    if(!best){stats.accessFailures[i]++;good=false;break}edges.push(best)
+   }
+   if(good){found={x,z,y,lo,hi,edges,city,score:(y-lo)*3+dist*.055+edges.reduce((a,e)=>a+e.len,0)*.07};break}
   }
-  if(good)candidates.push({x,z,y,lo,hi,edges,score:(hi-lo)*3+Math.hypot(dx,dz)*.06})
+  if(!found){reject.access++;if(stats.nearestRejected.length<8)stats.nearestRejected.push({x,z,lo,hi});continue}
+  candidates.push(found);
+  if(candidates.length>=8)break;
  }
  candidates.sort((a,b)=>a.score-b.score);
- if(!candidates.length)throw Error('P712: no dry, clear 76m civic plaza with safe stair approaches');
- return {...candidates[0],candidates:candidates.length}
+ const diagnostic={...stats,reject,valid:candidates.length};
+ if(!candidates.length)throw Error('P712: no safe civic site '+JSON.stringify(diagnostic));
+ return {...candidates[0],candidates:candidates.length,diagnostic}
 }
 export function install(g){
  const K=kit(g),s=pick(g),{x,z,y,lo}=s,pipe=g.pipe,W=g.world,mat=palette(g),art=nativeArt(g,K),lamps=[];
@@ -37,9 +76,10 @@ export function install(g){
   d.beam([x+u*14,y+.06,z+v*14],[x+u*36,y+.06,z+v*36],.22,.045,17);
   d.beam([x+u*17,y+.06,z+v*14],[x+u*36,y+.06,z+v*33],.085,.035,2)
  }
- for(const e of s.edges){const {u,v,end}=e,n=Math.max(1,Math.ceil(Math.abs(y-end)/.17)),run=11/n;
+ for(const e of s.edges){const {u,v,end,n,run}=e;
   for(let i=0;i<n;i++){const p=38+(i+.5)*run,Y=y+(end-y)*i/n,X=x+u*p,Z=z+v*p,base=Math.min(Y-.25,g.terrain.heightAt(X,Z)-.18);
-   b.box(X,base,Z,u?run+.015:9,Y-base,u?9:run+.015,1)}
+   b.box(X,base,Z,u?run+.015:9,Y-base,u?9:run+.015,1);
+   d.box(X,Y+.01,Z,u?.045:9,.025,u?9:.045,2)}
  }
  const guild=building(g,K,{id:'guild-b',label:'Gremio Supremo',x,z:z-8,y:y+1.62,lo:y,approachY:y,ext:8,w:25,d:25,floors:2,facing:1,plaza:true},mat,art,lamps);
  // Fountains on opposite sides of the ceremonial approach, kept out of stairs.
@@ -85,10 +125,11 @@ export function install(g){
  }
  const state=()=>({site:s,guild:guild.site,root:root.parent===pipe.scene,triangles:gm.index.count/3+guild.triangles+trim.geometry.index.count/3+pool.geometry.index.count/3+dg.index.count/3,active:!!c0,loads,unloads,lamps:lamps.length,fountains:2,crest:'original asset transfer pending',lastTravel,sceneSame:initial.scene===pipe.scene,rendererSame:initial.renderer===pipe.renderer,playerSame:initial.player===g.player,worldSame:initial.world===g.world,terrainSame:initial.terrain===g.terrain});
  function audit(){if(!new URLSearchParams(location.search).has('hfqa'))throw Error('QA only');W.stream(x,z,8);
+  const access=[];for(const e of s.edges)for(let i=0;i<e.n;i++){const a=38+(i+.5)*e.run,expected=y+(e.end-y)*i/e.n;access.push({expected,actual:W.floorBelow(x+e.u*a,expected+.45,z+e.v*a,1.0)})}
   const floors=[];for(const X of [-14,0,14])for(const Z of [22,28,33])floors.push({expected:y,actual:W.floorBelow(x+X,y+.6,z+Z,1.2)});
   const e=guild.site;floors.push({expected:e.y,actual:W.floorBelow(e.x,e.y+.6,e.z,1.2)},{expected:e.y+3.8,actual:W.floorBelow(e.x,e.y+4.4,e.z,1.2)});
   const V=g.player.pos.constructor,A=new V(e.x+.38,e.y+1.2,e.z+e.d/2+1.1),dir=new V(0,0,-1);const closed=W.raycast(A,dir,2.1);open=true;door();const opened=W.raycast(A,dir,2.1);open=false;door();
-  W.stream(x+1500,z,8);const far=state();W.stream(g.player.pos.x,g.player.pos.z,8);return {floors,closed,opened,far}
+  W.stream(x+1500,z,8);const far=state();W.stream(g.player.pos.x,g.player.pos.z,8);return {floors,access,closed,opened,far}
  }
  stream(g.player.pos.x,g.player.pos.z);const api={state,audit,travel};window.__hf712Arvelia=api;return api
 }

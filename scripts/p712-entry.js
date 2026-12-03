@@ -4,7 +4,7 @@ async function boot(){
  const deadline=performance.now()+900000;
  while(!window.__game?.arch?.group||!window.__hero?.diagnostics||!window.__hfP555Regions||!window.__director){if(window.__RENDER_ERROR)throw Error(window.__RENDER_ERROR);if(performance.now()>deadline)throw Error('Native world not ready');await sleep(100)}
  const g=window.__game,manager=regionManager(g,[
-  {id:'arvelia',bounds:[820,1180,-880,-520],preload:650,module:()=>import('./p712-arvelia-plaza.js')},
+  {id:'arvelia',bounds:[520,2230,-1430,-220],preload:650,module:()=>import('./p712-arvelia-plaza.js')},
   {id:'monolith',bounds:[2400,7200,-3100,-480],preload:650,module:()=>import('./p712-monolith.js')}
  ]);
  const panel=document.createElement('div');panel.style.cssText='position:fixed;right:12px;top:65px;z-index:100079;background:#201832df;color:#ffe4b6;border:1px solid #ba9a61;border-radius:7px;padding:6px;max-width:170px;font:11px system-ui';

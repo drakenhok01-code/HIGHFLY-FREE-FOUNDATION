@@ -12,7 +12,7 @@ try{
  await p.waitForFunction(()=>window.__hf712Arvelia.state().lastTravel,{},{timeout:30000});assert.deepEqual(await snapshot(),before);
  report.city=await p.evaluate(()=>({state:window.__hf712Arvelia.state(),audit:window.__hf712Arvelia.audit()}));
  const s=report.city.state;for(const k of ['root','sceneSame','rendererSame','playerSame','worldSame','terrainSame'])assert.ok(s[k],k);
- for(const f of report.city.audit.floors)assert.ok(Number.isFinite(f.actual)&&Math.abs(f.actual-f.expected)<.16,JSON.stringify(f));
+ for(const f of [...report.city.audit.floors,...report.city.audit.access])assert.ok(Number.isFinite(f.actual)&&Math.abs(f.actual-f.expected)<.16,JSON.stringify(f));
  assert.ok(report.city.audit.closed<1.65&&report.city.audit.opened>1.95);assert.equal(report.city.audit.far.active,false);assert.ok(!requests.some(x=>x.includes('p712-monolith.js')));
  await p.screenshot({path:'evidence/arvelia-civic.png'});assert.deepEqual(errors,[]);
  report.success=true;
