@@ -105,7 +105,7 @@ export async function install(g){
   if(dist<130&&!civic)civic=add(gm);else if(dist>210&&civic){drop(civic);civic=null}
   for(const R of records){const d=Math.hypot(X-R.site.x,Z-R.site.z),vis=d<480&&root.visible;R.baked.group.visible=R.pm.visible=vis;const near=Math.hypot(Math.max(0,Math.abs(X-R.site.x)-R.site.w/2),Math.max(0,Math.abs(Z-R.site.z)-R.site.d/2));if(R.baked.meshes.inside)R.baked.meshes.inside.visible=vis&&near<22;if(R.baked.meshes.fire)R.baked.meshes.fire.visible=vis&&near<15;
    for(const D of R.doors)for(const l of D.leaves)l.group.visible=vis;
-   if(d<52&&!R.coll){R.coll=add(R.baked.collider);R.baseColl=add(R.pg);loads++}else if(d>84&&R.coll){drop(R.coll);drop(R.baseColl);R.coll=R.baseColl=null;unloads++}
+   if(near<36&&!R.coll){R.coll=add(R.baked.collider);R.baseColl=add(R.pg);loads++}else if(near>62&&R.coll){drop(R.coll);drop(R.baseColl);R.coll=R.baseColl=null;unloads++}
    for(const D of R.doors)updateDoor(D,0)
   }
  }
@@ -125,5 +125,5 @@ export async function install(g){
   const D=main.doors[0];const V=g.player.pos.constructor,origin=new V(D.center.x,D.center.y+1.1,D.center.z+1.2),dir=new V(0,0,-1);let closed=W.raycast(origin,dir,2.1);D.target=1;updateDoor(D,.5);let opened=W.raycast(origin,dir,2.1);D.target=0;updateDoor(D,.5);
   W.stream(x+1500,z,8);const far=records.every(r=>!r.coll);W.stream(g.player.pos.x,g.player.pos.z,8);return {floors,closed,opened,far,entry:{x:D.center.x,z:D.center.z,expected:main.site.y,actual:W.floorBelow(D.center.x,main.site.y+.7,D.center.z+1.2,1.2)}}
  }
- const api={state,audit,travel};window.__hf720City=api;stream(g.player.pos.x,g.player.pos.z);console.info('HF720_CITY '+JSON.stringify(state()));return api
+ const api={state,audit,travel,passage:()=>{if(!new URLSearchParams(location.search).has('hfqa'))throw Error('QA only');const D=main.doors[0],p=g.player,V=p.pos.constructor;const saved={pos:p.pos.clone(),vel:p.vel.clone(),yaw:p.yaw,state:p.state,grounded:p.grounded,viewY:p.viewY,health:p.health,stamina:p.stamina,lastSafe:p.lastSafe.clone()};let result;try{const X=D.center.x,Z=D.center.z+2.2;W.stream(X,Z,8);const Y=W.floorBelow(X,D.center.y+.7,Z,2);p.pos.set(X,Y+.025,Z);p.vel.set(0,0,0);p.yaw=Math.PI;p.setState('move');p.grounded=true;p.walking=true;p.viewY=p._viewY1=p.pos.y;p.lastSafe.copy(p.pos);D.target=1;updateDoor(D,.6);const initialZ=p.pos.z,trace=[];for(let i=0;i<220;i++){W.stream(p.pos.x,p.pos.z,8);p.update(1/60,{move:{x:0,y:1},pressed:new Set(),held:new Set()},Math.PI);if(i%20===0)trace.push(p.pos.toArray());if(p.pos.z<D.center.z-2.0)break}result={passed:p.pos.z<D.center.z-2.0,initialZ,doorZ:D.center.z,final:p.pos.toArray(),trace};return result}finally{p.pos.copy(saved.pos);p.vel.copy(saved.vel);p.yaw=saved.yaw;p.setState(saved.state);p.grounded=saved.grounded;p.viewY=p._viewY1=saved.viewY;p.health=saved.health;p.stamina=saved.stamina;p.lastSafe.copy(saved.lastSafe);D.target=0;updateDoor(D,.6);W.stream(p.pos.x,p.pos.z,8);g.rig.snap(p)}}};window.__hf720City=api;stream(g.player.pos.x,g.player.pos.z);console.info('HF720_CITY '+JSON.stringify(state()));return api
 }

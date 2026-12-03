@@ -7,10 +7,10 @@ export function nativeFactory(g){
  const K=kit(g),base=palette(g),sample=g.arch.group.children.find(m=>m.isMesh&&m.geometry?.attributes?.aMat),Geo=sample.geometry.constructor,Attr=sample.geometry.attributes.position.constructor;
  const src=base.vertexShader; if(!src.includes('in float aMat;')||!src.includes('vMat = aMat;'))throw Error('native tint shader anchor');
  base.vertexShader=src.replace('in float aMat;','in float aMat; in vec3 aTint; out vec3 vTint;').replace('vMat = aMat;','vMat = aMat; vTint=aTint;');
- base.fragmentShader='in vec3 vTint;\n'+base.fragmentShader.replace('vec3 col = shadeSurface(', 'alb=mix(alb,alb*clamp(vTint*2.4,vec3(.12),vec3(1.65)),.82); if(kind==6)alb=mix(alb,vTint,.6); vec3 col = shadeSurface(');
+ base.fragmentShader='in vec3 vTint;\n'+base.fragmentShader.replace('vec3 col = shadeSurface(', 'alb=mix(alb,alb*clamp(vTint/max(dot(vTint,vec3(.2126,.7152,.0722)),.18),vec3(.24),vec3(1.65)),.72); if(kind==6)alb=mix(alb,vTint,.75); vec3 col = shadeSurface(');
  base.side=2; const glass=base.clone();glass.uniforms={...base.uniforms};glass.fragmentShader=glass.fragmentShader.replace('gl_FragColor = vec4(col, 1.0);','gl_FragColor = vec4(col, .34);');glass.transparent=true;glass.depthWrite=false;glass.side=2;
  const art=nativeArt(g,K),textures=new Map();
- const tag=(m)=>{const c=m?.color??{r:.5,g:.5,b:.5},r=c.r,b=c.b,h=c.g,lum=(r+h+b)/3;
+ const tag=(m)=>{const name=m?.name??'';const c=m?.color??{r:.5,g:.5,b:.5},r=c.r,b=c.b,h=c.g,lum=(r+h+b)/3;if(m?.userData?.hfKind==='glass'||/glass/i.test(name))return 6;if(/roof|slate|lead_pat/i.test(name))return 3;if(/gold|gild/i.test(name))return 2;if(/iron|came|leadwork/i.test(name))return 13;if(/limestone_ashlar|house_stone|ashlar/i.test(name))return 0;if(/pav|flag/i.test(name))return 4;if(/plaster|dressing|sculpture/i.test(name))return 1;if(/timber|oak|joinery/i.test(name))return 8;
   if(m?.emissiveIntensity>1&&m.emissive&&(m.emissive.r+m.emissive.g+m.emissive.b)>.2)return 14;
   if(m?.userData?.hfKind==='glass'||m?.roughness<=.26&&b>r*1.15&&h>r*1.05)return 6;
   if(m?.metalness>.4)return r>b*1.7&&h>b*1.2?2:13;
