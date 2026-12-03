@@ -1,0 +1,79 @@
+name: HIGHFLY MEDIEVAL WORLD R02 - original ValleyTown material surface repair
+on:
+  push:
+    branches: [experiment/medieval-world-r02]
+    paths: ['scripts/mvk-r02-*','.github/workflows/highfly-mvk-r02.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-source-and-conversion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser and native-compatible mesh tools
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.56.1 three@0.187.0 three-mesh-bvh@0.9.18 esbuild@0.25.12
+          npx playwright install --with-deps chromium
+      - name: Restore already verified original CC0 ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15777293211/zip" > mvk-original-artifact.zip
+          echo '6ef73ecf96c7459dbcfe8975dbe8ebb5774fdbd0661a17c4c64e8775ff1997f8  mvk-original-artifact.zip' | sha256sum -c -
+          unzip -q mvk-original-artifact.zip
+          echo '701788b32beeca87263db0ff446230b16744c32c569db342aabbb660d03bb612  MedievalVillageKit_Godot_0.3.0.zip' | sha256sum -c -
+      - name: Restore exact P715 stable package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15779086374/zip" > approved.zip
+          echo 'e0b197625094986107571ce170799bfd7283a3f41a9c4c7aeff4b8a1f65bc7b0  approved.zip' | sha256sum -c -
+          unzip -q approved.zip -d approved
+          mkdir site
+          tar -xf approved/artifact.tar -C site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frozen-p715-pre-medieval
+          path: approved/artifact.tar
+          retention-days: 90
+          compression-level: 0
+      - name: Convert exact original placements and build native scene adapter
+        run: |
+          set -euo pipefail
+          python3 scripts/mvk-r02-convert.py MedievalVillageKit_Godot_0.3.0.zip site/preview-p55/highfly/mvk-r02
+          node --check scripts/mvk-r02-entry.mjs
+          npx esbuild scripts/mvk-r02-entry.mjs --bundle --format=esm --platform=browser --minify --outfile=site/preview-p55/highfly/mvk-r02-entry.js
+          python3 scripts/mvk-r02-package.py
+          mkdir -p evidence
+          cp site/preview-p55/highfly/mvk-r02/{audit,material-audit}.json evidence/
+      - name: Native scene browser evidence (software GPU, not S23 Ultra)
+        run: |
+          set -euo pipefail
+          mkdir -p test-site
+          ln -s "$PWD/site" test-site/HIGHFLY-FREE-FOUNDATION
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory test-site >evidence/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/play-mvk-r02.html -o /tmp/mvk
+          node scripts/mvk-r02-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mvk-r02-evidence
+          path: evidence/
+          if-no-files-found: warn
+      - name: Store candidate without touching live Pages or Vercel
+        uses: actions/upload-artifact@v4
+        with:
+          name: mvk-r02-tested-candidate
+          path: site
+          retention-days: 7
+          compression-level: 1
