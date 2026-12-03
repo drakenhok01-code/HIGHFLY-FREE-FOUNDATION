@@ -1,4 +1,4 @@
-name: WORLD FORGE N3 R3 — level guild entrance and native parity
+name: WORLD FORGE N3 R4 — lossless Pages packaging
 on:
   push:
     branches: [experiment/world-forge-n3]
@@ -44,6 +44,7 @@ jobs:
           curl -fL --retry 3 --connect-timeout 25 --max-time 240 https://assets.kilnstudio.tools/packs/cathedral-square/cs4/cathedral-square-editable.zip -o kiln-editable.zip
           python3 scripts/wf-n3-kiln-extract.py kiln-editable.zip
           NODE_OPTIONS=--max-old-space-size=6144 node scripts/wf-n3-kiln-build.mjs site/preview-p55/highfly/leonil-generated
+          python3 scripts/wf-n3-pack-gzip.py
           du -sh site/preview-p55/highfly/leonil-generated
           npx esbuild scripts/leonil/city.js --bundle --format=esm --platform=browser --target=es2022 --outfile=site/preview-p55/highfly/leonil-forge-shared.js
           (cd native && npx vite build --config forge.vite.config.mjs)
@@ -58,6 +59,8 @@ jobs:
           (b/'play-forge-transfer.html').write_text(s.replace('p712-entry.js','wf-n3-rpg.js').replace('p712-storage.js','wf-n3-storage.js'))
           PY
           (cd site && sha256sum -c ../protected.sha256 --quiet)
+          echo "WF_PACKAGE_BYTES $(du -sb site | cut -f1)"
+          test "$(du -sb site | cut -f1)" -lt 1000000000
           npx playwright install --with-deps chromium
       - name: Cross-host browser test; native terrain, forest, city geometry and physics
         run: |
@@ -75,7 +78,10 @@ jobs:
           name: world-forge-n3-evidence
           path: evidence/
       - name: Enforce Pages quota
-        run: test "$(du -sb site | cut -f1)" -lt 1000000000
+        run: |
+          echo "WF_FINAL_PACKAGE_BYTES $(du -sb site | cut -f1)"
+          test "$(du -sb site | cut -f1)" -lt 1000000000
+          (cd site && sha256sum -c ../protected.sha256 --quiet)
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
