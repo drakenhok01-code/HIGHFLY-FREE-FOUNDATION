@@ -1,0 +1,2 @@
+# P715 — Quest journal regression fix
+Exact P714 artifact 15776377601, SHA-256 checked and complete tar archived for 90 days. Source branch backup/p714-native-only-20261203. Native-only living module may omit summary; the menu calls it in two locations. Runtime adapter supplies empty resident-mission list only if missing; no native/caza quests are changed. Browser test uses real touch on TODAS, opens journal, selects primary mission and closes, checks no JavaScript errors. P714 remains byte-for-byte identical. No architectural work, no Vercel.
