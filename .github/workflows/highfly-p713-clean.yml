@@ -1,0 +1,93 @@
+name: HIGHFLY P7.1.3 - Native Unsung clean stage 1
+on:
+  push:
+    branches: [experiment/p713-unsung-clean]
+    paths: ['scripts/p713-*','.github/workflows/highfly-p713-clean.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: highfly-p555-pages
+  cancel-in-progress: false
+jobs:
+  package-and-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore exact published P712 R2, no rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15717827761/zip" > approved.zip
+          echo 'f13c742f16adc4e83d38912bfcb3a3e6cb502dc842dbc6aafd456b40f6d9d743  approved.zip' | sha256sum -c -
+          unzip -q approved.zip -d approved
+          mkdir site
+          tar -xf approved/artifact.tar -C site
+          node --check scripts/p713-storage.js
+          node --test scripts/p713-storage.test.mjs
+          python3 scripts/p713-clean.py
+      - name: Test same native game without experimental regional modules
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+          mkdir -p evidence test-site
+          ln -s "$PWD/site" test-site/HIGHFLY-FREE-FOUNDATION
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory test-site >evidence/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/play-p713.html -o /tmp/p713
+          node scripts/p713-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-p713-clean-evidence
+          path: |
+            evidence/
+            p713-checksums.txt
+          if-no-files-found: warn
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: highfly-p713-pages
+          path: site
+  publish:
+    needs: package-and-qa
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Confirm indexed Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 30); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name=="highfly-p713-pages" and .expired==false)] | length' || true)
+            if [ "$n" = 1 ]; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: highfly-p713-pages
+      - uses: actions/download-artifact@v4
+        with:
+          name: highfly-p713-clean-evidence
+      - name: Verify exact new alias and old backups on Pages
+        run: |
+          set -euo pipefail
+          while read -r hash path; do
+            curl -fsSL --retry 12 --retry-delay 5 "https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION/$path?v=$GITHUB_RUN_ID" -o /tmp/p713-live
+            echo "$hash  /tmp/p713-live" | sha256sum -c -
+          done < p713-checksums.txt
