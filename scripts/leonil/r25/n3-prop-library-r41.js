@@ -1,0 +1,1 @@
+import {catalog as raw,makeProp} from './n3-prop-library-r4.js';const seen=new Set();export const catalog=raw.filter(a=>{if(seen.has(a.id))return false;seen.add(a.id);return true});export {makeProp};
