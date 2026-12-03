@@ -1,0 +1,16 @@
+{
+  "url": "https://assets.kilnstudio.tools/packs/cathedral-square/cs4/cathedral-square-editable.zip",
+  "archiveSha256": "d04760b8f5e4fccefe269ebc06626c53182dd000ed23b116b067ebf35ec9f1b3",
+  "license": "CC0-1.0 authored content, third party terms preserved",
+  "sources": {
+    "cathedral": "b62ebbfb0ef28a02aa72de46f1da39d08b4d0f175ad8bd92215bc9a8bdf9d356",
+    "house-timber-gable-door": "5da73be4e4d31b32680704822b7527fc68de10d49e71a6e54859487422ecb138",
+    "house-timber-gable-narrow": "78e5653764d518e25dba6a73a742af8165b52867f5e2358022aa399a20d5f099",
+    "house-timber-gable-shop": "e073a347627e25aeef35fdea65ada17c34ac69eb2f65b3bcbad0e724b03456eb",
+    "house-stone-gable-shop": "9c04cdc688eef9e9bcb6aef9bac14bd85edf82f0b0929a582a7b9ed83ce1fb05",
+    "house-stone-gable-tall": "25051c7fdaf3230a3bc78f70bb3d606b38ba2dfdc5893c09e19482102ae89ea5",
+    "house-stone-eaves-arcade": "e33a8cceea8a032f2c26738a14c03ba5d1baf251d1b042c80296156e7b767c78",
+    "house-plaster-eaves-arcade": "2a671e2abf3a13731f468f33f08847228e96d7c8e907b6562f613e9c03c6a0e6",
+    "house-plaster-eaves-shop": "b259a27de22f0f50499adf58579112319add2e402c7fed121068432175a37a0f"
+  }
+}
