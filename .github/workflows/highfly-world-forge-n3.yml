@@ -1,0 +1,100 @@
+name: WORLD FORGE N3 — native architecture parity
+on:
+  push:
+    branches: [experiment/world-forge-n3]
+    paths: ['scripts/wf-n3*','scripts/leonil/**','.github/workflows/highfly-world-forge-n3.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: highfly-p555-pages
+  cancel-in-progress: false
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore immutable green RPG and terrain bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15717827761/zip" > approved.zip
+          echo 'f13c742f16adc4e83d38912bfcb3a3e6cb502dc842dbc6aafd456b40f6d9d743  approved.zip' | sha256sum -c -
+          unzip -q approved.zip -d approved
+          mkdir site
+          tar -xf approved/artifact.tar -C site
+          (cd site && find . -type f -print0 | sort -z | xargs -0 sha256sum) > protected.sha256
+      - name: Build native-only host and shared architecture once
+        run: |
+          set -euo pipefail
+          git clone --quiet --no-checkout https://github.com/Leonxlnx/unsung-vale.git native
+          git -C native checkout --detach 9f61b0d80b18c6cf661f72372545b3f9214fb455
+          for f in world/core_h.bin world/region_h.bin world/world.json; do cmp "native/public/$f" "site/preview-p55/$f"; done
+          node scripts/wf-n3-prepare.mjs native
+          npm --prefix native ci --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund esbuild@0.28.2 three@0.187.0 playwright@1.56.1
+          npx esbuild scripts/leonil/city.js --bundle --format=esm --platform=browser --target=es2022 --outfile=site/preview-p55/highfly/leonil-forge-shared.js
+          (cd native && npx vite build --config forge.vite.config.mjs)
+          cp -a native/forge-dist site/preview-p55/forge-n3
+          cp scripts/wf-n3-rpg.js site/preview-p55/highfly/wf-n3-rpg.js
+          cp scripts/p720-storage.js site/preview-p55/highfly/wf-n3-storage.js
+          python3 - <<'PY'
+          from pathlib import Path
+          b=Path('site/preview-p55')
+          s=(b/'play-p712.html').read_text()
+          assert s.count('p712-entry.js')==1 and s.count('p712-storage.js')==1
+          (b/'play-forge-transfer.html').write_text(s.replace('p712-entry.js','wf-n3-rpg.js').replace('p712-storage.js','wf-n3-storage.js'))
+          PY
+          (cd site && sha256sum -c ../protected.sha256 --quiet)
+          npx playwright install --with-deps chromium
+      - name: Cross-host browser test; native terrain, forest, city geometry and physics
+        run: |
+          set -euo pipefail
+          mkdir -p evidence test-site
+          ln -s "$PWD/site" test-site/HIGHFLY-FREE-FOUNDATION
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory test-site >evidence/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/forge-n3/forge.html -o /tmp/forge
+          node scripts/wf-n3-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-forge-n3-evidence
+          path: evidence/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages
+          path: site
+  publish:
+    needs: integration
+    runs-on: ubuntu-24.04
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Confirm artifact index
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 30); do
+            found=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length' || true)
+            if [ "$found" = 1 ]; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/deploy-pages@v4
+        id: deployment
+      - name: Check new and old entries
+        run: |
+          base=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION/preview-p55
+          for p in forge-n3/forge.html play-forge-transfer.html play-p712.html highfly/leonil-forge-shared.js; do curl -fsSL --retry 12 --retry-delay 4 "$base/$p?v=$GITHUB_RUN_ID" -o /tmp/forge-live; test -s /tmp/forge-live; done

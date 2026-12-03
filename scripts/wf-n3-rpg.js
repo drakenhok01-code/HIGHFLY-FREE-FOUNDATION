@@ -1,0 +1,4 @@
+// Same bundled architecture in approved full RPG. QA/transfer alias only.
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function boot(){while(!window.__game?.arch?.group||!window.__hero?.diagnostics||!window.__director){if(window.__RENDER_ERROR)throw Error(window.__RENDER_ERROR);await sleep(100)}const g=window.__game;const b=document.createElement('button');b.id='wf-n3-transfer';b.textContent='Arvelia N3';b.style.cssText='position:fixed;top:65px;right:10px;z-index:100090;padding:8px;color:#ffe0a0;background:#302146;border:1px solid #c29a55';document.body.append(b);let city,promise;b.onclick=async()=>{try{promise??=import('./leonil-forge-shared.js').then(m=>m.install(g));city=await promise;window.__forgeTransfer={city,g};city.travel()}catch(e){window.__forgeTransferError=String(e);console.error(e)}};window.__forgeTransferReady=true}
+boot().catch(e=>{window.__forgeTransferError=String(e)});
