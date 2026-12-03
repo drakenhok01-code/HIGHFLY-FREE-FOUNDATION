@@ -1,0 +1,102 @@
+name: HIGHFLY MVK R02 - Archive old Pages previews and publish verified village
+on:
+  push:
+    branches: [experiment/mvk-r02-pages-compact]
+    paths: ['scripts/mvk-pages-*','.github/workflows/highfly-mvk-pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: highfly-p555-pages
+  cancel-in-progress: false
+jobs:
+  compact-and-verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recover exact successful R02 package and verify immutable backup availability
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/47217760619/artifacts" --jq '.artifacts[] | select(.id==15780228136 and .expired==false) | .id' | grep -qx 15780228136
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15782205050/zip" > approved.zip
+          echo 'cc7e733d3d7e88d20d822c31ad413cb3595ff0699f90859b2ac5d109ddd1b79e  approved.zip' | sha256sum -c -
+          mkdir site
+          unzip -q approved.zip -d site
+          test -s site/preview-p55/play-p715.html
+          test -s site/preview-p55/play-mvk-r02.html
+          mkdir -p evidence
+      - name: Retire only historical publications and measure actual quota
+        run: |
+          set -euo pipefail
+          python3 scripts/mvk-pages-compact.py
+          tar -cf /tmp/mvk-pages-size.tar -C site .
+          stat -c '%s' /tmp/mvk-pages-size.tar
+          test "$(stat -c '%s' /tmp/mvk-pages-size.tar)" -lt 1000000000
+          rm /tmp/mvk-pages-size.tar
+      - name: Test both playable stable backup and exact R02 after pruning
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+          mkdir -p test-site
+          ln -s "$PWD/site" test-site/HIGHFLY-FREE-FOUNDATION
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory test-site >evidence/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/play-p715.html -o /tmp/stable
+          node scripts/mvk-pages-stable.mjs
+          node scripts/mvk-pages-browser.mjs
+          (cd site && sha256sum -c ../evidence/pages-checksums.txt)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mvk-pages-evidence
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 90
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: mvk-r02-compact-pages
+          path: site
+  publish:
+    needs: compact-and-verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Confirm indexed approved Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 30); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name=="mvk-r02-compact-pages" and .expired==false)] | length' || true)
+            if [ "$n" = 1 ]; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: mvk-r02-compact-pages
+      - uses: actions/download-artifact@v4
+        with:
+          name: mvk-pages-evidence
+      - name: Verify exact current and stable aliases on live Pages
+        run: |
+          set -euo pipefail
+          while read -r hash path; do
+            curl -fsSL --retry 12 --retry-delay 5 "https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION/$path?v=$GITHUB_RUN_ID" -o /tmp/mvk-live
+            echo "$hash  /tmp/mvk-live" | sha256sum -c -
+          done < pages-checksums.txt
