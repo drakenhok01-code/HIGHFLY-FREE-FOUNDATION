@@ -1,0 +1,80 @@
+name: P712 R2 publish approved artifact only
+on:
+  push:
+    branches: [experiment/p712-modular-arvelia]
+    paths: ['.github/workflows/highfly-p712-publish-approved.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: highfly-p555-pages
+  cancel-in-progress: false
+jobs:
+  restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Recover exact QA-approved P712 R2 package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15717446713" --jq '.name + " " + .digest'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15717446713/zip" > approved.zip
+          echo 'cc5b27421bcbe911957501614a60e775b3a060c012052d88509d65315b9f070c  approved.zip' | sha256sum -c -
+          unzip -q approved.zip -d approved
+          mkdir site
+          tar -xf approved/artifact.tar -C site
+          test -f site/preview-p55/play-p712.html
+          test -f site/preview-p55/play-p710.html
+          test -f site/preview-p55/play-p704.html
+          test -f site/preview-p55/play-p704-inspect.html
+          grep -q p712-entry.js site/preview-p55/play-p712.html
+          find site -type f | wc -l
+          (cd site && sha256sum preview-p55/play-p712.html preview-p55/highfly/p712-entry.js preview-p55/highfly/p712-arvelia-plaza.js preview-p55/play-p710.html preview-p55/play-p704.html preview-p55/play-p704-inspect.html) > approved-checksums.txt
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages
+          path: site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: approved-checksums
+          path: approved-checksums.txt
+  publish:
+    needs: restore
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Confirm Pages artifact visible in Actions API
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 30); do
+            found=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length' || true)
+            if [ "$found" = 1 ]; then echo 'Pages artifact visible'; exit 0; fi
+            sleep 5
+          done
+          echo 'Pages artifact not visible' >&2
+          exit 1
+      - uses: actions/deploy-pages@v4
+        id: deployment
+      - uses: actions/download-artifact@v4
+        with:
+          name: approved-checksums
+      - name: Verify deployed bytes against approved package
+        run: |
+          set -euo pipefail
+          base=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION
+          while read -r hash path; do
+            curl -fsSL --retry 12 --retry-delay 5 "$base/$path?v=$GITHUB_RUN_ID" -o /tmp/p712-live
+            echo "$hash  /tmp/p712-live" | sha256sum -c -
+            echo "Verified $path"
+          done < approved-checksums.txt
