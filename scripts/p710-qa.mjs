@@ -1,10 +1,12 @@
 import {chromium} from 'playwright';import assert from 'node:assert/strict';import fs from 'node:fs';
 let browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']}),p=await browser.newPage({viewport:{width:900,height:420},deviceScaleFactor:1,isMobile:true,hasTouch:true}),errors=[],report={};
-p.on('pageerror',e=>errors.push(String(e)));p.on('console',m=>{if(/HF704/.test(m.text()))console.log(m.text());if(m.type()==='error'&&/shader|GL_INVALID|framebuffer/i.test(m.text()))errors.push(m.text())});
+p.on('pageerror',e=>{errors.push(String(e));console.error('HF710_PAGE_ERROR',String(e))});p.on('console',m=>{if(/HF704/.test(m.text()))console.log(m.text());if(m.type()==='error'&&/shader|GL_INVALID|framebuffer/i.test(m.text()))errors.push(m.text())});
 try{
  await p.addInitScript(()=>{localStorage.setItem('unsung-vale-save-v1',JSON.stringify({intro:true,xp:37,up:{health:1}}));localStorage.setItem('highfly-rpg-f014-v1',JSON.stringify({items:{hp_potion:7},coins:123,skillSlots:['dash','attack',null,null,null,null]}))});
  await p.goto('http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/play-p710.html?hfqa=1&hftime=dia',{waitUntil:'domcontentloaded',timeout:120000});
- await p.waitForFunction(()=>window.__hfArvelia||window.__hf710Error,{},{timeout:900000});assert.equal(await p.evaluate(()=>window.__hf710Error),undefined);
+ // Fail immediately on module import errors instead of waiting 15 minutes.
+ await Promise.race([p.waitForFunction(()=>window.__hfArvelia||window.__hf710Error,{},{timeout:900000}),p.waitForEvent('pageerror',{timeout:900000}).then(e=>{throw Error('Arvelia boot: '+String(e))})]);assert.equal(await p.evaluate(()=>window.__hf710Error),undefined);assert.deepEqual(errors,[]);
+ await p.waitForFunction(()=>window.__hf710CrestReady||window.__hf710CrestError,{},{timeout:30000});assert.equal(await p.evaluate(()=>window.__hf710CrestError),undefined);
  await p.evaluate(()=>{const g=window.__game;g.respawnAtCheckpoint();const l=g.input.lockPointer;g.input.lockPointer=()=>{};try{g.start()}finally{g.input.lockPointer=l}});
  await p.waitForFunction(()=>window.__game.state==='playing'&&window.__game.player.grounded,{},{timeout:180000});
  report.before=await p.evaluate(()=>{const g=window.__game,r=window.__highflyRpg;return {pos:g.player.pos.toArray(),xp:g.xp,coins:r.state.coins,items:r.state.items,health:g.player.health,world:window.__hfOneWorld.measure()}});

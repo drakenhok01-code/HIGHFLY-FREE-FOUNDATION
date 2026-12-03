@@ -1,6 +1,6 @@
 // P710 native architecture, adapted from Architecture Supreme R25 design rules.
 // Same Unsung terrain, renderer, material pipeline, player and physics.
-import * as THREE from 'three';
+
 import {CATALOG} from './p710-catalog.js';
 const M={stone:0,cream:1,gold:2,roof:3,paving:4,frieze:5,glass:6,dark:7,oak:8,plaster:9,purple:10,red:11,green:12,iron:13,fire:14,blue:15,linen:16};
 const SPEC=[
@@ -12,7 +12,7 @@ const SPEC=[
 const TAU=Math.PI*2;
 function choose(g){
  const H=(x,z)=>g.terrain.heightAt(x,z),orig=g.arch.group.children.map(m=>m.geometry?.boundingBox).filter(Boolean);
- const trees=(window.__forest?.trees??[]).filter(t=>Number.isFinite(t.x)&&Number.isFinite(t.z));
+ const treeSource=window.__forest?.trees;const trees=(Array.isArray(treeSource)?treeSource:[]).filter(t=>Number.isFinite(t.x)&&Number.isFinite(t.z));
  const blocked=(x,z,w,d)=>orig.some(b=>x+w/2+1>b.min.x&&x-w/2-1<b.max.x&&z+d/2+1>b.min.z&&z-d/2-1<b.max.z);
  function survey(x,z,w,d){let lo=Infinity,hi=-Infinity;for(let i=0;i<=6;i++)for(let j=0;j<=6;j++){const h=H(x-w/2+i*w/6,z-d/2+j*d/6);lo=Math.min(lo,h);hi=Math.max(hi,h)}return {lo,hi,relief:hi-lo}}
  let best=null;
@@ -49,8 +49,31 @@ function palette(g){
  f=f.replace(c,'if(kind==14) col+=vec3(2.8,.65,.08)*(.88+.12*sin(uArveliaHeat*6.5+vWorld.x*4.0));\n'+c);
  m.fragmentShader=f;m.name='HF710_Stylized_Native';m.needsUpdate=true;return m
 }
+// The shipped Vite build already bundles Three. Derive all constructors
+// from native live objects (as P704 does), including texture and ShaderMaterial.
+// No bare module specifier, CDN, second renderer or separate Three instance.
+function nativeArt(g,K){
+ const src=g.arch.material,noise=src.uniforms.uNoise.value;
+ let proto=Object.getPrototypeOf(noise);
+ while(proto&&!Object.prototype.hasOwnProperty.call(proto,'transformUv'))proto=Object.getPrototypeOf(proto);
+ if(!proto)throw Error('Arvelia: native Texture constructor unavailable');
+ const Texture=proto.constructor,Shader=src.constructor;
+ function texture(image){const t=new Texture(image);t.colorSpace='srgb';t.generateMipmaps=true;t.needsUpdate=true;return t}
+ const blank=document.createElement('canvas');blank.width=blank.height=2;
+ const phoenix=texture(blank),img=new Image();
+ img.onload=()=>{phoenix.image=img;phoenix.needsUpdate=true;window.__hf710CrestReady=true};
+ img.onerror=()=>{window.__hf710CrestError='Existing Phoenix emblem failed to load';console.error('HF710 crest load failed')};
+ img.src=new URL('./p710-phoenix.svg',import.meta.url).href;
+ function plate(t,position,w,h,F){
+  const b=new K.B();b.quad([-w/2,-h/2,0],[w/2,-h/2,0],[w/2,h/2,0],[-w/2,h/2,0],0);
+  const geo=b.geo(),Attr=geo.attributes.position.constructor;geo.setAttribute('uv',new Attr(new Float32Array([0,0,1,0,1,1,0,1]),2));
+  const material=new Shader({uniforms:{uArt:{value:t}},vertexShader:'out vec2 vArt; void main(){vArt=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform sampler2D uArt; in vec2 vArt; void main(){vec4 c=texture(uArt,vArt);if(c.a<0.12)discard;gl_FragColor=vec4(c.rgb,1.0);}',glslVersion:src.glslVersion,side:2,depthWrite:true});
+  const m=new K.Mesh(geo,material);m.position.set(...position);m.rotation.y=F===1?0:Math.PI;return m
+ }
+ return {texture,plate,phoenix}
+}
 function mesh(K,geo,mat,name){const m=new K.Mesh(geo,mat);m.name=name;m.frustumCulled=true;return m}
-function building(g,K,s,mat,tex,lamps){
+function building(g,K,s,mat,art,lamps){
  const {B:Builder,Group}=K,S=new Builder(),D=new Builder(),I=new Builder(),C=new Builder(),O=new Builder(),{x,y,z,w,d,floors,facing:F,id}=s;
  const root=new Group();root.name='HF710_'+id;
  const xyz=(X,Y,Z)=>[x+F*X,y+Y,z+F*Z];
@@ -159,9 +182,8 @@ function building(g,K,s,mat,tex,lamps){
  // Real Spanish establishment signs; small canvas textures share the native renderer.
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=96;const ctx=canvas.getContext('2d');
  ctx.fillStyle='#37251c';ctx.fillRect(0,0,512,96);ctx.strokeStyle='#d9b777';ctx.lineWidth=5;ctx.strokeRect(6,6,500,84);ctx.fillStyle='#ffebbf';ctx.font='bold 32px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.label,256,48,478);
- const signTex=new THREE.CanvasTexture(canvas);signTex.colorSpace=THREE.SRGBColorSpace;
- const sign=new THREE.Mesh(new THREE.PlaneGeometry(4.2,.79),new THREE.MeshBasicMaterial({map:signTex,side:THREE.DoubleSide,toneMapped:false}));sign.position.set(...xyz(floors?dw/2+2.25:0,floors?2.85:3.78,d/2+.32));sign.rotation.y=F===1?0:Math.PI;root.add(sign);
- function crest(X,Y,Z,W,H){const q=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.08,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));q.position.set(...xyz(X,Y,Z));q.rotation.y=F===1?0:Math.PI;root.add(q)}
+ const signTex=art.texture(canvas);root.add(art.plate(signTex,xyz(floors?dw/2+2.25:0,floors?2.85:3.78,d/2+.32),4.2,.79,F));
+ function crest(X,Y,Z,W,H){root.add(art.plate(art.phoenix,xyz(X,Y,Z),W,H,F))}
  if(floors){trim(0,dh+.22,d/2+.13,dw+1.6,.92,.14,M.purple);crest(0,dh+.68,d/2+.22,dw+1.35,.75);if(['guild-b','town-hall-b'].includes(id))for(const X of [-w*.30,w*.30]){trim(X,1.2,d/2+.16,1.65,2.65,.065,M.purple);crest(X,2.55,d/2+.21,1.44,1)}}
  const geo=S.geo(),dg=D.i.length?D.geo():null,ig=I.i.length?I.geo():null,primary=mesh(K,geo,mat,'HF710_SOLID_'+id);root.add(primary);
  const dm=dg?mesh(K,dg,mat,'HF710_TRIM_'+id):null,im=ig?mesh(K,ig,mat,'HF710_INTERIOR_'+id):null;if(dm)root.add(dm);if(im)root.add(im);
@@ -196,9 +218,9 @@ function infrastructure(g,K,plan,mat,lamps){
  plan.bridge.samples=Array.from({length:31},(_,i)=>{const z=a+(end-a)*i/30;return {x,y:deck(z),z}});parts.push(part('puente-fenix',b));return parts
 }
 export function installArvelia(g,K){
- const plan=choose(g),W=g.world,pipe=g.pipe,mat=palette(g),lamps=[],tex=new THREE.TextureLoader().load(new URL('./p710-phoenix.svg',import.meta.url).href);tex.colorSpace=THREE.SRGBColorSpace;
+ const plan=choose(g),W=g.world,pipe=g.pipe,mat=palette(g),lamps=[],art=nativeArt(g,K);
  const root=new K.Group();root.name='HIGHFLY_ARVELIA_NATIVE_P710';pipe.scene.add(root);
- const buildings=plan.plots.map(s=>building(g,K,s,mat,tex,lamps)),parts=[...buildings,...infrastructure(g,K,plan,mat,lamps)];
+ const buildings=plan.plots.map(s=>building(g,K,s,mat,art,lamps)),parts=[...buildings,...infrastructure(g,K,plan,mat,lamps)];
  let loads=0,unloads=0,frame=0,active=0;
  function add(geo){const k=W.solids.length;W.addGeometry(geo.clone());return W.solids[k]}
  function drop(c){if(!c)return;const i=W.solids.indexOf(c);if(i>=0)W.solids.splice(i,1);c.bvh.geometry.dispose()}
