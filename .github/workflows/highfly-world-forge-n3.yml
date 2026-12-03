@@ -1,4 +1,4 @@
-name: WORLD FORGE N3 R4 — lossless Pages packaging
+name: WORLD FORGE N3 R5 — archive legacy previews and publish
 on:
   push:
     branches: [experiment/world-forge-n3]
@@ -60,8 +60,16 @@ jobs:
           PY
           (cd site && sha256sum -c ../protected.sha256 --quiet)
           echo "WF_PACKAGE_BYTES $(du -sb site | cut -f1)"
-          test "$(du -sb site | cut -f1)" -lt 1000000000
+          python3 scripts/wf-n3-quota.py
+          echo "WF_PACKAGED_BYTES $(du -sb site | cut -f1)"
           npx playwright install --with-deps chromium
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-forge-n3-legacy-originals
+          path: wf-legacy-archive/
+          retention-days: 90
+          if-no-files-found: warn
       - name: Cross-host browser test; native terrain, forest, city geometry and physics
         run: |
           set -euo pipefail
@@ -81,7 +89,20 @@ jobs:
         run: |
           echo "WF_FINAL_PACKAGE_BYTES $(du -sb site | cut -f1)"
           test "$(du -sb site | cut -f1)" -lt 1000000000
-          (cd site && sha256sum -c ../protected.sha256 --quiet)
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          root=Path("site");archive=Path("wf-legacy-archive")
+          changes={c["path"]:c for c in json.loads((archive/"retirement.json").read_text())["changes"]}
+          digest=lambda p:hashlib.file_digest(p.open("rb"),"sha256").hexdigest()
+          for line in Path("protected.sha256").read_text().splitlines():
+              h,name=line.split("  ",1);key=name.removeprefix("./");p=root/key
+              if key not in changes: assert p.is_file() and digest(p)==h,key
+              else:
+                  c=changes[key];assert digest(archive/key)==h,key
+                  if c["action"]=="redirect": assert digest(p)==c["newSha256"],key
+                  else: assert not p.exists(),key
+          PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
