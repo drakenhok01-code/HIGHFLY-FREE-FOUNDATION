@@ -63,6 +63,56 @@ for v in ['610','611','612','613']:
     for p,dest in entries.items():redirect(p,dest)
     for p in candidates:retire(p)
     print('WF_RETIRED_GREECE',v,'remaining',size(),flush=True)
+# R6: independent, superseded top-level experimental snapshots.
+# Preserve entry aliases and archive the exact files. No shared world data
+# from the CURRENT preview-p55 may be changed.
+for name in ['preview-p537','preview-p541','preview-p542','preview-p543']:
+    if size()<target:break
+    folder=root/name
+    entry=folder/'index.html'
+    if not entry.is_file() or entry.resolve() in shared:continue
+    paths=[p for p in folder.rglob('*') if p.is_file()]
+    if any(p.is_symlink() for p in paths):continue
+    # Cross-preview URL references are disallowed except entry-only links.
+    # Keep all folders that are referenced as external data stores.
+    external=[(p,s) for p,s in texts.items() if not p.is_relative_to(folder) and name.encode() in s]
+    pattern=re.compile(re.escape(name.encode())+rb'/([^\s"\x27<>?#)\x60]*)')
+    refs=[(p.relative_to(root).as_posix(),m.group(1).decode('utf-8','replace')) for p,s in external for m in pattern.finditer(s)]
+    if any(t not in ('','index.html') for p,t in refs):
+        print('WF_KEEP_EXTERNAL_DATA',name,refs[:20],flush=True);continue
+    if any(p.resolve() in shared for p in paths):
+        print('WF_KEEP_SHARED_PREVIEW',name,flush=True);continue
+    # Check absolute/relative references using the explicit version directory,
+    # plus unique hashed asset filenames used outside the snapshot.
+    unsafe=[]
+    for p in paths:
+        if p==entry:continue
+        if re.search(r'[-.][A-Za-z0-9_-]{8,}\.(?:js|css|wasm|bin|glb|webp){'sourceArtifact':15717827761,'before':before,'after':size(),'changes':list(changes.values())}
+archive.mkdir(exist_ok=True)
+(archive/'retirement.json').write_text(json.dumps(report,indent=2))
+(b/'highfly/wf-n3-retirement.json').write_text(json.dumps(report,indent=2))
+# Every old file, except the explicit archived executable/redirects, must match.
+for line in Path('protected.sha256').read_text().splitlines():
+    h,name=line.split('  ',1);key=name.removeprefix('./');p=root/key
+    if key in changes:
+        c=changes[key];assert h==c['sha256']
+        assert digest(archive/key)==h
+        if c['action']=='redirect':assert digest(p)==c['newSha256']
+        else:assert not p.exists()
+    else:assert p.is_file() and digest(p)==h,key
+for n in protected_names:assert ('preview-p55/'+n) not in changes
+print('WF_RETIREMENT '+json.dumps(report),flush=True)
+assert size()<1_000_000_000, f'Insufficient safe space: {size()} bytes. No publishing.'
+,p.name):
+            if any(not f.is_relative_to(folder) for f in owners(p)):
+                unsafe.append(p.name)
+    if unsafe:
+        print('WF_KEEP_REFERENCED_SNAPSHOT',name,unsafe[:20],flush=True);continue
+    assert (b/'play-p712.html').is_file()
+    redirect(entry,'../preview-p55/play-p712.html')
+    for p in paths:
+        if p!=entry:retire(p)
+    print('WF_ARCHIVED_SNAPSHOT',name,len(paths),'remaining',size(),flush=True)
 assert all(p.exists() for p in shared)
 report={'sourceArtifact':15717827761,'before':before,'after':size(),'changes':list(changes.values())}
 archive.mkdir(exist_ok=True)

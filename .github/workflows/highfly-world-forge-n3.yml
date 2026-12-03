@@ -1,4 +1,4 @@
-name: WORLD FORGE N3 R5 — archive legacy previews and publish
+name: WORLD FORGE N3 R6 — archive independent old snapshots
 on:
   push:
     branches: [experiment/world-forge-n3]
@@ -32,6 +32,12 @@ jobs:
           mkdir site
           tar -xf approved/artifact.tar -C site
           (cd site && find . -type f -print0 | sort -z | xargs -0 sha256sum) > protected.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wf-n3-p712-original-backup
+          path: approved.zip
+          compression-level: 0
+          retention-days: 90
       - name: Build native-only host and shared architecture once
         run: |
           set -euo pipefail
