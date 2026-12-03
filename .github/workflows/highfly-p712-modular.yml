@@ -1,0 +1,93 @@
+name: P712 modular Arvelia civic integration
+on:
+  push:
+    branches: [experiment/p712-modular-arvelia]
+    paths: ['scripts/p712-*','.github/workflows/highfly-p712-modular.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: highfly-p555-pages
+  cancel-in-progress: false
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fast isolated module tests
+        run: |
+          for f in scripts/p712-*.js scripts/p712-*.mjs; do node --check "$f"; done
+          node scripts/p712-unit.mjs
+          node scripts/p711-plan-qa.mjs
+      - name: Restore exact precompiled R4; no Unsung rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15676340980/zip" > approved.zip
+          echo '5d9bd05edb11b532bf1d8f41eecc44d0f7b202160866369fdf0eb5c9e0371653  approved.zip' | sha256sum -c -
+          unzip -q approved.zip -d approved
+          mkdir site
+          tar -xf approved/artifact.tar -C site
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,shutil
+          root=Path('site');b=root/'preview-p55'
+          digest=lambda p:hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
+          old={p:digest(p) for p in root.rglob('*') if p.is_file()}
+          s=(b/'play-p710.html').read_text()
+          assert s.count('p710-one-world.js')==1 and s.count('p710-storage.js')==1
+          s=s.replace('p710-one-world.js','p712-entry.js').replace('p710-storage.js','p712-storage.js')
+          assert not (b/'play-p712.html').exists()
+          (b/'play-p712.html').write_text(s)
+          for n in ['entry.js','storage.js','native-kit.js','builders.js','region-manager.mjs','arvelia-plaza.js','monolith.js']:
+            shutil.copyfile('scripts/p712-'+n,b/('highfly/p712-'+n))
+          for n in ['registry.mjs','masterplan.mjs']:
+            shutil.copyfile('scripts/p711-'+n,b/('highfly/p711-'+n))
+          assert all(p.exists() and digest(p)==h for p,h in old.items())
+          print('UNCHANGED BASE',len(old),'files')
+          PY
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Native same-world lazy-loading smoke test
+        run: |
+          set -euo pipefail
+          mkdir -p evidence test-site
+          ln -s "$PWD/site" test-site/HIGHFLY-FREE-FOUNDATION
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory test-site >evidence/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/play-p712.html -o /tmp/p712
+          node scripts/p712-browser-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-p712-evidence
+          path: evidence/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: highfly-p712-pages
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: highfly-p712-pages
+      - name: Verify new alias and protected R4
+        run: |
+          set -euo pipefail
+          base=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION
+          for p in preview-p55/play-p712.html preview-p55/highfly/p712-entry.js preview-p55/highfly/p712-arvelia-plaza.js preview-p55/play-p710.html preview-p55/play-p704.html preview-p55/play-p704-inspect.html; do
+            curl -fsSL --retry 12 --retry-delay 5 "$base/$p?v=$GITHUB_RUN_ID" -o /tmp/p712-live
+            cmp /tmp/p712-live "site/$p"
+          done
