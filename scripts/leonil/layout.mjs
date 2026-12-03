@@ -1,6 +1,6 @@
 // Real terrain, native structure boxes and tree trunks are authoritative.
 export function layout(g,site,blueprints){
- const H=(x,z)=>g.terrain.heightAt(x,z),trees=globalThis.__forest?.trees??[],native=g.arch.group.children.map(m=>m.geometry?.boundingBox).filter(Boolean);
+ const H=(x,z)=>g.terrain.heightAt(x,z),trees=(globalThis.__forest?.trees??[]).filter(t=>Math.abs(t.x-site.x)<215&&Math.abs(t.z-site.z)<215),native=g.arch.group.children.map(m=>m.geometry?.boundingBox).filter(Boolean);
  const blocked=(x,z,w,d)=>native.some(b=>x+w/2>b.min.x&&x-w/2<b.max.x&&z+d/2>b.min.z&&z-d/2<b.max.z)||trees.some(t=>Math.abs(t.x-x)<w/2+2&&Math.abs(t.z-z)<d/2+2);
  const survey=(x,z,w,d)=>{let lo=Infinity,hi=-Infinity;for(let i=0;i<=6;i++)for(let j=0;j<=6;j++){let y=H(x-w/2+w*i/6,z-d/2+d*j/6);lo=Math.min(lo,y);hi=Math.max(hi,y)}return {lo,hi}};
  const {x:cx,z:cz}=site;
@@ -13,7 +13,7 @@ export function layout(g,site,blueprints){
     if(Math.abs(o.dx)<38+w/2+7&&Math.abs(o.dz)<38+d/2+7||Math.abs(o.dx)<w/2+6||Math.abs(o.dz)<d/2+6)continue;
     if(Math.abs(o.dx)+w/2>185||Math.abs(o.dz)+d/2>185||plots.some(q=>Math.abs(q.x-o.x)<(q.w+w)/2+4&&Math.abs(q.z-o.z)<(q.d+d)/2+4)||blocked(o.x,o.z,w,d))continue;
     const s=survey(o.x,o.z,w,d);if(s.lo<1.4||s.hi-s.lo>3.5)continue;
-    const X=o.x-Math.sin(yaw)*(b.front+4),Z=o.z-Math.cos(yaw)*(b.front+4),end=H(X,Z)+.08,y=s.hi+.12;
+    const X=o.x-Math.sin(yaw)*(b.front+5.5),Z=o.z-Math.cos(yaw)*(b.front+5.5),end=H(X,Z)+.08,y=s.hi+.12;
     if(end<1.4||y-end>3.9||end>y+.2||blocked(X,Z,4,4))continue;
     const approach=[];const len=5.5,n=Math.max(1,Math.ceil(Math.max(0,y-end)/.17));if(len/n<.30)continue;let safe=true;
     for(let i=0;i<n;i++){const a=b.front+(i+.5)*len/n,xx=o.x-Math.sin(yaw)*a,zz=o.z-Math.cos(yaw)*a,yy=y+(end-y)*i/n;if(H(xx,zz)>yy+.10){safe=false;break}approach.push({x:xx,z:zz,y:yy,run:len/n})}

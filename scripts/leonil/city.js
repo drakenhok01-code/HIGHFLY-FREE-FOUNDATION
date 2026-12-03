@@ -72,7 +72,7 @@ export async function install(g){
   else for(const a of P.approach){const ground=Math.min(a.y-.12,g.terrain.heightAt(a.x,a.z)-.12);plat.box(a.x,ground,a.z,Math.abs(Math.sin(P.yaw))>.5?a.run+.02:3.6,a.y-ground,Math.abs(Math.sin(P.yaw))>.5?3.6:a.run+.02,1)}
   const pg=plat.geo(),pm=new K.Mesh(pg,mat);root.add(pm);
   const rec={id:BP.id,zone:BP.zone,site:P,baked,pg,pm,coll:null,baseColl:null,doors:[],triangles:baked.triangles,semanticZones:recipe.zones.length,source:'R25',doorCount:recipe.doors.length};
-  for(const l of baked.lights)lamps.push(l);
+  for(const l of baked.lights)lamps.push(l);recipe.scene.updateMatrixWorld(true);for(const l of recipe.scene.children.filter(o=>o.isLight)){const p=new T.Vector3().setFromMatrixPosition(l.matrixWorld).applyMatrix4(transform);lamps.push([p.x,p.y,p.z])}
   // Reuse the R25 ornamental door geometry, preserving hinges.
   const holder=new T.Group(),ctl=doorBuild(holder,null,null,recipe.doors);
   holder.updateMatrixWorld(true);

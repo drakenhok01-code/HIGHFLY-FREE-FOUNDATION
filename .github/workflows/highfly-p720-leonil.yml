@@ -1,0 +1,126 @@
+name: P720 LEONIL native procedural city
+on:
+  push:
+    branches: [experiment/p720-leonil-world]
+    paths: ['scripts/leonil/**','scripts/p720-*','.github/workflows/highfly-p720-leonil.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: highfly-p555-pages
+  cancel-in-progress: false
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check recovered builders and native adapter syntax
+        run: |
+          set -euo pipefail
+          find scripts/leonil -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+          for f in scripts/p720-*; do node --check "$f"; done
+          node scripts/p712-unit.mjs
+          node scripts/p711-plan-qa.mjs
+      - name: Restore exact approved P712 package; no engine rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15717827761/zip" > approved.zip
+          echo 'f13c742f16adc4e83d38912bfcb3a3e6cb502dc842dbc6aafd456b40f6d9d743  approved.zip' | sha256sum -c -
+          unzip -q approved.zip -d approved
+          mkdir site
+          tar -xf approved/artifact.tar -C site
+          npm install --no-save --no-audit --no-fund playwright@1.56.1 three@0.187.0
+          npx playwright install --with-deps chromium
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,shutil
+          root=Path('site');b=root/'preview-p55';h=b/'highfly'
+          digest=lambda p:hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
+          old={p:digest(p) for p in root.rglob('*') if p.is_file()}
+          s=(b/'play-p712.html').read_text()
+          assert s.count('p712-entry.js')==1 and s.count('p712-storage.js')==1
+          (b/'play-p720.html').write_text(s.replace('p712-entry.js','p720-entry.js').replace('p712-storage.js','p720-storage.js'))
+          for n in ['entry.js','storage.js']:
+            shutil.copyfile('scripts/p720-'+n,h/('p720-'+n))
+          shutil.copytree('scripts/leonil',h/'leonil')
+          vendor=h/'leonil/vendor'
+          vendor.mkdir()
+          for p in Path('node_modules/three/build').glob('three*.js'):
+            shutil.copyfile(p,vendor/p.name)
+          shutil.copyfile('node_modules/three/LICENSE',vendor/'THREE-LICENSE.txt')
+          for p in (h/'leonil').rglob('*.js'):
+            if vendor in p.parents:continue
+            target='../vendor/three.module.js' if p.parent.name=='r25' else './vendor/three.module.js'
+            s=p.read_text().replace("from 'three'","from '"+target+"'").replace('from "three"','from "'+target+'"')
+            p.write_text(s)
+          assert all(p.exists() and digest(p)==v for p,v in old.items())
+          print('UNCHANGED APPROVED BASE',len(old),'files')
+          PY
+      - name: Test real Unsung native city, geometry, roads, doors and evidence
+        run: |
+          set -euo pipefail
+          mkdir -p evidence test-site
+          ln -s "$PWD/site" test-site/HIGHFLY-FREE-FOUNDATION
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory test-site >evidence/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/play-p720.html -o /tmp/p720
+          node scripts/p720-browser-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: highfly-p720-evidence
+          path: evidence/
+      - name: Record protected and new entry checksums
+        run: |
+          (cd site && sha256sum preview-p55/play-p720.html preview-p55/highfly/p720-entry.js preview-p55/highfly/leonil/city.js preview-p55/play-p712.html preview-p55/play-p710.html preview-p55/play-p704.html) > approved-checksums.txt
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages
+          path: site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p720-checksums
+          path: approved-checksums.txt
+  publish:
+    needs: integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Wait for indexed artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 30); do
+            found=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length' || true)
+            if [ "$found" = 1 ]; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/deploy-pages@v4
+        id: deployment
+      - uses: actions/download-artifact@v4
+        with:
+          name: p720-checksums
+      - name: Verify published bytes
+        run: |
+          set -euo pipefail
+          base=https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION
+          while read -r hash path; do
+            curl -fsSL --retry 12 --retry-delay 5 "$base/$path?v=$GITHUB_RUN_ID" -o /tmp/p720-live
+            echo "$hash  /tmp/p720-live" | sha256sum -c -
+          done < approved-checksums.txt
