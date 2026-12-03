@@ -1,6 +1,6 @@
 // LEONIL: original procedural builders, native render + physics, no external models.
 import * as T from 'three';
-import {create as guildBuild} from './r25/guild-engine.js';
+import {create as guildBuild} from './gothic-guild.js';
 import {create as tradeBuild} from './r25/trade-engine.js';
 import {create as worldBuild} from './r25/world-engine.js';
 import {doors as doorBuild} from './r25/doors.js';
@@ -60,7 +60,7 @@ export async function install(g){
  const guild=build('guild-b','central');
  const plan=layout(g,s,blueprints);
  const records=[],allDoors=[],roadBuilder=new K.B(),foundation=new K.B(),roads=[];
- const siteForGuild={id:'guild-b',x,z:z-8,y:y+1.62,yaw:Math.PI,lo:y,w:guild.w+6,d:guild.d+6,approach:[]};
+ const siteForGuild={id:'guild-b',x,z:z-8,y:y+.72,yaw:Math.PI,lo:y,w:guild.w+6,d:guild.d+6,approach:[]};
  function matrixFor(P){return new T.Matrix4().makeTranslation(P.x,P.y,P.z).multiply(new T.Matrix4().makeRotationY(P.yaw))}
  function make(P,BP){
   const recipe=BP.recipe,transform=matrixFor(P),baked=F.bake(recipe.root,transform);
@@ -68,10 +68,10 @@ export async function install(g){
   const box=BP.bounds;const w=Math.abs(Math.sin(P.yaw))>.5?BP.d:BP.w,d=Math.abs(Math.sin(P.yaw))>.5?BP.w:BP.d;
   const plat=new K.B();plat.box(P.x,P.lo-.18,P.z,w+.25,P.y-P.lo+.13,d+.25,1);
   // Walkable foundation, individually adapted stair treads instead of a second terrain.
-  if(P.id==='guild-b'){const n=9,len=7.2;for(let i=0;i<n;i++){const a=BP.front+(i+.5)*len/n,h=P.y-(i+1)*(P.y-y)/n;plat.box(P.x,y-.10,P.z+a,5.8,h-y+.10,len/n+.02,1)}}
+  if(P.id==='guild-b'){const n=4,len=3.2;for(let i=0;i<n;i++){const a=21+(i+.5)*len/n,h=P.y-(i+1)*(P.y-y)/n;plat.box(P.x,y-.10,P.z+a,5.8,h-y+.10,len/n+.02,1)}}
   else for(const a of P.approach){const ground=Math.min(a.y-.12,g.terrain.heightAt(a.x,a.z)-.12);plat.box(a.x,ground,a.z,Math.abs(Math.sin(P.yaw))>.5?a.run+.02:3.6,a.y-ground,Math.abs(Math.sin(P.yaw))>.5?3.6:a.run+.02,1)}
   const pg=plat.geo(),pm=new K.Mesh(pg,mat);root.add(pm);
-  const rec={id:BP.id,zone:BP.zone,site:P,baked,pg,pm,coll:null,baseColl:null,doors:[],triangles:baked.triangles,semanticZones:recipe.zones.length,source:'R25',doorCount:recipe.doors.length};
+  const rec={id:BP.id,zone:BP.zone,site:P,baked,pg,pm,coll:null,baseColl:null,doors:[],triangles:baked.triangles,semanticZones:recipe.zones.length,source:BP.id==='guild-b'?'LEONIL Gothic':'R25',doorCount:recipe.doors.length};
   for(const l of baked.lights)lamps.push(l);recipe.scene.updateMatrixWorld(true);for(const l of recipe.scene.children.filter(o=>o.isLight)){const p=new T.Vector3().setFromMatrixPosition(l.matrixWorld).applyMatrix4(transform);lamps.push([p.x,p.y,p.z])}
   // Reuse the R25 ornamental door geometry, preserving hinges.
   const holder=new T.Group(),ctl=doorBuild(holder,null,null,recipe.doors);
