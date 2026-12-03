@@ -1,0 +1,73 @@
+name: HIGHFLY MEDIEVAL WORLD R01 - original ValleyTown candidate
+on:
+  push:
+    branches: [experiment/medieval-world-r01]
+    paths: ['scripts/mvk-r01-*','.github/workflows/highfly-mvk-r01.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact-source-and-conversion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser and native-compatible mesh tools
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.56.1 three@0.187.0 three-mesh-bvh@0.9.18 esbuild@0.25.12
+          npx playwright install --with-deps chromium
+      - name: Acquire author free download and verify user ZIP digest
+        run: node scripts/mvk-r01-download.mjs
+      - name: Freeze exact original CC0 source
+        uses: actions/upload-artifact@v4
+        with:
+          name: mvk-original-030
+          path: MedievalVillageKit_Godot_0.3.0.zip
+          retention-days: 90
+          compression-level: 0
+      - name: Restore exact P714 package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15776377601/zip" > approved.zip
+          echo '93ad71c8bd4e20e39b4937888e2d4408d2204e49b88911cec67969325de6f35a  approved.zip' | sha256sum -c -
+          unzip -q approved.zip -d approved
+          mkdir site
+          tar -xf approved/artifact.tar -C site
+      - name: Convert exact original placements and build native scene adapter
+        run: |
+          set -euo pipefail
+          python3 scripts/mvk-r01-convert.py MedievalVillageKit_Godot_0.3.0.zip site/preview-p55/highfly/mvk-r01
+          node --check scripts/mvk-r01-entry.mjs
+          npx esbuild scripts/mvk-r01-entry.mjs --bundle --format=esm --platform=browser --minify --outfile=site/preview-p55/highfly/mvk-r01-entry.js
+          python3 scripts/mvk-r01-package.py
+          mkdir -p evidence
+          cp site/preview-p55/highfly/mvk-r01/audit.json evidence/
+      - name: Native scene browser evidence (software GPU, not S23 Ultra)
+        run: |
+          set -euo pipefail
+          mkdir -p test-site
+          ln -s "$PWD/site" test-site/HIGHFLY-FREE-FOUNDATION
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory test-site >evidence/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/play-mvk-r01.html -o /tmp/mvk
+          node scripts/mvk-r01-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mvk-r01-evidence
+          path: evidence/
+          if-no-files-found: warn
+      - name: Store candidate without touching live Pages or Vercel
+        uses: actions/upload-artifact@v4
+        with:
+          name: mvk-r01-tested-candidate
+          path: site
+          retention-days: 7
+          compression-level: 1
