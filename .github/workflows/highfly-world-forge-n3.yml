@@ -1,4 +1,4 @@
-name: WORLD FORGE N3 R2 — exact Kiln source architecture
+name: WORLD FORGE N3 R3 — level guild entrance and native parity
 on:
   push:
     branches: [experiment/world-forge-n3]

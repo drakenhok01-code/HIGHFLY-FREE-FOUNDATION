@@ -60,7 +60,7 @@ export async function install(g){
  const guild=await build('guild-b','central');
  const plan=layout(g,s,blueprints);
  const records=[],allDoors=[],roadBuilder=new K.B(),foundation=new K.B(),roads=[];
- const siteForGuild={id:'guild-b',x,z:z-5,y:y+.54,yaw:Math.PI,lo:y,w:guild.w+6,d:guild.d+6,approach:[]};
+ const siteForGuild={id:'guild-b',x,z:z-5,y:y+.06,yaw:Math.PI,lo:y,w:guild.w+6,d:guild.d+6,approach:[]};
  function matrixFor(P){return new T.Matrix4().makeTranslation(P.x,P.y,P.z).multiply(new T.Matrix4().makeRotationY(P.yaw))}
  function make(P,BP){
   const recipe=BP.recipe,transform=matrixFor(P),baked=F.bake(recipe.root,transform);
@@ -68,7 +68,7 @@ export async function install(g){
   const box=BP.bounds;const w=Math.abs(Math.sin(P.yaw))>.5?BP.d:BP.w,d=Math.abs(Math.sin(P.yaw))>.5?BP.w:BP.d;
   const plat=new K.B();plat.box(P.x,P.lo-.18,P.z,w+.25,P.y-P.lo+.13,d+.25,1);
   // Walkable foundation, individually adapted stair treads instead of a second terrain.
-  if(P.id==='guild-b'){const n=3,len=3.0;for(let i=0;i<n;i++){const a=BP.front+(i+.5)*len/n,h=P.y-(i+1)*(P.y-y)/n;plat.box(P.x,y-.10,P.z+a,5.8,h-y+.10,len/n+.02,1)}}
+  if(P.id==='guild-b'){/* Already on the elevated native plaza; no second raised terrace or stair overlap. */}
   else for(const a of P.approach){const ground=Math.min(a.y-.12,g.terrain.heightAt(a.x,a.z)-.12);plat.box(a.x,ground,a.z,Math.abs(Math.sin(P.yaw))>.5?a.run+.02:3.6,a.y-ground,Math.abs(Math.sin(P.yaw))>.5?3.6:a.run+.02,1)}
   const pg=plat.geo(),pm=new K.Mesh(pg,mat);root.add(pm);
   const rec={id:BP.id,zone:BP.zone,site:P,baked,pg,pm,coll:null,baseColl:null,doors:[],triangles:baked.triangles,semanticZones:recipe.zones.length,source:recipe.source,doorCount:recipe.doors.length};
@@ -103,7 +103,7 @@ export async function install(g){
  }
  function stream(X,Z){const dist=Math.hypot(X-x,Z-z);root.visible=dist<1100;
   if(dist<130&&!civic)civic=add(gm);else if(dist>210&&civic){drop(civic);civic=null}
-  for(const R of records){const d=Math.hypot(X-R.site.x,Z-R.site.z),vis=d<480&&root.visible;R.baked.group.visible=R.pm.visible=vis;if(R.baked.meshes.inside)R.baked.meshes.inside.visible=d<90;if(R.baked.meshes.fire)R.baked.meshes.fire.visible=d<70;
+  for(const R of records){const d=Math.hypot(X-R.site.x,Z-R.site.z),vis=d<480&&root.visible;R.baked.group.visible=R.pm.visible=vis;const near=Math.hypot(Math.max(0,Math.abs(X-R.site.x)-R.site.w/2),Math.max(0,Math.abs(Z-R.site.z)-R.site.d/2));if(R.baked.meshes.inside)R.baked.meshes.inside.visible=vis&&near<22;if(R.baked.meshes.fire)R.baked.meshes.fire.visible=vis&&near<15;
    for(const D of R.doors)for(const l of D.leaves)l.group.visible=vis;
    if(d<52&&!R.coll){R.coll=add(R.baked.collider);R.baseColl=add(R.pg);loads++}else if(d>84&&R.coll){drop(R.coll);drop(R.baseColl);R.coll=R.baseColl=null;unloads++}
    for(const D of R.doors)updateDoor(D,0)
@@ -120,10 +120,10 @@ export async function install(g){
   for(const a of [0,Math.PI/2,Math.PI,Math.PI*1.5])if(W.raycast(new V(X,Y+1,Z),new V(Math.cos(a),0,Math.sin(a)),1.5)<1.45)return false;
   p.pos.set(X,Y+.025,Z);p.vel.set(0,0,0);p.yaw=Math.PI;p.viewY=p._viewY1=p.pos.y;p.fallStart=p.pos.y;p.airTime=0;p.speed=0;p.coyote=p.jumpBuffer=p.dodgeBuffer=0;p.grounded=true;p.lastSafe.copy(p.pos);p.setState('move');g.rig.snap(p);lastTravel=p.pos.toArray();return true
  }
- const state=()=>({site:s,plan:plan.candidates,missing:plan.missing,failed,roads,records:records.map(r=>({id:r.id,zone:r.zone,site:r.site,triangles:r.triangles,source:r.source,semanticZones:r.semanticZones,doorCount:r.doorCount})),triangles:records.reduce((a,r)=>a+r.triangles,0),lamps:lamps.length,doors:allDoors.length,loads,unloads,lastTravel,root:root.parent===pipe.scene,sceneSame:initial.scene===pipe.scene,rendererSame:initial.renderer===pipe.renderer,playerSame:initial.player===g.player,worldSame:initial.world===W,terrainSame:initial.terrain===g.terrain,crest:'original not yet transferred',cultures:'Aetheria; exact pinned Kiln source geometry + native interiors'});
- function audit(){if(!new URLSearchParams(location.search).has('hfqa'))throw Error('QA only');const floors=[];W.stream(x,z,8);for(const X of [-14,0,14])for(const Z of [22,28,33])floors.push({expected:y,actual:W.floorBelow(x+X,y+.6,z+Z,1.2)});
+ const state=()=>({site:s,plan:plan.candidates,missing:plan.missing,failed,roads,records:records.map(r=>({id:r.id,zone:r.zone,site:r.site,triangles:r.triangles,source:r.source,semanticZones:r.semanticZones,doorCount:r.doorCount})),triangles:records.reduce((a,r)=>a+r.triangles,0),visibleBuildingTriangles:records.reduce((a,r)=>a+(r.baked.group.visible?Object.values(r.baked.meshes).reduce((n,m)=>n+(m.visible?(m.geometry.index?.count??0)/3:0),0):0),0),lamps:lamps.length,doors:allDoors.length,loads,unloads,lastTravel,root:root.parent===pipe.scene,sceneSame:initial.scene===pipe.scene,rendererSame:initial.renderer===pipe.renderer,playerSame:initial.player===g.player,worldSame:initial.world===W,terrainSame:initial.terrain===g.terrain,crest:'original not yet transferred',cultures:'Aetheria; exact pinned Kiln source geometry + native interiors'});
+ function audit(){if(!new URLSearchParams(location.search).has('hfqa'))throw Error('QA only');const floors=[];W.stream(x,z,8);for(const X of [-14,0,14])for(const Z of [22,28,33])floors.push({x:x+X,z:z+Z,expected:y,actual:W.floorBelow(x+X,y+.6,z+Z,1.2)});
   const D=main.doors[0];const V=g.player.pos.constructor,origin=new V(D.center.x,D.center.y+1.1,D.center.z+1.2),dir=new V(0,0,-1);let closed=W.raycast(origin,dir,2.1);D.target=1;updateDoor(D,.5);let opened=W.raycast(origin,dir,2.1);D.target=0;updateDoor(D,.5);
-  W.stream(x+1500,z,8);const far=records.every(r=>!r.coll);W.stream(g.player.pos.x,g.player.pos.z,8);return {floors,closed,opened,far}
+  W.stream(x+1500,z,8);const far=records.every(r=>!r.coll);W.stream(g.player.pos.x,g.player.pos.z,8);return {floors,closed,opened,far,entry:{x:D.center.x,z:D.center.z,expected:main.site.y,actual:W.floorBelow(D.center.x,main.site.y+.7,D.center.z+1.2,1.2)}}
  }
  const api={state,audit,travel};window.__hf720City=api;stream(g.player.pos.x,g.player.pos.z);console.info('HF720_CITY '+JSON.stringify(state()));return api
 }
