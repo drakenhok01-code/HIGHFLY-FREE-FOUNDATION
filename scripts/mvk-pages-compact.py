@@ -68,6 +68,69 @@ for d in dirs:
  # Avoid dropping a directory with a literal runtime reference; preserve whole directory.
  if any(marker in alltext.get(p,b'') for p in active):
   protected.update(p for p in d.rglob('*') if p.is_file())
+# Second pass: user explicitly authorized retiring inactive regional resources.
+# P650/P715 native-only runtime has no region loader. P712 is the only retained
+# historical overlay and uses native procedural architecture, not Guildhall islands.
+# Old dimensional floor directories are unreachable in the native-only versions.
+# Retire only explicitly named historical families, never generic highfly assets.
+historical=re.compile(r'^(?:regions(?:-p\d+)?|living-p(?:570|580|581)|p564-p575|(?:p59[0-9]|p6[0-4][0-9])(?:[-_].+)?|guildhall(?:[-_].+)?|athenaion(?:[-_].+)?|monolith(?:[-_].+)?)
+assert not any(p in retire for p in keep)
+assert not any('mvk-r02' in p.parts or p.name.startswith('mvk-r02-') for p in retire)
+# Replace only obsolete launchers with a clearly labeled archive link; do not silently
+# redirect an old version as though it were still playable.
+archive_url='https://github.com/drakenhok01-code/HIGHFLY-FREE-FOUNDATION/actions/runs/47217760619/artifacts/15780228136'
+def launcher(title,old=False):
+ return ('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{background:#17152b;color:#ffe2ac;font:18px system-ui;padding:24px;max-width:700px;margin:auto}a{color:#e3c4ff;display:block;margin:18px 0}</style><h1>'+title+'</h1>'+('<p>Esta versión histórica ya no está publicada. Su código y archivos permanecen respaldados.</p>' if old else '<p>Elegí una versión jugable.</p>')+'<a href="/HIGHFLY-FREE-FOUNDATION/preview-p55/play-p715.html">P7.1.5 · Unsung estable sin pueblo</a><a href="/HIGHFLY-FREE-FOUNDATION/preview-p55/play-mvk-r02.html">Medieval World R02 · ValleyTown original</a><a href="'+archive_url+'">Respaldo completo histórico P7.1.5</a></html>')
+records=[]
+for p in sorted(retire):
+ n,h=before[p];records.append({'path':rel(p),'bytes':n,'sha256':h,'action':'archive-notice' if p.suffix=='.html' else 'unpublish'})
+ if p.suffix=='.html' and (p.parent==b or p.name=='index.html'):
+  p.write_text(launcher('HIGHFLY · Versión archivada',True),encoding='utf8')
+ else:p.unlink()
+# Root launcher is not a stable game entry; point to the two verified versions.
+idx=root/'index.html'
+if idx in before:
+ n,h=before[idx];records.append({'path':'index.html','bytes':n,'sha256':h,'action':'update-launcher'})
+idx.write_text(launcher('HIGHFLY PHOENIX REBORN'),encoding='utf8')
+allowed={r['path'] for r in records}
+for p,(n,h) in before.items():
+ if rel(p) not in allowed:assert p.is_file() and digest(p)==h,rel(p)
+after=size()
+report={'sourceCandidateArtifact':15782205050,'stableBackupArtifact':15780228136,'beforeBytes':sum(n for n,h in before.values()),'afterBytes':after,'reclaimedBytes':sum(n for n,h in before.values())-after,'protectedEntries':[rel(p) for p in keep],'activeDependencies':[rel(p) for p in sorted(active)],'retired':records,'inputDirectories':dict(summary)}
+(e/'pages-retirement.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+print('MVK_PAGES_RETIRE',json.dumps({k:v for k,v in report.items() if k not in ('retired','inputDirectories','activeDependencies')}),'retired',len(records),flush=True)
+assert after<980000000, 'Publication still exceeds safe Pages quota; no deployment'
+paths=keep+[b/'highfly/mvk-r02-entry.js',b/'highfly/mvk-r02/catalog.json',b/'highfly/mvk-r02/layouts/VK_ValleyTown.json',b/'highfly/p715-quest.js']
+(e/'pages-checksums.txt').write_text(''.join(f'{digest(p)}  {rel(p)}\n' for p in paths))
+,re.I)
+hf=b/'highfly'
+sub=collections.Counter()
+for p,(n,h) in before.items():
+ if p.is_relative_to(hf):
+  sub[p.relative_to(hf).parts[0]]+=n
+print('MVK_HIGHFLY_DIRS',json.dumps(sub.most_common(100)),flush=True)
+# Obsolete floors were protected in R1 by references in old bundled source strings.
+# Only keep actual reachable files and current shared asset references. Retained
+# HTML points to the same native-only P650 core; no gate or portal modules execute.
+# Keep explicitly referenced files rather than entire retired floor directories.
+for d in dirs:
+ if d.parent==b and re.fullmatch(r'floor\d+[-_].+',d.name):
+  for p in d.rglob('*'):
+   if p.is_file() and p not in active:
+    protected.discard(p)
+# Shared targets of surviving manifests remain protected regardless of family.
+for m in root.rglob('shared-assets.json'):
+ if m in retire:continue
+ for v in json.loads(m.read_text()).get('files',[]):
+  if v.get('target'):protected.add((m.parent/v['target']).resolve())
+# Explicitly exclude shared/current active file references and all current kit data.
+for d in hf.iterdir():
+ if not d.is_dir() or not historical.fullmatch(d.name):continue
+ candidates={p for p in d.rglob('*') if p.is_file()}
+ # The native-only core contains dormant historical path strings. Exact reachable
+ # executable dependencies remain protected, as do shared manifest targets.
+ retire.update(candidates)
+ print('MVK_ARCHIVE_FAMILY',d.name,sum(before[p][0] for p in candidates-protected),flush=True)
 retire-=protected
 assert not any(p in retire for p in keep)
 assert not any('mvk-r02' in p.parts or p.name.startswith('mvk-r02-') for p in retire)
