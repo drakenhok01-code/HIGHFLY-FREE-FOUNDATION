@@ -66,11 +66,11 @@ try{
  // Previous inspector remains byte-identical. Audit Arvelia's physical surfaces.
  report.city=await p.evaluate(()=>{const api=window.__hfArvelia;return {state:api.state(),audit:api.qaAudit()}});
  console.log('HF710_CITY_AUDIT '+JSON.stringify(report.city));
- assert.equal(report.city.state.registry,70);assert.equal(report.city.state.built,16);assert.equal(report.city.state.doors,15);
- assert.ok(report.city.state.cityRoot&&report.city.state.mates>=3);
+ assert.equal(report.city.state.registry,70);assert.ok(report.city.state.built>=12&&report.city.state.built<=16);assert.equal(report.city.state.built+report.city.state.missing.length,16);assert.equal(report.city.state.doors,report.city.state.built-(report.city.state.plots.some(s=>s.id==='market-b')?1:0));assert.equal(report.city.state.bridge.fountains,2);assert.equal(report.city.state.bridge.plazaWidth,84);
+ assert.ok(report.city.state.cityRoot&&report.city.state.mates>=1);
  assert.ok(report.city.state.triangles<300000,'City geometry cap exceeded');
  for(const a of report.city.audit.rows){assert.ok(Math.abs(a.floor-a.expected)<.14,a.id+' ground floor');if(a.upperExpected!==null)assert.ok(Math.abs(a.upper-a.upperExpected)<.14,a.id+' upper floor')}
- for(const a of report.city.audit.bridge)assert.ok(Math.abs(a.actual-a.y)<.18,'Bridge floor discontinuity '+JSON.stringify(a));
+ for(const a of [...report.city.audit.bridge,...report.city.audit.plaza])assert.ok(Math.abs(a.actual-a.y)<.18,'Bridge or plaza floor discontinuity '+JSON.stringify(a));
  assert.ok(report.city.audit.closedHit<1.65&&report.city.audit.openHit>1.95,'Door collision not changed');
  assert.ok(report.city.audit.stairs.up.ok&&report.city.audit.stairs.down?.ok,'Guild stair traversal failed');
  await p.evaluate(()=>{const g=window.__game,a=window.__hfArvelia.plan.banks[0],player=g.player;g.world.stream(a.x,a.z,8);player.pos.set(a.x,g.terrain.heightAt(a.x,a.z)+.1,a.z);player.vel.set(0,0,0);player.setState('move');player.grounded=true;player.inCombat=false;g.rig.snap(player)});

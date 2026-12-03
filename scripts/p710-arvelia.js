@@ -10,35 +10,101 @@ const SPEC=[
  ['bakery-b',20,16,1],['barracks-b',30,22,2],['townhouse-b',16,13,2],['house-porch-b',16,14,1]]
 ];
 const TAU=Math.PI*2;
+function deckAt(b,z){
+ if(Math.abs(z-b.mid)<=40)return b.level;
+ if(z<b.mid-40)return b.Y0+(b.level-b.Y0)*Math.max(0,Math.min(1,(z-b.a)/(b.mid-40-b.a)));
+ return b.Y1+(b.level-b.Y1)*Math.max(0,Math.min(1,(b.b-z)/(b.b-b.mid-40)))
+}
+function halfAt(b,z){return 12+30*Math.max(0,Math.min(1,(65-Math.abs(z-b.mid))/25))}
 function choose(g){
  const H=(x,z)=>g.terrain.heightAt(x,z),orig=g.arch.group.children.map(m=>m.geometry?.boundingBox).filter(Boolean);
- const treeSource=window.__forest?.trees;const trees=(Array.isArray(treeSource)?treeSource:[]).filter(t=>Number.isFinite(t.x)&&Number.isFinite(t.z));
+ const treeSource=window.__forest?.trees,trees=(Array.isArray(treeSource)?treeSource:[]).filter(t=>Number.isFinite(t.x)&&Number.isFinite(t.z)&&t.x>=650&&t.x<=2400&&Math.abs(t.z)<730);
  const blocked=(x,z,w,d)=>orig.some(b=>x+w/2+1>b.min.x&&x-w/2-1<b.max.x&&z+d/2+1>b.min.z&&z-d/2-1<b.max.z);
- function survey(x,z,w,d){let lo=Infinity,hi=-Infinity;for(let i=0;i<=6;i++)for(let j=0;j<=6;j++){const h=H(x-w/2+i*w/6,z-d/2+j*d/6);lo=Math.min(lo,h);hi=Math.max(hi,h)}return {lo,hi,relief:hi-lo}}
- let best=null;
- for(const [cx,zn,zs] of [[1075,-320,360],[1050,-320,360],[1025,-320,360],[1100,-320,360],[1125,-420,360],[1475,-320,360],[1500,-320,360],[1775,-322,358],[1800,-322,358],[1150,-420,360],[1000,-320,340]]){
-  const banks=[{x:cx,z:zn,side:-1},{x:cx,z:zs,side:1}],plots=[];let score=0,valid=true;
-  for(let bi=0;bi<2&&valid;bi++){const k=banks[bi],land=survey(k.x,k.z,190,150);if(land.lo<1.2||land.hi>58||land.relief>14){valid=false;break}k.land=land;
-   for(let n=0;n<8;n++){const [id,w,d,floors]=SPEC[bi][n],row=Math.floor(n/4),X=k.x+(n%4-1.5)*44,Z=k.z+(row?34:-34),facing=row?-1:1;let p=null;
-    for(const dx of [0,-4,4,-8,8])for(const dz of [0,-3,3,-6,6]){const x=X+dx,z=Z+dz,a=survey(x,z,w+.8,d+.8);
-     if(a.lo<1.2||a.hi>58||a.relief>2.7||blocked(x,z,w,d))continue;
-     if(plots.some(v=>Math.abs(v.x-x)<(w+v.w)/2+4&&Math.abs(v.z-z)<(d+v.d)/2+4))continue;
-     const hits=trees.filter(t=>Math.abs(t.x-x)<w/2+1&&Math.abs(t.z-z)<d/2+1).length;
-     if(hits)continue;
-     const v=a.relief*2+Math.hypot(dx,dz)*.1;if(!p||v<p.score)p={id,w,d,floors,x,z,facing,bank:bi,y:a.hi+.12,lo:a.lo,relief:a.relief,score:v,label:CATALOG.find(e=>e.id===id).label};
-    }if(!p){valid=false;break}plots.push(p);score+=p.score
-   }
-  }
-  if(!valid)continue;
-  const a=zn+72,b=zs-72,Y0=H(cx,a)+.22,Y1=H(cx,b)+.22,deck=z=>Y0+(Y1-Y0)*(z-a)/(b-a)+Math.sin(Math.PI*(z-a)/(b-a))*3.5;
-  if(Math.min(Y0,Y1)<1.2||H(cx,(zn+zs)/2)>0)continue;
-  let wet=0,clash=false;for(let z=a+8;z<b-8;z+=4){if(H(cx,z)<0)wet++;if(H(cx,z)>deck(z)-.10||blocked(cx,z,10,4))clash=true}
-  if(clash||wet<30)continue;
-  score+=Math.hypot(cx+519,(zn+zs)/2+70)*.006;
-  if(!best||score<best.score)best={cx,banks,plots,bridge:{x:cx,a,b,Y0,Y1},score,treesInspected:trees.length};
+ const reject={land:0,native:0,tree:0,wet:0,relief:0,stairs:0,bridge:0,bridgeNative:0,bridgeTrees:0,bridgeSlope:0,bridgeWet:0};
+ const stats={testedBanks:0,validBanks:0,testedPairs:0,packedBanks:0,trees:trees.length,failedTypes:{}};
+ function survey(x,z,w,d,n=6){let lo=Infinity,hi=-Infinity;for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){const h=H(x-w/2+i*w/n,z-d/2+j*d/n);lo=Math.min(lo,h);hi=Math.max(hi,h)}return {lo,hi,relief:hi-lo}}
+ const banks=[];
+ for(let x=900;x<=2200;x+=25)for(const side of [-1,1])for(let r=300;r<=570;r+=30){
+  const z=side*r+(side>0?20:0),land=survey(x,z,200,144);stats.testedBanks++;
+  if(!Number.isFinite(land.lo)||land.lo<1.2||land.hi>58||land.relief>16){reject.land++;continue}
+  const local=trees.filter(t=>Math.abs(t.x-x)<106&&Math.abs(t.z-z)<85);
+  banks.push({x,z,side,land,local,score:land.relief*1.5+local.length*.6+Math.abs(x+519)*.009+Math.abs(z)*.006});
  }
- if(!best)throw Error('ARVELIA: no safe full two-bank parcel; original world unchanged');
- return best
+ stats.validBanks=banks.length;banks.sort((a,b)=>a.score-b.score);
+ const cache=new Map();
+ function pack(bank){
+  const key=bank.x+':'+bank.z;if(cache.has(key))return cache.get(key);
+  const bi=bank.side===-1?0:1,options=[];
+  for(let n=0;n<8;n++){
+   const [id,w,d,floors]=SPEC[bi][n];if(id==='guild-b')continue;
+   const row=Math.floor(n/4),facing=row?-1:1,X=bank.x+(n%4-1.5)*44,Z=bank.z+(row?34:-34),opts=[];
+   for(let dx=-18;dx<=18;dx+=3)for(let dz=-18;dz<=18;dz+=3){
+    const x=X+dx,z=Z+dz;
+    if(Math.abs(x-bank.x)+w/2+2>98||Math.abs(z-bank.z)+d/2+2>70||Math.abs(x-bank.x)-w/2<12.5||Math.abs(z-bank.z)-d/2<10)continue;
+    if(blocked(x,z,w,d)){reject.native++;continue}
+    if(bank.local.some(t=>Math.abs(t.x-x)<w/2+2.5&&Math.abs(t.z-z)<d/2+2.5)){reject.tree++;continue}
+    const a=survey(x,z,w+.8,d+.8);
+    if(a.lo<1.2||a.hi>58){reject.wet++;continue}
+    if(a.relief>4.5){reject.relief++;continue}
+    const y=a.hi+.18,entry=z+facing*(d/2+.12),ext=Math.min(11,Math.abs(entry-bank.z)-3);
+    if(ext<3)continue;const end=H(x,entry+facing*ext);
+    if(end<1.2||end>y+.2||y-end>Math.min(4.5,ext*.47)){reject.stairs++;continue}
+    let bad=false;for(let i=0;i<=12;i++){const f=i/12,zz=entry+facing*ext*f,top=y+(end-y)*f+.08;if(Math.max(H(x,zz),H(x-1.5,zz),H(x+1.5,zz))>top+.19)bad=true}
+    if(bad||bank.local.some(t=>Math.abs(t.x-x)<2.2&&t.z>Math.min(entry,entry+facing*ext)-1&&t.z<Math.max(entry,entry+facing*ext)+1)){reject.stairs++;continue}
+    const v=a.relief*1.8+Math.hypot(dx,dz)*.12;
+    opts.push({id,w,d,floors,x,z,facing,bank:bi,y,lo:a.lo,relief:a.relief,approachY:end,ext,score:v,label:CATALOG.find(e=>e.id===id).label})
+   }
+   opts.sort((a,b)=>a.score-b.score);
+   if(!opts.length)stats.failedTypes[id]=(stats.failedTypes[id]??0)+1;
+   options.push({id,opts:opts.slice(0,75)})
+  }
+  options.sort((a,b)=>a.opts.length-b.opts.length);let best=[],work=[],visits=0;
+  function dfs(i){if(++visits>11000||work.length+options.length-i<=best.length)return;
+   if(i===options.length){if(work.length>best.length)best=work.slice();return}
+   for(const p of options[i].opts){if(work.some(v=>Math.abs(v.x-p.x)<(p.w+v.w)/2+4&&Math.abs(v.z-p.z)<(p.d+v.d)/2+4))continue;work.push(p);dfs(i+1);work.pop();if(best.length===options.length)return}
+   dfs(i+1)
+  }dfs(0);
+  const out={...bank,plots:best,score:bank.score+best.reduce((s,p)=>s+p.score,0)};stats.packedBanks++;cache.set(key,out);return out
+ }
+ function crossing(n,s){
+  const x=n.x,a=n.z+72,b=s.z-72,L=b-a,mid=(a+b)/2;
+  if(L<260||L>1050)return null;
+  const Y0=Math.max(H(x,a),H(x-12,a),H(x+12,a))+.16,Y1=Math.max(H(x,b),H(x-12,b),H(x+12,b))+.16;
+  if(Math.min(Y0,Y1)<1.2||Math.max(Y0-H(x,a),Y1-H(x,b))>1.15)return null;
+  const br={x,a,b,mid,Y0,Y1,level:Math.max(Y0,Y1)+5.5,width:24,plazaWidth:84,plazaLength:80};
+  let wet=0;
+  for(let z=a+2;z<b-1;z+=4){
+   const w=halfAt(br,z);if(blocked(x,z,w*2,4)){reject.bridgeNative++;return null}
+   if(H(x,z)<0)wet++;
+   const ground=Math.max(H(x-w+.5,z),H(x,z),H(x+w-.5,z)),f=z<mid-40?(z-a)/(mid-40-a):z>mid+40?(b-z)/(b-mid-40):1,base=z<mid-40?Y0:z>mid+40?Y1:0;
+   if(f>.001)br.level=Math.max(br.level,base+(ground+.12-base)/f);
+  }
+  if(wet<30||H(x,mid)>0){reject.bridgeWet++;return null}
+  if(br.level>Math.max(Y0,Y1)+20||Math.max((br.level-Y0)/(mid-40-a),(br.level-Y1)/(b-mid-40))>.16){reject.bridgeSlope++;return null}
+  if(trees.some(t=>t.z>a-1&&t.z<b+1&&Math.abs(t.x-x)<halfAt(br,t.z)+2&&t.y+14>deckAt(br,t.z))){reject.bridgeTrees++;return null}
+  return br
+ }
+ let best=null;const pairs=[];
+ for(const n of banks.filter(b=>b.side===-1))for(const s of banks.filter(b=>b.side===1&&b.x===n.x)){
+  stats.testedPairs++;const bridge=crossing(n,s);if(!bridge){reject.bridge++;continue}pairs.push({n,s,bridge,score:n.score+s.score+(bridge.level-Math.max(bridge.Y0,bridge.Y1))*.6})
+ }
+ pairs.sort((a,b)=>a.score-b.score);
+ for(const {n,s,bridge} of pairs){
+  const N=pack(n),S=pack(s),count=N.plots.length+S.plots.length+1;
+  if(N.plots.length<5||S.plots.length<6)continue;
+  const score=N.score+S.score;
+  if(!best||count>best.count||count===best.count&&score<best.score){
+   const clean=({local,plots,...b})=>b;
+   const guild={id:'guild-b',label:CATALOG.find(e=>e.id==='guild-b').label,w:25,d:25,floors:2,x:bridge.x+22,z:bridge.mid,y:bridge.level+1.6,lo:bridge.level,relief:1.6,approachY:bridge.level,ext:7.5,facing:1,bank:2,plaza:true};
+   best={cx:n.x,banks:[clean(N),clean(S)],plots:[guild,...N.plots,...S.plots],bridge,score,count,treesInspected:trees.length}
+  }
+  if(best.count===16)break
+ }
+ const diagnostics={...stats,reject,bridgeCandidates:pairs.length,selected:best&&{x:best.cx,count:best.count}};
+ console.log('HF710_SITE_SURVEY '+JSON.stringify(diagnostics));window.__hf710Survey=diagnostics;
+ if(!best)throw Error('ARVELIA: no safe bridge and minimum two-bank core; '+JSON.stringify(diagnostics));
+ best.missing=SPEC.flat().map(s=>s[0]).filter(id=>!best.plots.some(p=>p.id===id));
+ best.diagnostics=diagnostics;return best
 }
 function palette(g){
  const src=g.arch.material,m=src.clone();m.uniforms={...src.uniforms,uArveliaHeat:{value:0}};let f='uniform float uArveliaHeat;\n'+src.fragmentShader;
@@ -83,8 +149,14 @@ function building(g,K,s,mat,art,lamps){
  function cyl(b,X,Y,Z,R,r,H,m,n=12){const v=(i,R,h)=>[X+Math.cos(i*TAU/n)*R,Y+h,Z+Math.sin(i*TAU/n)*R];for(let i=0;i<n;i++){const A=v(i,R,0),B=v(i,r,H),C=v(i+1,r,H),D=v(i+1,R,0);quad(b,A,B,C,D,m);quad(b,[X,Y+H,Z],C,B,[X,Y+H,Z],m);quad(b,[X,Y,Z],A,D,[X,Y,Z],m)}}
  const L=floors>1?3.8:0,H=floors>1?7.25:id==='church-b'?6.6:4.15,dw=id==='guild-b'?3:2.2,dh=2.75,t=.36;
  box(0,s.lo-y-.2,0,w,y-s.lo+.20,d,M.stone);box(0,-.15,0,w+.04,.15,d+.04,M.paving);
- const ht=(X,Z)=>g.terrain.heightAt(x+F*X,z+F*Z)-y,ez=d/2+.12,low=ht(0,ez+6.8);
- for(let i=0;i<34;i++){const a=i/34,c=(i+1)/34;box(0,low*a-.24,ez+(a+c)*3.4,dw+.7,.24,6.8/34+.02,M.paving)}
+ const ht=(X,Z)=>(s.plaza?s.lo:g.terrain.heightAt(x+F*X,z+F*Z))-y,ez=d/2+.12,ext=s.ext??6.8,low=(s.approachY??(y+ht(0,ez+ext)))-y;
+ const steps=Math.max(1,Math.ceil(Math.abs(low)/.18)),run=ext/steps,sw=id==='guild-b'?7.2:dw+1;
+ for(let i=0;i<steps;i++){const Z=ez+(i+.5)*run,Y=low*i/steps,base=Math.min(Y-.24,ht(0,Z)-.16,ht(-sw/2,Z)-.16,ht(sw/2,Z)-.16);
+  box(0,base,Z,sw,Y-base,run+.018,M.cream);trim(0,Y-.055,Z,sw+.10,.055,run+.025,M.cream);
+  if(i%4===0)for(const side of [-1,1])trim(side*(sw/2-.12),Y,Z,.16,.76,.16,M.stone)
+ }
+ for(const side of [-1,1])beam(D,[side*(sw/2-.12),.76,ez],[side*(sw/2-.12),low+.76,ez+ext],.15,.15,M.gold);
+ s.entrySteps=steps;
  function post(X,Z,h){box(X,0,Z,.62,.45,.62,M.stone);box(X,.45,Z,.34,h-.45,.34,M.oak);trim(X,h-.24,Z,.55,.24,.55,M.gold)}
  function arch(X,Y,Z,W,h){const R=W/2,cy=Y+h-R;trim(X-R-.11,Y,Z,.22,h-R,.15,M.cream);trim(X+R+.11,Y,Z,.22,h-R,.15,M.cream);
   for(let i=0;i<16;i++){const a=i*Math.PI/16,c=(i+1)*Math.PI/16;beam(D,[X+Math.cos(a)*R,cy+Math.sin(a)*R,Z],[X+Math.cos(c)*R,cy+Math.sin(c)*R,Z],.23,.18,i===7||i===8?M.gold:M.cream)}}
@@ -189,7 +261,7 @@ function building(g,K,s,mat,art,lamps){
  const dm=dg?mesh(K,dg,mat,'HF710_TRIM_'+id):null,im=ig?mesh(K,ig,mat,'HF710_INTERIOR_'+id):null;if(dm)root.add(dm);if(im)root.add(im);
  const closed=C.i.length?mesh(K,C.geo(),mat,'HF710_DOOR_'+id):null,opened=O.i.length?mesh(K,O.geo(),mat,'HF710_OPEN_'+id):null;if(closed){root.add(closed,opened);opened.visible=false}
  root.updateMatrixWorld(true);
- s.entry={x,y:y+.04,z:z+F*(d/2-.8)};s.approach={x,y:y+ht(0,ez+6.8),z:z+F*(ez+6.8)};
+ s.entry={x,y:y+.04,z:z+F*(d/2-.8)};s.approach={x,y:y+low,z:z+F*(ez+ext)};
  return {site:s,root,primary,dm,im,closed,opened,geo,collider:null,doorCollider:null,open:false,triangles:[geo,dg,ig,closed?.geometry,opened?.geometry].filter(Boolean).reduce((a,v)=>a+v.index.count/3,0)}
 }
 function infrastructure(g,K,plan,mat,lamps){
@@ -198,24 +270,54 @@ function infrastructure(g,K,plan,mat,lamps){
  function road(b,x0,z0,x1,z1,w){const L=Math.hypot(x1-x0,z1-z0);if(L<.01)return;const n=Math.ceil(L/2),ux=(x1-x0)/L,uz=(z1-z0)/L,v=(i,s)=>{const t=i/n,x=x0+(x1-x0)*t-uz*w/2*s,z=z0+(z1-z0)*t+ux*w/2*s;return [x,H(x,z)+.065,z]};for(let i=0;i<n;i++){const A=v(i,-1),B=v(i,1),C=v(i+1,1),D=v(i+1,-1);b.quad(A,B,C,D,M.paving);b.quad(D,C,B,A,M.paving)}}
  for(const bank of plan.banks){const b=new K.B(),x=bank.x,z=bank.z;
   for(const sign of [-1,1]){
-   for(let j=-12;j<=12;j++){if(j===0)continue;const X=x+j*8,Z=z+sign*72,Y=Math.min(H(X-4,Z),H(X+4,Z),H(X,Z))-.18;b.box(X,Y,Z,8.04,5.4,1.4,M.stone);b.box(X,Y+5.4,Z,8.04,.42,1.8,M.cream);for(let k=-1;k<=1;k++)b.box(X+k*2.35,Y+5.82,Z,1.1,.82,1.3,M.stone)}
+   for(let j=-12;j<=12;j++){if(Math.abs(j)<=1)continue;const X=x+j*8,Z=z+sign*72,Y=Math.min(H(X-4,Z),H(X+4,Z),H(X,Z))-.18;b.box(X,Y,Z,8.04,5.4,1.4,M.stone);b.box(X,Y+5.4,Z,8.04,.42,1.8,M.cream);for(let k=-1;k<=1;k++)b.box(X+k*2.35,Y+5.82,Z,1.1,.82,1.3,M.stone)}
    for(let j=-8;j<=8;j++){if(j===0)continue;const Z=z+j*8,X=x+sign*100,Y=Math.min(H(X,Z-4),H(X,Z+4),H(X,Z))-.18;b.box(X,Y,Z,1.4,5.4,8.04,M.stone);b.box(X,Y+5.4,Z,1.8,.42,8.04,M.cream);for(let k=-1;k<=1;k++)b.box(X,Y+5.82,Z+k*2.35,1.3,.82,1.1,M.stone)}
   }
   for(const X of [x-100,x+100])for(const Z of [z-72,z+72]){const Y=H(X,Z)-.35;b.box(X,Y,Z,7,10.5,7,M.stone);b.box(X,Y+10.5,Z,7.6,.4,7.6,M.cream);for(const A of [-1,1])for(const C of [-1,1])b.box(X+A*2.9,Y+10.9,Z+C*2.9,1.25,1.05,1.25,M.stone)}
-  for(const sign of [-1,1]){const Z=z+sign*72;for(const X of [x-6,x+6]){const Y=H(X,Z)-.2;b.box(X,Y,Z,4,8.8,4.4,M.stone);b.box(X,Y+8.8,Z,4.5,.4,4.9,M.cream);b.box(X,Y+9.2,Z,4.1,.75,4.5,M.roof)}const Y=Math.max(H(x-4,Z),H(x+4,Z),H(x,Z));b.box(x,Y+5.2,Z,8.1,1.25,1.6,M.stone);b.box(x,Y+6.45,Z,8.8,.3,1.9,M.gold)}
-  road(b,x-100,z,x+100,z,7);road(b,x,z-72,x,z+72,7);
-  for(const p of plan.plots.filter(p=>p.bank===(bank.side===-1?0:1))){const Z=p.z+p.facing*(p.d/2+6.8);road(b,p.x,Z,p.x,z,3.8)}
+  for(const sign of [-1,1]){const Z=z+sign*72;for(const X of [x-14.5,x+14.5]){const Y=H(X,Z)-.2;b.box(X,Y,Z,4,8.8,4.4,M.stone);b.box(X,Y+8.8,Z,4.5,.4,4.9,M.cream);b.box(X,Y+9.2,Z,4.1,.75,4.5,M.roof)}const Y=Math.max(H(x-4,Z),H(x+4,Z),H(x,Z));b.box(x,Y+5.2,Z,25.2,1.25,1.6,M.stone);b.box(x,Y+6.45,Z,25.8,.3,1.9,M.gold)}
+  road(b,x-100,z,x+100,z,7);road(b,x,z-72,x,z+72,24);
+  for(const p of plan.plots.filter(p=>p.bank===(bank.side===-1?0:1))){const Z=p.approach.z;road(b,p.x,Z,p.x,z,3.8)}
   for(const X of [x-72,x-24,x+24,x+72]){const Y=H(X,z+5);b.box(X,Y,z+5,.16,3,.16,M.iron);b.box(X,Y+3,z+5,.38,.5,.38,M.glass);lamps.push([X,Y+3.25,z+5])}
   const X=x-12,Z=z-8,Y=H(X,Z);b.ring(X,Y+.45,Z,1.8,.4,.7,M.stone,'y',32);b.box(X-1.5,Y,Z,.18,2.6,.18,M.oak);b.box(X+1.5,Y,Z,.18,2.6,.18,M.oak);b.beam([X-1.5,Y+2.6,Z],[X+1.5,Y+2.6,Z],.22,.22,M.oak);
   parts.push(part(bank.side===-1?'muralla-norte':'muralla-sur',b))
  }
- const b=new K.B(),{x,a,b:end,Y0,Y1}=plan.bridge,deck=z=>Y0+(Y1-Y0)*(z-a)/(end-a)+Math.sin(Math.PI*(z-a)/(end-a))*3.5,n=Math.ceil((end-a)/2);
- for(let i=0;i<n;i++){const A=a+(end-a)*i/n,B=a+(end-a)*(i+1)/n,ya=deck(A),yb=deck(B);b.quad([x-4.6,ya,A],[x-4.6,yb,B],[x+4.6,yb,B],[x+4.6,ya,A],M.paving);
-  for(const sign of [-1,1]){b.quad([x+sign*4.6,ya-.6,A],[x+sign*4.6,yb-.6,B],[x+sign*4.6,yb,B],[x+sign*4.6,ya,A],M.stone);b.beam([x+sign*4.4,ya+.68,A],[x+sign*4.4,yb+.68,B],.28,.24,M.stone);if(i%3===0)b.box(x+sign*4.4,ya,A,.32,.77,.32,M.stone)}
-  if(i%9===0){const Z=(A+B)/2,Y=deck(Z),bottom=H(x,Z)-.65;b.box(x,bottom,Z,7,Math.max(.6,Y-bottom-.55),2.35,M.stone);b.box(x,Y-.7,Z,8.6,.35,3.5,M.cream);if(i%18===0)for(const sign of [-1,1]){b.box(x+sign*3.75,Y,Z,.18,3.2,.18,M.iron);b.box(x+sign*3.75,Y+3.2,Z,.42,.48,.42,M.glass);lamps.push([x+sign*3.75,Y+3.44,Z])}}
+ const br=plan.bridge,{x,a,b:end,mid,level}=br,deck=z=>deckAt(br,z);
+ const edges=[a,mid-65,mid-40,mid+40,mid+65,end].sort((a,b)=>a-b);
+ for(let j=0;j<edges.length-1;j++){
+  const b=new K.B(),from=edges[j],to=edges[j+1],n=Math.ceil((to-from)/2);
+  for(let i=0;i<n;i++){
+   const A=from+(to-from)*i/n,B=from+(to-from)*(i+1)/n,ya=deck(A),yb=deck(B),wa=halfAt(br,A),wb=halfAt(br,B);
+   b.quad([x-wa,ya,A],[x-wb,yb,B],[x+wb,yb,B],[x+wa,ya,A],M.cream);
+   b.quad([x+wa,ya-.8,A],[x+wb,yb-.8,B],[x-wb,yb-.8,B],[x-wa,ya-.8,A],M.stone);
+   for(const sign of [-1,1]){
+    b.quad([x+sign*wa,ya-.8,A],[x+sign*wb,yb-.8,B],[x+sign*wb,yb,B],[x+sign*wa,ya,A],M.stone);
+    b.beam([x+sign*(wa-.25),ya+.95,A],[x+sign*(wb-.25),yb+.95,B],.26,.24,M.gold);
+    if(i%2===0)b.box(x+sign*(wa-.28),ya,A,.46,.99,.46,M.cream);
+    b.quad([x+sign*(wa-.22),ya,A],[x+sign*(wb-.22),yb,B],[x+sign*(wb-.22),yb+.80,B],[x+sign*(wa-.22),ya+.80,A],M.stone)
+   }
+   if(i%9===0){const Z=(A+B)/2,Y=deck(Z),w=halfAt(br,Z);
+    for(const off of w>25?[-w*.65,0,w*.65]:[-6,6]){const bottom=H(x+off,Z)-.4;b.box(x+off,bottom,Z,w>25?5.5:4.2,Math.max(.4,Y-bottom-.78),3.4,M.stone);b.box(x+off,Y-1.18,Z,6.5,.4,4.4,M.cream)}
+    for(const sign of [-1,1]){b.box(x+sign*(w-1.3),Y,Z,.19,3.4,.19,M.iron);b.box(x+sign*(w-1.3),Y+3.4,Z,.48,.52,.48,M.glass);lamps.push([x+sign*(w-1.3),Y+3.66,Z])}
+   }
+  }
+  for(let Z=from+9;Z<to-8;Z+=18)for(const sign of [-1,1]){const off=halfAt(br,Z)*.63,cy=deck(Z)-7.3;for(let i=0;i<16;i++){const A=i*Math.PI/16,B=(i+1)*Math.PI/16;b.beam([x+sign*off,cy+6*Math.sin(A),Z+8*Math.cos(A)],[x+sign*off,cy+6*Math.sin(B),Z+8*Math.cos(B)],1.05,1.35,M.stone)}}
+  parts.push(part('puente-fenix-'+j,b))
  }
- for(let Z=a+9;Z<end-10;Z+=18)for(const sign of [-1,1]){const cy=deck(Z)-7;for(let j=0;j<16;j++){const A=j*Math.PI/16,B=(j+1)*Math.PI/16;b.beam([x+sign*3.25,cy+6*Math.sin(A),Z+8*Math.cos(A)],[x+sign*3.25,cy+6*Math.sin(B),Z+8*Math.cos(B)],.95,1.1,M.stone)}}
- plan.bridge.samples=Array.from({length:31},(_,i)=>{const z=a+(end-a)*i/30;return {x,y:deck(z),z}});parts.push(part('puente-fenix',b));return parts
+ const f=new K.B();
+ for(const Z of [mid-19,mid+19]){
+  const X=x-23,Y=level;
+  f.ring(X,Y+.34,Z,3.8,.72,.68,M.cream,'y',48);f.ring(X,Y+.75,Z,3.8,.18,.19,M.gold,'y',48);
+  for(let i=0;i<48;i++){const A=i*TAU/48,B=(i+1)*TAU/48;f.quad([X,Y+.28,Z],[X+Math.cos(B)*3.42,Y+.28,Z+Math.sin(B)*3.42],[X+Math.cos(A)*3.42,Y+.28,Z+Math.sin(A)*3.42],[X,Y+.28,Z],M.blue)}
+  f.column(X,Y,Z,.55,2.45,M.cream);f.ring(X,Y+2,Z,1.05,.26,.24,M.cream,'y',32);
+  for(let i=0;i<8;i++){const A=i*TAU/8;for(let j=0;j<12;j++){const t=j/12,u=(j+1)/12,P=v=>[X+Math.cos(A)*(.65+2.2*v),Y+2.18+1.2*v-3.03*v*v,Z+Math.sin(A)*(.65+2.2*v)];f.beam(P(t),P(u),.055,.055,M.blue)}}
+  for(const off of [-6,6]){f.box(X+off,Y,Z,.18,3.2,.18,M.iron);f.box(X+off,Y+3.2,Z,.42,.5,.42,M.glass);lamps.push([X+off,Y+3.45,Z])}
+ }
+ for(const Z of [mid-37,mid+37])for(const X of [x-33,x+33]){f.column(X,level,Z,.65,4.6,M.cream);f.box(X,level+4.6,Z,.75,.7,.75,M.glass);lamps.push([X,level+4.95,Z])}
+ for(const Z of [mid-36,mid+36])f.box(x,level+.015,Z,70,.045,.22,M.gold);
+ f.ring(x,level+.035,mid,7,.085,.045,M.gold,'y',72);
+ parts.push(part('plaza-fuentes-fenix',f));br.fountains=2;
+ br.samples=Array.from({length:41},(_,i)=>{const z=a+(end-a)*i/40;return {x,y:deck(z),z}});
+ return parts
 }
 export function installArvelia(g,K){
  const plan=choose(g),W=g.world,pipe=g.pipe,mat=palette(g),lamps=[],art=nativeArt(g,K);
@@ -239,15 +341,15 @@ export function installArvelia(g,K){
  const title=document.createElement('div'),jump=document.createElement('button'),use=document.createElement('button'),status=document.createElement('div');title.textContent='ARVELIA · CIUDAD DEL FÉNIX';jump.id='hf710-travel';jump.textContent='Ir a Arvelia';use.id='hf710-door';use.hidden=true;status.style.cssText='font:10px system-ui;margin-top:3px';for(const b of [jump,use])b.style.cssText='width:100%;margin-top:4px;padding:6px;background:#382850;color:#ffe5b2;border:1px solid #b7985e;border-radius:5px';panel.append(title,jump,use,status);document.body.append(panel);
  let nearDoor=null,lastTravel=null;
  function travel(){const p=g.player;if(g.state!=='playing'||g.cine||p.state==='dead'||p.inCombat||!p.grounded){status.textContent='Aterrizá y salí del combate.';return false}
-  const B=plan.banks[0],V=p.pos.constructor;let a=null;
-  search:for(const dx of [0,-3,3,-6,6,-10,10])for(const dz of [0,-2,2,-4,4]){const x=B.x+dx,z=B.z+dz,h=g.terrain.heightAt(x,z);W.stream(x,z,8);const y=W.floorBelow(x,h+1.5,z,3.5);if(!Number.isFinite(y)||Math.abs(y-h)>.5)continue;let ok=true;for(let i=0;i<8;i++)if(W.raycast(new V(x,y+1,z),new V(Math.cos(i*TAU/8),0,Math.sin(i*TAU/8)),1.2)<1.15)ok=false;if(ok){a={x,y,z};break search}}
+  const B={x:plan.bridge.x,z:plan.bridge.mid-28},V=p.pos.constructor;let a=null;
+  search:for(const dx of [0,-3,3,-6,6,-10,10])for(const dz of [0,-2,2,-4,4]){const x=B.x+dx,z=B.z+dz,h=deckAt(plan.bridge,z);W.stream(x,z,8);const y=W.floorBelow(x,h+1.5,z,3.5);if(!Number.isFinite(y)||Math.abs(y-h)>.5)continue;let ok=true;for(let i=0;i<8;i++)if(W.raycast(new V(x,y+1,z),new V(Math.cos(i*TAU/8),0,Math.sin(i*TAU/8)),1.2)<1.15)ok=false;if(ok){a={x,y,z};break search}}
   if(!a){status.textContent='Llegada no segura.';W.stream(p.pos.x,p.pos.z,8);return false}
   const {x,y,z}=a;p.pos.set(x,y+.025,z);p.vel.set(0,0,0);p.yaw=0;p.viewY=p._viewY1=p.pos.y;p.fallStart=p.pos.y;p.airTime=0;p.speed=0;p.coyote=p.jumpBuffer=p.dodgeBuffer=0;p.grounded=true;p.lastSafe.copy(p.pos);p.setState('move');g.rig.snap(p);lastTravel=p.pos.toArray();status.textContent='Arvelia · misma escena';stream(x,z);return true
  }
  jump.onclick=travel;
  use.onclick=()=>{if(!nearDoor)return;const p=g.player,s=nearDoor.site;if(nearDoor.open&&Math.abs(p.pos.z-(s.z+s.facing*s.d/2))<.55&&Math.abs(p.pos.x-s.x)<1.9)return;nearDoor.open=!nearDoor.open;door(nearDoor);use.textContent=(nearDoor.open?'Cerrar · ':'Abrir · ')+s.label};
  pipe.onBeforeScene.push(()=>{mat.uniforms.uArveliaHeat.value=pipe.time??0;const p=g.player.pos;stream(p.x,p.z);if(++frame%15)return;panel.style.display=g.state==='playing'?'block':'none';nearDoor=buildings.find(b=>b.closed&&Math.hypot(p.x-b.site.x,p.z-(b.site.z+b.site.facing*b.site.d/2))<3.8&&Math.abs(p.y-b.site.y)<2);use.hidden=!nearDoor;if(nearDoor)use.textContent=(nearDoor.open?'Cerrar · ':'Abrir · ')+nearDoor.site.label;title.textContent='ARVELIA · '+Math.round(Math.hypot(p.x-plan.cx,p.z-plan.banks[0].z))+' m'});
- function state(){return {plots:plan.plots,banks:plan.banks,bridge:plan.bridge,triangles:parts.reduce((a,b)=>a+b.triangles,0),parts:parts.length,active,loads,unloads,lamps:lamps.length,registry:CATALOG.length,built:buildings.length,lastTravel,treesInspected:plan.treesInspected,mates:plan.plots.filter(p=>p.mate).length,doors:buildings.filter(b=>b.closed).length,cityRoot:root.parent===pipe.scene}}
+ function state(){return {plots:plan.plots,banks:plan.banks,bridge:plan.bridge,triangles:parts.reduce((a,b)=>a+b.triangles,0),parts:parts.length,active,loads,unloads,lamps:lamps.length,registry:CATALOG.length,built:buildings.length,missing:plan.missing,siteSurvey:plan.diagnostics,lastTravel,treesInspected:plan.treesInspected,mates:plan.plots.filter(p=>p.mate).length,doors:buildings.filter(b=>b.closed).length,cityRoot:root.parent===pipe.scene}}
  function qaAudit(){if(!new URLSearchParams(location.search).has('hfqa'))throw Error('QA only');const rows=[];
   for(const b of buildings){const s=b.site;W.stream(s.x,s.z,8);const floor=W.floorBelow(s.x,s.y+.7,s.z,1.4),upper=s.floors>1?W.floorBelow(s.x,s.y+4.3,s.z,1.4):null;rows.push({id:s.id,floor,expected:s.y,upper,upperExpected:s.floors>1?s.y+3.8:null,door:!!b.closed,triangles:b.triangles,relief:s.relief})}
   const bridge=plan.bridge.samples.map(a=>{W.stream(a.x,a.z,8);return {...a,actual:W.floorBelow(a.x,a.y+.75,a.z,1.5)}});
@@ -258,7 +360,8 @@ export function installArvelia(g,K){
   const input={move:{x:0,y:1},look:{x:0,y:0},held:new Set(),pressed:new Set()};
   const follow=t=>{let i=0;for(;i<2200&&Math.hypot(probe.pos.x-t[0],probe.pos.z-t[2])>.28;i++){W.stream(probe.pos.x,probe.pos.z,4);probe.update(1/60,input,Math.atan2(t[0]-probe.pos.x,t[2]-probe.pos.z));if(!Number.isFinite(probe.pos.y)||probe.state==='dead')break}return {actual:probe.pos.toArray(),target:t,frames:i,ok:Math.hypot(probe.pos.x-t[0],probe.pos.z-t[2])<.65&&Math.abs(probe.pos.y-t[1])<.60}};
   const up=follow(top),down=up.ok?follow(bottom):null;W.stream(g.player.pos.x,g.player.pos.z,8);
-  return {rows,bridge,closedHit,openHit,stairs:{up,down},registry:CATALOG.length}
+  const plaza=[];for(const X of [-34,-10,0])for(const Z of [-32,0,32]){const x=plan.cx+X,z=plan.bridge.mid+Z,y=plan.bridge.level;W.stream(x,z,8);plaza.push({x,z,y,actual:W.floorBelow(x,y+.6,z,1.2)})}
+  return {rows,bridge,plaza,closedHit,openHit,stairs:{up,down},registry:CATALOG.length}
  }
  window.__hfArvelia={state,qaAudit,buildings,plan};console.log('HF710_ARVELIA '+JSON.stringify(state()));return window.__hfArvelia
 }
