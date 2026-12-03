@@ -73,12 +73,17 @@ for d in dirs:
 # historical overlay and uses native procedural architecture, not Guildhall islands.
 # Old dimensional floor directories are unreachable in the native-only versions.
 # Retire only explicitly named historical families, never generic highfly assets.
-historical=re.compile(r'^(?:regions(?:-p\d+)?|living-p(?:570|580|581)|p564-p575|(?:p59[0-9]|p6[0-4][0-9])(?:[-_].+)?|guildhall(?:[-_].+)?|athenaion(?:[-_].+)?|monolith(?:[-_].+)?)$',re.I)
+historical=re.compile(r'^(?:regions(?:-p\d+)?|living-p(?:570|580|581)|(?:p59[0-9]|p6[0-4][0-9])(?:[-_].+)?|guildhall(?:[-_].+)?|athenaion(?:[-_].+)?|monolith(?:[-_].+)?)$',re.I)
 hf=b/'highfly'
 sub=collections.Counter()
 for p,(n,h) in before.items():
  if p.is_relative_to(hf):
   sub[p.relative_to(hf).parts[0]]+=n
+# Geography atlas is still consulted by the current native map.
+atlas=hf/'p564-p575'
+assert (atlas/'atlas.json').is_file()
+protected.update(p for p in atlas.rglob('*') if p.is_file())
+print('MVK_KEEP_NATIVE_ATLAS',sum(before[p][0] for p in protected if p.is_relative_to(atlas)),flush=True)
 print('MVK_HIGHFLY_DIRS',json.dumps(sub.most_common(100)),flush=True)
 # Obsolete floors were protected in R1 by references in old bundled source strings.
 # Only keep actual reachable files and current shared asset references. Retained
