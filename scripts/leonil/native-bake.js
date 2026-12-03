@@ -8,7 +8,7 @@ export function nativeFactory(g){
  const src=base.vertexShader; if(!src.includes('in float aMat;')||!src.includes('vMat = aMat;'))throw Error('native tint shader anchor');
  base.vertexShader=src.replace('in float aMat;','in float aMat; in vec3 aTint; out vec3 vTint;').replace('vMat = aMat;','vMat = aMat; vTint=aTint;');
  base.fragmentShader='in vec3 vTint;\n'+base.fragmentShader.replace('vec3 col = shadeSurface(', 'alb=mix(alb,alb*clamp(vTint*2.4,vec3(.12),vec3(1.65)),.82); if(kind==6)alb=mix(alb,vTint,.6); vec3 col = shadeSurface(');
- const glass=base.clone();glass.uniforms={...base.uniforms};glass.fragmentShader=glass.fragmentShader.replace('gl_FragColor = vec4(col, 1.0);','gl_FragColor = vec4(col, .34);');glass.transparent=true;glass.depthWrite=false;glass.side=2;
+ base.side=2; const glass=base.clone();glass.uniforms={...base.uniforms};glass.fragmentShader=glass.fragmentShader.replace('gl_FragColor = vec4(col, 1.0);','gl_FragColor = vec4(col, .34);');glass.transparent=true;glass.depthWrite=false;glass.side=2;
  const art=nativeArt(g,K),textures=new Map();
  const tag=(m)=>{const c=m?.color??{r:.5,g:.5,b:.5},r=c.r,b=c.b,h=c.g,lum=(r+h+b)/3;
   if(m?.emissiveIntensity>1&&m.emissive&&(m.emissive.r+m.emissive.g+m.emissive.b)>.2)return 14;
@@ -21,9 +21,9 @@ export function nativeFactory(g){
  function bucket(){return {p:[],n:[],t:[],m:[],uv:[],idx:[]}}
  function geo(b){const o=new Geo();o.setAttribute('position',new Attr(new Float32Array(b.p),3));o.setAttribute('normal',new Attr(new Float32Array(b.n),3));o.setAttribute('aMat',new Attr(new Float32Array(b.m),1));o.setAttribute('aTint',new Attr(new Float32Array(b.t),3));if(b.uv.length===b.p.length/3*2)o.setAttribute('uv',new Attr(new Float32Array(b.uv),2));o.setIndex(b.idx);o.computeBoundingBox();o.computeBoundingSphere();return o}
  const p=new T.Vector3(),n=new T.Vector3(),matrix=new T.Matrix4(),inst=new T.Matrix4(),norm=new T.Matrix3();
- function append(b,geom,mat,M,group){const pos=geom.attributes.position,normal=geom.attributes.normal,uv=geom.attributes.uv,idx=geom.index,start=group?.start??0,count=group?.count??(idx?.count??pos.count),offset=b.p.length/3,k=tag(mat),c=mat.color??{r:.75,g:.75,b:.75};norm.getNormalMatrix(M);
+ function append(b,geom,mat,M,group){const pos=geom.attributes.position,normal=geom.attributes.normal,uv=geom.attributes.uv,col=geom.attributes.color,idx=geom.index,start=group?.start??0,count=group?.count??(idx?.count??pos.count),offset=b.p.length/3,k=tag(mat),c=mat.color??{r:.75,g:.75,b:.75};norm.getNormalMatrix(M);
   // Each primitive retains indexed vertices; groups can share vertices but not materials.
-  const remap=new Map();for(let j=start;j<start+count;j++){const id=idx?idx.getX(j):j;let out=remap.get(id);if(out===undefined){out=offset+remap.size;remap.set(id,out);p.fromBufferAttribute(pos,id).applyMatrix4(M);if(normal)n.fromBufferAttribute(normal,id).applyMatrix3(norm).normalize();else n.set(0,1,0);b.p.push(p.x,p.y,p.z);b.n.push(n.x,n.y,n.z);b.m.push(k);b.t.push(c.r,c.g,c.b);if(uv)b.uv.push(uv.getX(id),uv.getY(id));else b.uv.push(0,0)}b.idx.push(out)}
+  const remap=new Map();for(let j=start;j<start+count;j++){const id=idx?idx.getX(j):j;let out=remap.get(id);if(out===undefined){out=offset+remap.size;remap.set(id,out);p.fromBufferAttribute(pos,id).applyMatrix4(M);if(normal)n.fromBufferAttribute(normal,id).applyMatrix3(norm).normalize();else n.set(0,1,0);b.p.push(p.x,p.y,p.z);b.n.push(n.x,n.y,n.z);b.m.push(k);b.t.push(col?k===6?col.getX(id):c.r*col.getX(id):c.r,col?k===6?col.getY(id):c.g*col.getY(id):c.g,col?k===6?col.getZ(id):c.b*col.getZ(id):c.b);if(uv)b.uv.push(uv.getX(id),uv.getY(id));else b.uv.push(0,0)}b.idx.push(out)} if(M.determinant()<0)for(let j=b.idx.length-count;j+2<b.idx.length;j+=3){const a=b.idx[j+1];b.idx[j+1]=b.idx[j+2];b.idx[j+2]=a}
  }
  function bake(donor,transform=new T.Matrix4(),{collision=true}={}){
   donor.updateMatrixWorld(true);const buckets={shell:bucket(),inside:bucket(),glass:bucket(),fire:bucket()},signs=[],coll=bucket(),lights=[];
@@ -36,7 +36,7 @@ export function nativeFactory(g){
      const b=k===6?buckets.glass:k===14||fx?buckets.fire:interior?buckets.inside:buckets.shell;
      append(b,o.geometry,m,matrix,gr);
      if(collision&&k!==14&&!fx&&m.opacity!==0){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const size=o.geometry.boundingBox.clone().applyMatrix4(matrix).getSize(new T.Vector3());const dims=[size.x,size.y,size.z].sort((a,b)=>a-b);
-      if(dims[2]>=.38&&dims[1]>=.14&&dims[0]>=.035)append(coll,o.geometry,m,matrix,gr)}
+      if(o.userData.hfSolid||(!o.userData.hfGenerated&&dims[2]>=.38&&dims[1]>=.14&&dims[0]>=.035))append(coll,o.geometry,m,matrix,gr)}
     }
    }
   });

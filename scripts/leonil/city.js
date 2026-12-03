@@ -1,6 +1,6 @@
 // LEONIL: original procedural builders, native render + physics, no external models.
 import * as T from 'three';
-import {create as guildBuild} from './gothic-guild.js';
+import {create as kilnBuild} from './kiln-native.js';
 import {create as tradeBuild} from './r25/trade-engine.js';
 import {create as worldBuild} from './r25/world-engine.js';
 import {doors as doorBuild} from './r25/doors.js';
@@ -51,16 +51,16 @@ export async function install(g){
  const dg=droplets.geo(),dm=new K.Mesh(dg,mat),dropBase=new Float32Array(dg.attributes.position.array);dm.frustumCulled=false;root.add(dm);
  function animateWater(t){const a=dg.attributes.position.array;for(const q of dropSpec){const v=(t*.65+q.phase)%1,r=.65+3.3*v,Y=y+2.18+5.2*v-7*v*v;for(let j=q.i;j<q.i+q.count;j++){a[j*3]=dropBase[j*3]+q.c.x+Math.cos(q.a)*r;a[j*3+1]=dropBase[j*3+1]+Y;a[j*3+2]=dropBase[j*3+2]+q.c.z+Math.sin(q.a)*r}}dg.attributes.position.needsUpdate=true}
  animateWater(0);
- const build=(id,zone)=>{const recipe=id==='guild-b'?guildBuild():['residencial','defensa'].includes(zone)?worldBuild(id):tradeBuild(id);
+ const build=async(id,zone,index=0)=>{const recipe=await kilnBuild(id,zone,index);
   recipe.root.updateMatrixWorld(true);const box=new T.Box3().setFromObject(recipe.root);if(box.isEmpty()||![box.min.x,box.max.x,box.min.z,box.max.z].every(Number.isFinite))throw Error('Empty R25 recipe '+id);
-  const w=2*Math.max(Math.abs(box.min.x),Math.abs(box.max.x)),d=2*Math.max(Math.abs(box.min.z),Math.abs(box.max.z));return {id,zone,w,d,front:d/2,recipe,bounds:box};
+  const w=2*Math.max(Math.abs(box.min.x),Math.abs(box.max.x)),d=2*Math.max(Math.abs(box.min.z),Math.abs(box.max.z));return {id,zone,w,d,front:recipe.front??d/2,recipe,bounds:box};
  };
  const blueprints=[],failed=[];
- for(const [id,zone] of RECIPES){try{blueprints.push(build(id,zone))}catch(e){failed.push({id,error:String(e)})}await new Promise(r=>setTimeout(r,0))}
- const guild=build('guild-b','central');
+ for(const [index,[id,zone]] of RECIPES.entries()){try{blueprints.push(await build(id,zone,index))}catch(e){failed.push({id,error:String(e)})}await new Promise(r=>setTimeout(r,0))}
+ const guild=await build('guild-b','central');
  const plan=layout(g,s,blueprints);
  const records=[],allDoors=[],roadBuilder=new K.B(),foundation=new K.B(),roads=[];
- const siteForGuild={id:'guild-b',x,z:z-8,y:y+.72,yaw:Math.PI,lo:y,w:guild.w+6,d:guild.d+6,approach:[]};
+ const siteForGuild={id:'guild-b',x,z:z-5,y:y+.54,yaw:Math.PI,lo:y,w:guild.w+6,d:guild.d+6,approach:[]};
  function matrixFor(P){return new T.Matrix4().makeTranslation(P.x,P.y,P.z).multiply(new T.Matrix4().makeRotationY(P.yaw))}
  function make(P,BP){
   const recipe=BP.recipe,transform=matrixFor(P),baked=F.bake(recipe.root,transform);
@@ -68,10 +68,10 @@ export async function install(g){
   const box=BP.bounds;const w=Math.abs(Math.sin(P.yaw))>.5?BP.d:BP.w,d=Math.abs(Math.sin(P.yaw))>.5?BP.w:BP.d;
   const plat=new K.B();plat.box(P.x,P.lo-.18,P.z,w+.25,P.y-P.lo+.13,d+.25,1);
   // Walkable foundation, individually adapted stair treads instead of a second terrain.
-  if(P.id==='guild-b'){const n=4,len=3.2;for(let i=0;i<n;i++){const a=21+(i+.5)*len/n,h=P.y-(i+1)*(P.y-y)/n;plat.box(P.x,y-.10,P.z+a,5.8,h-y+.10,len/n+.02,1)}}
+  if(P.id==='guild-b'){const n=3,len=3.0;for(let i=0;i<n;i++){const a=BP.front+(i+.5)*len/n,h=P.y-(i+1)*(P.y-y)/n;plat.box(P.x,y-.10,P.z+a,5.8,h-y+.10,len/n+.02,1)}}
   else for(const a of P.approach){const ground=Math.min(a.y-.12,g.terrain.heightAt(a.x,a.z)-.12);plat.box(a.x,ground,a.z,Math.abs(Math.sin(P.yaw))>.5?a.run+.02:3.6,a.y-ground,Math.abs(Math.sin(P.yaw))>.5?3.6:a.run+.02,1)}
   const pg=plat.geo(),pm=new K.Mesh(pg,mat);root.add(pm);
-  const rec={id:BP.id,zone:BP.zone,site:P,baked,pg,pm,coll:null,baseColl:null,doors:[],triangles:baked.triangles,semanticZones:recipe.zones.length,source:BP.id==='guild-b'?'LEONIL Gothic':'R25',doorCount:recipe.doors.length};
+  const rec={id:BP.id,zone:BP.zone,site:P,baked,pg,pm,coll:null,baseColl:null,doors:[],triangles:baked.triangles,semanticZones:recipe.zones.length,source:recipe.source,doorCount:recipe.doors.length};
   for(const l of baked.lights)lamps.push(l);recipe.scene.updateMatrixWorld(true);for(const l of recipe.scene.children.filter(o=>o.isLight)){const p=new T.Vector3().setFromMatrixPosition(l.matrixWorld).applyMatrix4(transform);lamps.push([p.x,p.y,p.z])}
   // Reuse the R25 ornamental door geometry, preserving hinges.
   const holder=new T.Group(),ctl=doorBuild(holder,null,null,recipe.doors);
@@ -115,14 +115,14 @@ export async function install(g){
  const oldUpdate=g.update.bind(g);g.update=function(dt){const r=oldUpdate(dt),D=nearest();if(D&&!g.prompt)g.prompt={key:'E',text:(D.target?'Cerrar ':'Abrir ')+D.label};return r};
  let last=performance.now();pipe.onBeforeScene.push(()=>{const p=g.player.pos,now=performance.now(),dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;stream(p.x,p.z);mat.uniforms.uArveliaHeat.value=now/1000;F.heat(now/1000);mat.uniforms.uCivicPulse.value=g.player.grounded&&Math.abs(p.y-y)<.5?plazaPulse(Math.hypot(p.x-x,p.z-z),now/1000):0;if(root.visible&&Math.hypot(p.x-x,p.z-z)<100)animateWater(now/1000);for(const D of allDoors)if(D.rec.coll)updateDoor(D,dt)});
  const initial={scene:pipe.scene,renderer:pipe.renderer,player:g.player,world:W,terrain:g.terrain};
- function travel(){const p=g.player;if(g.state!=='playing'||g.cine||g.people?.talk||!p.grounded||p.inCombat||p.state==='dead')return false;const X=x,Z=z+28,V=p.pos.constructor;
+ function travel(){const p=g.player;if(g.state!=='playing'||g.cine||g.people?.talk||!p.grounded||p.inCombat||p.state==='dead')return false;const X=x,Z=z+34,V=p.pos.constructor;
   W.stream(X,Z,8);const Y=W.floorBelow(X,y+.8,Z,1.6);if(!Number.isFinite(Y)||Math.abs(Y-y)>.12)return false;
   for(const a of [0,Math.PI/2,Math.PI,Math.PI*1.5])if(W.raycast(new V(X,Y+1,Z),new V(Math.cos(a),0,Math.sin(a)),1.5)<1.45)return false;
   p.pos.set(X,Y+.025,Z);p.vel.set(0,0,0);p.yaw=Math.PI;p.viewY=p._viewY1=p.pos.y;p.fallStart=p.pos.y;p.airTime=0;p.speed=0;p.coyote=p.jumpBuffer=p.dodgeBuffer=0;p.grounded=true;p.lastSafe.copy(p.pos);p.setState('move');g.rig.snap(p);lastTravel=p.pos.toArray();return true
  }
- const state=()=>({site:s,plan:plan.candidates,missing:plan.missing,failed,roads,records:records.map(r=>({id:r.id,zone:r.zone,site:r.site,triangles:r.triangles,source:r.source,semanticZones:r.semanticZones,doorCount:r.doorCount})),triangles:records.reduce((a,r)=>a+r.triangles,0),lamps:lamps.length,doors:allDoors.length,loads,unloads,lastTravel,root:root.parent===pipe.scene,sceneSame:initial.scene===pipe.scene,rendererSame:initial.renderer===pipe.renderer,playerSame:initial.player===g.player,worldSame:initial.world===W,terrainSame:initial.terrain===g.terrain,crest:'original not yet transferred',cultures:'Aetheria R25 only'});
+ const state=()=>({site:s,plan:plan.candidates,missing:plan.missing,failed,roads,records:records.map(r=>({id:r.id,zone:r.zone,site:r.site,triangles:r.triangles,source:r.source,semanticZones:r.semanticZones,doorCount:r.doorCount})),triangles:records.reduce((a,r)=>a+r.triangles,0),lamps:lamps.length,doors:allDoors.length,loads,unloads,lastTravel,root:root.parent===pipe.scene,sceneSame:initial.scene===pipe.scene,rendererSame:initial.renderer===pipe.renderer,playerSame:initial.player===g.player,worldSame:initial.world===W,terrainSame:initial.terrain===g.terrain,crest:'original not yet transferred',cultures:'Aetheria; exact pinned Kiln source geometry + native interiors'});
  function audit(){if(!new URLSearchParams(location.search).has('hfqa'))throw Error('QA only');const floors=[];W.stream(x,z,8);for(const X of [-14,0,14])for(const Z of [22,28,33])floors.push({expected:y,actual:W.floorBelow(x+X,y+.6,z+Z,1.2)});
-  const D=main.doors[0];const V=g.player.pos.constructor,origin=new V(D.center.x,D.center.y+1.1,D.center.z+1.5),dir=new V(0,0,-1);let closed=W.raycast(origin,dir,2.1);D.target=1;updateDoor(D,.5);let opened=W.raycast(origin,dir,2.1);D.target=0;updateDoor(D,.5);
+  const D=main.doors[0];const V=g.player.pos.constructor,origin=new V(D.center.x,D.center.y+1.1,D.center.z+1.2),dir=new V(0,0,-1);let closed=W.raycast(origin,dir,2.1);D.target=1;updateDoor(D,.5);let opened=W.raycast(origin,dir,2.1);D.target=0;updateDoor(D,.5);
   W.stream(x+1500,z,8);const far=records.every(r=>!r.coll);W.stream(g.player.pos.x,g.player.pos.z,8);return {floors,closed,opened,far}
  }
  const api={state,audit,travel};window.__hf720City=api;stream(g.player.pos.x,g.player.pos.z);console.info('HF720_CITY '+JSON.stringify(state()));return api
