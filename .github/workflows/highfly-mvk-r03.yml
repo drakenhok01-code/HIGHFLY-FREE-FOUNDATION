@@ -1,0 +1,105 @@
+name: HIGHFLY MVK R03 LEON N3 - Visual integration and native HDR
+on:
+  push:
+    branches: [experiment/mvk-r03-leon-n3]
+    paths: ['scripts/mvk-r03-*','.github/workflows/highfly-mvk-r03.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: highfly-p555-pages
+  cancel-in-progress: false
+jobs:
+  compact-and-verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recover exact published R02 Pages and verify digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node --check scripts/mvk-r03-entry.mjs
+          node --check scripts/mvk-r03-browser.mjs
+          python3 -m py_compile scripts/mvk-r03-package.py
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15783626306/zip" > approved.zip
+          echo 'ebb07d2f0b05da76c6f97a875ba83e657c43e934d38274d30685765c5c434e17  approved.zip' | sha256sum -c -
+          unzip -q approved.zip -d approved
+          mkdir site evidence
+          tar -xf approved/artifact.tar -C site
+          test -s site/preview-p55/play-mvk-r02.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frozen-mvk-r02-published
+          path: approved/artifact.tar
+          retention-days: 90
+          compression-level: 0
+      - name: Build isolated R03 alias; original R02 assets and backup untouched
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-audit --no-fund playwright@1.56.1 three@0.187.0 three-mesh-bvh@0.9.18 esbuild@0.25.12
+          npx esbuild scripts/mvk-r03-entry.mjs --bundle --format=esm --platform=browser --minify --outfile=site/preview-p55/highfly/mvk-r03-entry.js
+          python3 scripts/mvk-r03-package.py
+          npx playwright install --with-deps chromium
+      - name: Verify R03 native daylight, original landmarks, seam, tavern and roundtrip
+        run: |
+          set -euo pipefail
+          mkdir -p test-site
+          ln -s "$PWD/site" test-site/HIGHFLY-FREE-FOUNDATION
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory test-site >evidence/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/play-mvk-r03.html -o /tmp/mvk
+          node scripts/mvk-r03-browser.mjs
+          (cd site && sha256sum -c ../evidence/mvk-r03-checksums.txt)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mvk-r03-evidence
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 90
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: mvk-r03-leon-pages
+          path: site
+  publish:
+    needs: compact-and-verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Confirm indexed approved Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 30); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name=="mvk-r03-leon-pages" and .expired==false)] | length' || true)
+            if [ "$n" = 1 ]; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: mvk-r03-leon-pages
+      - uses: actions/download-artifact@v4
+        with:
+          name: mvk-r03-evidence
+      - name: Verify exact current and stable aliases on live Pages
+        run: |
+          set -euo pipefail
+          while read -r hash path; do
+            curl -fsSL --retry 12 --retry-delay 5 "https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION/$path?v=$GITHUB_RUN_ID" -o /tmp/mvk-live
+            echo "$hash  /tmp/mvk-live" | sha256sum -c -
+          done < mvk-r03-checksums.txt
