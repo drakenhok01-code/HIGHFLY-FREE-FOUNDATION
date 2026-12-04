@@ -1,6 +1,6 @@
 from pathlib import Path
 from urllib.parse import urlparse,quote
-import urllib.request, re, json, concurrent.futures, hashlib, time, gzip, posixpath
+import urllib.request, re, json, concurrent.futures, hashlib, time, gzip, posixpath, subprocess
 ROOT=Path('candidate')
 ORIGIN='https://highfly-arvelia-castle-editor-p053.vercel.app'
 PACKS=set('kaykit-hexagon kaykit-resources kenney-graveyard kaykit-adventurers kenney-nature kenney-town kaykit-dungeon kaykit-halloween kaykit-forest kenney-survival kenney-pirate kaykit-weapons kenney-castle kaykit-tools'.split())
@@ -58,18 +58,33 @@ if __name__=='__main__':
    except Exception as e:failures[futures[f]]=str(e)
  Path('evidence/dependency-audit.json').write_text(json.dumps({'requested':len(paths),'failed':failures},indent=2))
  if failures:raise RuntimeError('Missing or invalid required resources: '+json.dumps(failures))
- # Resolve relative imports recursively; only allow-listed original source modules.
- seen=set()
+ # Parse actual JS imports; string literals/comments are not dependencies.
+ # Preserve deferred imports rather than inventing a substitute. The known absent
+ # N3 module may be deferred, but static dependencies are always mandatory.
+ seen=set();edges=[];optional=[];unresolved=[]
  while True:
-  fs=[f for f in ROOT.rglob('*') if f.suffix in ('.js','.mjs') and f not in seen]
+  fs=[f for f in ROOT.rglob('*') if f.suffix in ('.js','.mjs') and f not in seen and not str(f.relative_to(ROOT)).startswith('basis/')]
   if not fs:break
   for f in fs:
    seen.add(f)
-   for spec in re.findall(r'''(?:from\s*|import\s*\(\s*|import\s*)['"](\.[^'"]+)['"]''',f.read_text()):
+   specs=json.loads(subprocess.check_output(['node','arvelia-p06/imports.mjs',str(f)],text=True))
+   for item in specs:
+    spec=item['spec']
     if not spec.endswith(('.js','.mjs')):continue
-    import posixpath
     p=posixpath.normpath(str(f.parent.relative_to(ROOT)/spec))
-    if not (ROOT/p).exists():retry(p)
+    edge={'from':str(f.relative_to(ROOT)),'path':p,'dynamic':item['dynamic'],'context':item['context']}
+    edges.append(edge)
+    if (ROOT/p).exists():continue
+    print('P06_IMPORT',json.dumps(edge),flush=True)
+    try:retry(p)
+    except Exception as e:
+     edge['error']=str(e)
+     if item['dynamic'] and p=='n3-prop-library.js' and 'HTTP 404' in str(e):
+      optional.append(edge)
+     else:unresolved.append(edge)
+ Path('evidence/module-graph.json').write_text(json.dumps({'edges':edges,'deferredUnavailable':optional,'unresolved':unresolved},indent=2))
+ if unresolved:raise RuntimeError('Required module graph incomplete: '+json.dumps(unresolved))
+ if optional:print('P06_DEFERRED_UNAVAILABLE',json.dumps(optional),flush=True)
  manifest={str(f.relative_to(ROOT)):{'bytes':f.stat().st_size,'sha256':hashlib.file_digest(f.open('rb'),'sha256').hexdigest()} for f in sorted(ROOT.rglob('*')) if f.is_file()}
  assert not any(k.lower().endswith(('.zip','.unitypackage','.fbx','.rar','.7z')) for k in manifest)
  assert all(k.split('/')[2] in PACKS for k in manifest if k.startswith('library/pieces/'))

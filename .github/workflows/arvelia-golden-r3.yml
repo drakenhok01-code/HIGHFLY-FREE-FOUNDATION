@@ -1,4 +1,4 @@
-name: ARVELIA GOLDEN P06.2 R3.2 - exact dependency package and real editor tests
+name: ARVELIA GOLDEN P06.2 R3.3 - actual module graph and real editor tests
 on:
   push:
     branches: [experiment/arvelia-golden-p062-r3]
@@ -48,13 +48,13 @@ jobs:
           git clone --filter=blob:none https://github.com/Codestz/guildhall.git /tmp/guildhall
           git -C /tmp/guildhall checkout ef56b1cdf247f8839bf7fbb289713b15dbacae8c
           python3 arvelia-p06/catalog.py
+          npm install --no-save --no-audit --no-fund es-module-lexer@1.7.0 playwright@1.56.1
           python3 arvelia-p06/cache.py
           mkdir -p site/preview-p55/arvelia-golden
           cp -a candidate/. site/preview-p55/arvelia-golden/
           # Only the existing public FREE models; SOURCE remains entirely local.
           test "$(du -sb site | cut -f1)" -lt 980000000
           (cd site && sha256sum preview-p55/play-p715.html preview-p55/play-mvk-r03.html preview-p55/arvelia-golden/index.html preview-p55/arvelia-golden/game.js preview-p55/arvelia-golden/terrain.bin) >evidence/arvelia-checksums.txt
-          npm install --no-save --no-audit --no-fund playwright@1.56.1
           npx playwright install --with-deps chromium
       - name: Real mouse drag, no gaps, undo redo, save reopen, export and original castle
         run: |
