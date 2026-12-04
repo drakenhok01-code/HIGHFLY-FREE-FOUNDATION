@@ -38,7 +38,7 @@ def get(p):
   f.parent.mkdir(parents=True,exist_ok=True);f.write_bytes(b);return b
 if __name__=='__main__':
  audit=json.loads(get('model-audit.json'))
- paths=['basis/basis_transcoder.js','basis/basis_transcoder.wasm','n3-prop-library.js','n3-nav.mjs','kaykit-private.js','cobble.mjs','p533-curved-road-path.mjs','native/highfly/regions-p575/asset-audit.json','native/highfly/unsung-original-prefabs.json','native/highfly/unsung-original-prefabs.bin','native-kit/world/arch/builder.js','native-kit/world/arch/kit.js','native-kit/world/flora/treegen.js','native-kit/util/noise.js']
+ paths=['basis/basis_transcoder.js','basis/basis_transcoder.wasm','n3-nav.mjs','kaykit-private.js','cobble.mjs','p533-curved-road-path.mjs','native/highfly/regions-p575/asset-audit.json','native/highfly/unsung-original-prefabs.json','native/highfly/unsung-original-prefabs.bin','native-kit/world/arch/builder.js','native-kit/world/arch/kit.js','native-kit/world/flora/treegen.js','native-kit/util/noise.js']
  paths+=['library/pieces/'+i+'.glb' for i in audit]
  paths+=['characters/'+n+'.glb' for n in ['Knight','Mage','Rogue','Barbarian']]
  # The original public FREE character models and the 14 CC0 model packs only.
@@ -47,9 +47,17 @@ if __name__=='__main__':
   for attempt in range(3):
    try:return get(p)
    except (OSError,TimeoutError) as exc:
-    if attempt==2:raise
+    if isinstance(exc,urllib.error.HTTPError) and exc.code in (400,401,403,404,410):raise RuntimeError(f'{p}: HTTP {exc.code} at {exc.url}') from exc
+    if attempt==2:raise RuntimeError(f'{p}: {exc}') from exc
     time.sleep(2**attempt)
- with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:list(ex.map(retry,paths))
+ failures={}
+ with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+  futures={ex.submit(retry,p):p for p in paths}
+  for f in concurrent.futures.as_completed(futures):
+   try:f.result()
+   except Exception as e:failures[futures[f]]=str(e)
+ Path('evidence/dependency-audit.json').write_text(json.dumps({'requested':len(paths),'failed':failures},indent=2))
+ if failures:raise RuntimeError('Missing or invalid required resources: '+json.dumps(failures))
  # Resolve relative imports recursively; only allow-listed original source modules.
  seen=set()
  while True:

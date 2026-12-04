@@ -1,4 +1,4 @@
-name: ARVELIA GOLDEN P06.2 R3.1 - full dependency package and real editor tests
+name: ARVELIA GOLDEN P06.2 R3.2 - exact dependency package and real editor tests
 on:
   push:
     branches: [experiment/arvelia-golden-p062-r3]
