@@ -1,4 +1,4 @@
-name: ARVELIA GOLDEN P06.2 R3.3 - actual module graph and real editor tests
+name: ARVELIA GOLDEN P06.2 R3.4 - canonical save and exact reload verification
 on:
   push:
     branches: [experiment/arvelia-golden-p062-r3]

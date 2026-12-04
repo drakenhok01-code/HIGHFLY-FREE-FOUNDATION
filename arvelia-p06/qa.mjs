@@ -17,7 +17,7 @@ try{
  await p.locator('#edUndo').click();await p.waitForFunction(()=>window.__p06.metrics().records.length===0);
  await p.locator('#edRedo').click();await p.waitForFunction(()=>window.__p06.metrics().records.length===5);
  await p.locator('#edSave').click();
- const saved=(await snap()).records;report.saved=saved;await p.reload({waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__p06?.ready,{},{timeout:600000});assert.deepEqual((await snap()).records,saved);report.reopened=true;
+ const saved=(await snap()).records;assert.ok(saved.every(r=>['x','z','rot','scale','offset'].every(k=>!Object.is(r[k],-0))),'canonical persisted numbers');report.saved=saved;await p.reload({waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__p06?.ready,{},{timeout:600000});assert.deepEqual((await snap()).records,saved);report.reopened=true;
  const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('#edExport').click()]);await dl.saveAs('evidence/Unsung-test-export.json');const exportData=JSON.parse(fs.readFileSync('evidence/Unsung-test-export.json','utf8'));assert.equal(exportData.transfer.schema,'HIGHFLY-WORLD-TRANSFER/1');assert.equal(exportData.transfer.records.length,5);assert.ok(exportData.transfer.records.every(r=>Array.isArray(r.world)&&r.world.every(Number.isFinite)));report.exported=5;
  const cam=await p.evaluate(()=>window.__p06.qa.camera());await p.keyboard.down('w');await p.waitForTimeout(500);await p.keyboard.up('w');assert.notDeepEqual(await p.evaluate(()=>window.__p06.qa.camera()),cam);report.wasd=true;
  // Original city is a separate mode and must preserve the castle and its base records.

@@ -34,5 +34,7 @@ edit("edToggle();edCameraPreset(true)}prepareRender()","edToggle();edCameraPrese
 # Avoid losing editor save when switching modes: keys already isolated.
 # Rename export clearly; keep canonical transfer schema.
 edit("a.download='arvelia-world-forge.json'","a.download=P06CLEAN?'HIGHFLY-Unsung-zona.json':'HIGHFLY-Arvelia.json'")
+# JSON serializes IEEE-754 negative zero as zero. Canonicalize all persisted numeric fields before saving or comparing, without rounding nonzero coordinates.
+edit("function edState(r){return {id:r.id,kind:r.kind,name:r.name,x:r.x,z:r.z,rot:r.rot,scale:r.scale,offset:r.offset||0,deleted:!!r.deleted}}","function edState(r){const zero=n=>n===0?0:n;return {id:r.id,kind:r.kind,name:r.name,x:zero(r.x),z:zero(r.z),rot:zero(r.rot),scale:zero(r.scale),offset:zero(r.offset||0),deleted:!!r.deleted}}")
 p.write_text(s)
 print('P06_R3_PATCH_OK')
