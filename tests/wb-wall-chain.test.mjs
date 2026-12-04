@@ -1,0 +1,3 @@
+import assert from 'node:assert/strict';import {test} from 'node:test';import {wallChain,overlap} from '../src/highfly/wb-wall-chain.mjs';
+for(const a of [0,45,90,135,180,225,270,315])for(const dims of [{w:8.37,d:1.6},{w:1.4,d:8.37}])test('zero gap '+a+' '+dims.w,()=>{let rad=a*Math.PI/180,k=1.2,p=wallChain({x:17.11,z:-32.8},{x:17.11+Math.cos(rad)*55,z:-32.8+Math.sin(rad)*55},dims,k);for(let i=1;i<p.length;i++){const u=p[i-1],v=p[i];assert.ok(Math.abs(Math.hypot(u.x-v.x,u.z-v.z)-8.37*k)<1e-9);const box=o=>({...o,w:dims.w*k,d:dims.d*k});assert.equal(overlap(box(u),box(v)),false);assert.equal(overlap(box(u),box({...v,x:(u.x+v.x)/2,z:(u.z+v.z)/2})),true)}});
+test('single segment',()=>assert.equal(wallChain({x:0,z:0},{x:0,z:0},{w:8,d:2}).length,1));
