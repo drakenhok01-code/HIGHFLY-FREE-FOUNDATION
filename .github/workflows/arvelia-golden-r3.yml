@@ -1,0 +1,113 @@
+name: ARVELIA GOLDEN P06.2 R3 - editable and publish after real tests
+on:
+  push:
+    branches: [experiment/arvelia-golden-p062-r3]
+    paths: ['arvelia-p06/**','.github/workflows/arvelia-golden-r3.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: highfly-p555-pages
+  cancel-in-progress: false
+jobs:
+  compact-and-verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recover exact published R03 Pages and verify digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15816272517/zip" > approved.zip
+          echo 'ed14e5216b86a0eaa8009fb50b56b322b61a95d1b6d2f517d9ea40e20e7bb2c9  approved.zip' | sha256sum -c -
+          unzip -q approved.zip -d approved
+          mkdir site evidence
+          tar -xf approved/artifact.tar -C site
+          test -s site/preview-p55/play-mvk-r02.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frozen-mvk-r03-pre-arvelia
+          path: approved/artifact.tar
+          retention-days: 90
+          compression-level: 0
+      - name: Recover exact public P053 and build GOLDEN R3
+        run: |
+          set -euo pipefail
+          python3 arvelia-p06/recover.py
+          python3 arvelia-p06/patch.py
+          python3 arvelia-p06/r3.py
+          node --input-type=module --check < candidate/game.js
+          git clone --filter=blob:none https://github.com/Codestz/guildhall.git /tmp/guildhall
+          git -C /tmp/guildhall checkout ef56b1cdf247f8839bf7fbb289713b15dbacae8c
+          python3 arvelia-p06/catalog.py
+          python3 arvelia-p06/cache.py
+          mkdir -p site/preview-p55/arvelia-golden
+          cp -a candidate/. site/preview-p55/arvelia-golden/
+          # Only the existing public FREE models; SOURCE remains entirely local.
+          test "$(du -sb site | cut -f1)" -lt 980000000
+          (cd site && sha256sum preview-p55/play-p715.html preview-p55/play-mvk-r03.html preview-p55/arvelia-golden/index.html preview-p55/arvelia-golden/game.js preview-p55/arvelia-golden/terrain.bin) >evidence/arvelia-checksums.txt
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Real mouse drag, no gaps, undo redo, save reopen, export and original castle
+        run: |
+          set -euo pipefail
+          mkdir -p test-site
+          ln -s "$PWD/site" test-site/HIGHFLY-FREE-FOUNDATION
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory test-site >evidence/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/arvelia-golden/index.html -o /tmp/arvelia
+          node arvelia-p06/qa.mjs
+          (cd site && sha256sum -c ../evidence/arvelia-checksums.txt)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arvelia-golden-r3-evidence
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 90
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: arvelia-golden-r3-pages
+          path: site
+  publish:
+    needs: compact-and-verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: highfly-free-preview
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Confirm indexed approved Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 30); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name=="arvelia-golden-r3-pages" and .expired==false)] | length' || true)
+            if [ "$n" = 1 ]; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: arvelia-golden-r3-pages
+      - uses: actions/download-artifact@v4
+        with:
+          name: arvelia-golden-r3-evidence
+      - name: Verify exact current and stable aliases on live Pages
+        run: |
+          set -euo pipefail
+          while read -r hash path; do
+            curl -fsSL --retry 12 --retry-delay 5 "https://drakenhok01-code.github.io/HIGHFLY-FREE-FOUNDATION/$path?v=$GITHUB_RUN_ID" -o /tmp/mvk-live
+            echo "$hash  /tmp/mvk-live" | sha256sum -c -
+          done < arvelia-checksums.txt
