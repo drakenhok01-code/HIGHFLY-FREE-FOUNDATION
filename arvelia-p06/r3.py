@@ -20,7 +20,7 @@ async function p06QAPlan(){
  }
  if(!best)throw Error('No flat native terrain found for wall test');
  let a=new T.Vector3(best.x,surface(best.x,best.z),best.z),bx=best.x+dist,b=new T.Vector3(bx,surface(bx,best.z),best.z);
- let t=a.clone().lerp(b,.5),d=Math.max(14,L*10);
+ let t=a.clone().lerp(b,.5),d=Math.max(14,L*10);edOrbit.enableDamping=false;
  edOrbit.target.copy(t);camera.position.copy(t).add(new T.Vector3(0,d,d*.48));edOrbit.update();camera.updateMatrixWorld(true);
  edPending=edCatalogue.find(x=>x.id===id);edSetMode('add');
  let rect=renderer.domElement.getBoundingClientRect(),proj=v=>{let q=v.clone().project(camera);return {x:rect.left+(q.x+1)*rect.width/2,y:rect.top+(1-q.y)*rect.height/2}};
