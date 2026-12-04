@@ -1,4 +1,4 @@
-name: HIGHFLY WORLD FORGE N3 R01 - Native runtime editor and lazy interiors
+name: HIGHFLY WORLD FORGE N3 R01.1 - Touch access and distance streaming and lazy interiors
 on:
   push:
     branches: [experiment/world-forge-n3-r01]
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   compact-and-verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 70
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,8 +29,8 @@ jobs:
           node --check scripts/wf-n3-entry.mjs
           node --check scripts/wf-n3-browser.mjs
           python3 -m py_compile scripts/wf-n3-package.py
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15802796463/zip" > approved.zip
-          echo '3a0c1e3e42041e940fc5ba8102e174ba805f834d962ac98da59bf965956ee872  approved.zip' | sha256sum -c -
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15816272517/zip" > approved.zip
+          echo 'ed14e5216b86a0eaa8009fb50b56b322b61a95d1b6d2f517d9ea40e20e7bb2c9  approved.zip' | sha256sum -c -
           unzip -q approved.zip -d approved
           mkdir site evidence
           tar -xf approved/artifact.tar -C site
