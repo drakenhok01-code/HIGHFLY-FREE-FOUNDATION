@@ -1,0 +1,1 @@
+Freeze original Pages package artifact 15871498313 from successful run 47394540119. Verify P715 HTML and referenced JS/CSS against actual live Pages; test rendered scene pixels and native HUD. No game modifications, no Arvelia, no Pages deployment. Release only to independent branch. Vercel connection requires repository write authorization.

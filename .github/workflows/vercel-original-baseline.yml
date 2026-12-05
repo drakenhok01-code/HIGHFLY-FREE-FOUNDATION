@@ -1,0 +1,65 @@
+name: VERCEL BASELINE - exact live Pages package, no game changes
+on:
+  push:
+    branches: [experiment/vercel-original-baseline]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  freeze-and-verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recover most recent published Pages package from same repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15871498313/zip" > approved.zip
+          unzip -tq approved.zip
+          unzip -q approved.zip -d approved
+          mkdir site evidence
+          tar -xf approved/artifact.tar -C site
+          test -s site/preview-p55/play-p715.html
+          python3 migration-vercel/verify.py
+      - name: Native browser visual gate, not merely HUD existence
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-audit --no-fund playwright@1.56.1 pngjs@7.0.0
+          npx playwright install --with-deps chromium
+          mkdir -p test-site
+          ln -s "$PWD/site" test-site/HIGHFLY-FREE-FOUNDATION
+          python3 -m http.server 4175 --bind 127.0.0.1 --directory test-site >evidence/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4175/HIGHFLY-FREE-FOUNDATION/preview-p55/play-p715.html -o /tmp/p715-local
+          node migration-vercel/visual.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vercel-original-baseline-evidence
+          path: evidence/
+      - name: Publish exact static package in isolated release branch (no Pages deployment)
+        run: |
+          set -euo pipefail
+          git config user.name 'HIGHFLY Release'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git worktree add --detach /tmp/hf-vercel-original HEAD
+          cd /tmp/hf-vercel-original
+          git switch --orphan vercel-original-stage
+          mkdir -p site/HIGHFLY-FREE-FOUNDATION
+          cp -a "$GITHUB_WORKSPACE/site/." site/HIGHFLY-FREE-FOUNDATION/
+          (cd site/HIGHFLY-FREE-FOUNDATION && sha256sum --quiet -c "$GITHUB_WORKSPACE/evidence/pages-manifest.sha256")
+          printf '%s' '<!doctype html><html lang="es"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/HIGHFLY-FREE-FOUNDATION/preview-p55/play-p715.html"><title>HIGHFLY original</title><a href="/HIGHFLY-FREE-FOUNDATION/preview-p55/play-p715.html">Iniciar HIGHFLY</a></html>' > site/index.html
+          printf '%s' '{"framework":null,"installCommand":"true","buildCommand":"true","outputDirectory":"site"}' > vercel.json
+          test -z "$(find site -type f -size +95M -print -quit)"
+          test -z "$(find site -type l -print -quit)"
+          if find site -type f | grep -Ei '(/\.env($|\.)|KIT_COMPLETO|KAYKIT_SOURCE_EDITOR_V1_PRIVATE|fragmento_0[12]\.bin|\.(pem|key|p12)$)'; then exit 1; fi
+          git add -f site vercel.json
+          git commit -m 'Exact live Pages baseline; original game byte-for-byte; no Arvelia integration'
+          git push origin HEAD:refs/heads/release/vercel-original-baseline
+          echo "BASELINE_SHA=$(git rev-parse HEAD)"
