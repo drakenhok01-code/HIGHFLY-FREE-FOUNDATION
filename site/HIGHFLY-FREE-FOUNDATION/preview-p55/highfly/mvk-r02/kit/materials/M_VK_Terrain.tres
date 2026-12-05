@@ -1,0 +1,39 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://addons/medieval_kit/Shaders/KitTerrain.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Cliff_BC.png" id="2"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Cliff_H.png" id="3"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Cobble_BC.png" id="4"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Cobble_H.png" id="5"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Dirt_BC.png" id="6"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Dirt_H.png" id="7"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Grass_BC.png" id="8"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Grass_H.png" id="9"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_GroundCtl.png" id="10"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Moss_BC.png" id="11"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Moss_H.png" id="12"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Sand_BC.png" id="13"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Sand_H.png" id="14"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_TerrainMacro.png" id="15"]
+
+[resource]
+resource_name = "M_VK_Terrain"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/cliff_map = ExtResource("2")
+shader_parameter/cliff_h = ExtResource("3")
+shader_parameter/cobble_map = ExtResource("4")
+shader_parameter/cobble_h = ExtResource("5")
+shader_parameter/dirt_map = ExtResource("6")
+shader_parameter/dirt_h = ExtResource("7")
+shader_parameter/grass_map = ExtResource("8")
+shader_parameter/grass_h = ExtResource("9")
+shader_parameter/ctl_map = ExtResource("10")
+shader_parameter/moss_map = ExtResource("11")
+shader_parameter/moss_h = ExtResource("12")
+shader_parameter/sand_map = ExtResource("13")
+shader_parameter/sand_h = ExtResource("14")
+shader_parameter/macro_map = ExtResource("15")
+shader_parameter/ctl_scale = Vector2(0.01041667, 0.01388889)
+shader_parameter/grass_sat = 0.8
+shader_parameter/rough = 0.5

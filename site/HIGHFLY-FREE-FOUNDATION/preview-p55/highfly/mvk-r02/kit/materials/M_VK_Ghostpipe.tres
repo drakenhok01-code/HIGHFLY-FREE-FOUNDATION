@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://addons/medieval_kit/Shaders/KitLit.gdshader" id="1"]
+[ext_resource type="Shader" path="res://addons/medieval_kit/Shaders/KitLitCap.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="sub_1"]
+resource_name = "M_VK_Ghostpipe_Cap"
+shader = ExtResource("2")
+shader_parameter/base_color = Color(0.954687, 0.963976, 0.977692, 1.0)
+
+[resource]
+resource_name = "M_VK_Ghostpipe"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/base_color = Color(0.954687, 0.963976, 0.977692, 1.0)
+shader_parameter/use_vertex_color = true
+shader_parameter/roughness = 0.35
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/emission_color = Color(0.767376, 0.832284, 0.906332, 1.0)
+shader_parameter/emission_strength = 0.35
+next_pass = SubResource("sub_1")

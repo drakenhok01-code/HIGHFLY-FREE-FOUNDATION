@@ -1,0 +1,12 @@
+{
+  "version": "5.9.4",
+  "revision": 3,
+  "r3Commit": "7f6db1ad2b55be656038e044584867f3d8dec086",
+  "r3Artifact": 15235316549,
+  "floorArtifact": 15317970051,
+  "stableHtmlSHA256": "cacc01dda3cf4a977ad28f386b87a5c70d84dcefda5be4d899d78026ab68ebb3",
+  "scope": "Native starting-area portal only; actual bidirectional navigation; no Guildhall regional gate; publication gated on actual roundtrip",
+  "roundtripValidated": true,
+  "validationRun": 46282766321,
+  "preservedPreviousFiles": 5026
+}

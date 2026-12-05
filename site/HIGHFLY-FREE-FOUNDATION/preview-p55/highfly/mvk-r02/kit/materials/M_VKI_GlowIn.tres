@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://addons/medieval_kit/Shaders/KitLitTwoSided.gdshader" id="1"]
+
+[resource]
+resource_name = "M_VKI_GlowIn"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/base_color = Color(0.0, 0.0, 0.0, 1.0)
+shader_parameter/use_vertex_color = false
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.0
+shader_parameter/use_rim = true
+shader_parameter/rim_color_a = Color(1.0, 0.797738, 0.436627, 1.0)
+shader_parameter/rim_color_b = Color(1.0, 0.395881, 0.0, 1.0)
+shader_parameter/rim_k = Vector2(-1.6, 2.2)

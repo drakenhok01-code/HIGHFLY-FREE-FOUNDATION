@@ -1,0 +1,142 @@
+{
+  "ok": true,
+  "rows": [
+    {
+      "action": "collectWood",
+      "tool": "axe",
+      "started": true,
+      "visible": true,
+      "hidden": true,
+      "line": true,
+      "motion": true,
+      "restored": true,
+      "gain": 2,
+      "product": "wood",
+      "cancelled": true
+    },
+    {
+      "action": "collectStone",
+      "tool": "pickaxe",
+      "started": true,
+      "visible": true,
+      "hidden": true,
+      "line": true,
+      "motion": true,
+      "restored": true,
+      "gain": 2,
+      "product": "stone",
+      "cancelled": true
+    },
+    {
+      "action": "chop",
+      "tool": "axe",
+      "started": true,
+      "visible": true,
+      "hidden": true,
+      "line": true,
+      "motion": true,
+      "restored": true,
+      "gain": 2,
+      "product": "wood",
+      "cancelled": true
+    },
+    {
+      "action": "mine",
+      "tool": "pickaxe",
+      "started": true,
+      "visible": true,
+      "hidden": true,
+      "line": true,
+      "motion": true,
+      "restored": true,
+      "gain": 2,
+      "product": "ore",
+      "cancelled": true
+    },
+    {
+      "action": "fishing",
+      "tool": "rod",
+      "started": true,
+      "visible": true,
+      "hidden": true,
+      "line": true,
+      "motion": true,
+      "restored": true,
+      "gain": 1,
+      "product": "fish",
+      "cancelled": true
+    },
+    {
+      "action": "plant",
+      "tool": "hoe",
+      "started": true,
+      "visible": true,
+      "hidden": true,
+      "line": true,
+      "motion": true,
+      "restored": true,
+      "gain": 0,
+      "product": null,
+      "phase": "seeded",
+      "cancelled": true
+    },
+    {
+      "action": "water",
+      "tool": "watering_can",
+      "started": true,
+      "visible": true,
+      "hidden": true,
+      "line": true,
+      "motion": true,
+      "restored": true,
+      "gain": 0,
+      "product": null,
+      "phase": "growing",
+      "cancelled": true
+    },
+    {
+      "action": "harvest",
+      "tool": "sickle",
+      "started": true,
+      "visible": true,
+      "hidden": true,
+      "line": true,
+      "motion": true,
+      "restored": true,
+      "gain": 2,
+      "product": "herb",
+      "phase": "empty",
+      "cancelled": true
+    },
+    {
+      "action": "smelt",
+      "tool": "tongs",
+      "started": true,
+      "visible": true,
+      "hidden": true,
+      "line": true,
+      "motion": true,
+      "restored": true,
+      "gain": 3,
+      "product": "ingot",
+      "cancelled": true
+    },
+    {
+      "action": "forge",
+      "tool": "hammer",
+      "started": true,
+      "visible": true,
+      "hidden": true,
+      "line": true,
+      "motion": true,
+      "restored": true,
+      "gain": 1,
+      "product": "blade_blank",
+      "cancelled": true
+    }
+  ],
+  "errors": [],
+  "bag": {
+    "debugShortcuts": false
+  }
+}

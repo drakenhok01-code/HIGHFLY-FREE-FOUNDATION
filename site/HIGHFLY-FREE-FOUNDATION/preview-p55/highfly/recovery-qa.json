@@ -1,0 +1,67 @@
+{
+  "rows": [
+    {
+      "floor": 1,
+      "regions": [
+        2
+      ],
+      "surface": {
+        "clippedRoads": 10736,
+        "retainedDeckRoads": 2228,
+        "roadTriangles": 124128,
+        "stoneTriangles": 13922,
+        "dirtTriangles": 110206,
+        "skippedRoadFragments": 2228
+      },
+      "population": 271,
+      "size": 16384
+    },
+    {
+      "floor": 2,
+      "regions": [
+        3
+      ],
+      "surface": {
+        "clippedRoads": 7332,
+        "retainedDeckRoads": 2099,
+        "roadTriangles": 82837,
+        "stoneTriangles": 8760,
+        "dirtTriangles": 74077,
+        "skippedRoadFragments": 2099
+      },
+      "population": 145,
+      "size": 16384
+    }
+  ],
+  "errors": [],
+  "visual": {
+    "ok": true,
+    "screenshots": {
+      "recovery-reference": {
+        "std": 28.41926383972168,
+        "lit": 0.9833192567567568,
+        "colors": 12666
+      },
+      "recovery-portal-1": {
+        "std": 42.04495620727539,
+        "lit": 0.8562781531531531,
+        "colors": 13401
+      },
+      "recovery-portal-2": {
+        "std": 39.736759185791016,
+        "lit": 0.8655686936936937,
+        "colors": 13509
+      },
+      "recovery-city-1": {
+        "std": 16.246849060058594,
+        "lit": 0.8473043355855856,
+        "colors": 4348
+      },
+      "recovery-city-2": {
+        "std": 30.229900360107422,
+        "lit": 0.4313063063063063,
+        "colors": 4247
+      }
+    }
+  }
+}

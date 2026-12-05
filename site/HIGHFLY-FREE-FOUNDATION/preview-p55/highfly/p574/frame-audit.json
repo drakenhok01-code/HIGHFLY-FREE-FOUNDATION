@@ -1,0 +1,2099 @@
+{
+  "ok": true,
+  "version": "5.7.4",
+  "rarities": [
+    "comun",
+    "poco-comun",
+    "raro",
+    "epico",
+    "legendario",
+    "mitico"
+  ],
+  "count": 294,
+  "protectedPixels": 30270,
+  "repainted": [
+    "coal",
+    "ingot",
+    "ingot_copper",
+    "ingot_diamond",
+    "ingot_gold",
+    "ingot_iron",
+    "ingot_mithril",
+    "ingot_obsidian",
+    "ingot_silver",
+    "ingot_steel",
+    "ore",
+    "ore_copper",
+    "ore_gold",
+    "ore_iron",
+    "ore_mithril",
+    "ore_silver",
+    "raw_diamond",
+    "raw_obsidian",
+    "upgrade_stone",
+    "upgrade_stone_advanced",
+    "wolf_pelt"
+  ],
+  "wolfSource": "original generated transparent illustration, verified SHA256",
+  "aura": "blue lateral arcs, integrated background, protected frame",
+  "rows": [
+    {
+      "grade": "comun",
+      "id": "items/ascension_core",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "items/bag_upgrade",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "items/blade_blank",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "items/boar_tusk",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "items/coal",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/crab_shell",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "items/fish",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "items/herb",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "items/hp_potion",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "items/ingot",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/ingot_copper",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/ingot_diamond",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/ingot_gold",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/ingot_iron",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/ingot_mithril",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/ingot_obsidian",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/ingot_silver",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/ingot_steel",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/leather",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "items/mp_potion",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "items/ore",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/ore_copper",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/ore_gold",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/ore_iron",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/ore_mithril",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/ore_silver",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/raw_diamond",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/raw_obsidian",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/seed",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "items/upgrade_stone",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/upgrade_stone_advanced",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/wolf_pelt",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": true
+    },
+    {
+      "grade": "comun",
+      "id": "items/wood",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "armor/boots",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "armor/chest",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "armor/gloves",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "armor/helmet",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "armor/necklace",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "armor/ring",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "armor/shield",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "armor/shoulders",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "weapons/axe",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "weapons/bow",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "weapons/dual_daggers",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "weapons/greatsword",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "weapons/spear",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "weapons/staff",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "weapons/sword",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "comun",
+      "id": "weapons/wand_orb",
+      "framePixels": 30270,
+      "master": "comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/ascension_core",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/bag_upgrade",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/blade_blank",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/boar_tusk",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/coal",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/crab_shell",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/fish",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/herb",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/hp_potion",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/ingot",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/ingot_copper",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/ingot_diamond",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/ingot_gold",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/ingot_iron",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/ingot_mithril",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/ingot_obsidian",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/ingot_silver",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/ingot_steel",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/leather",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/mp_potion",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/ore",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/ore_copper",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/ore_gold",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/ore_iron",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/ore_mithril",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/ore_silver",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/raw_diamond",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/raw_obsidian",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/seed",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/upgrade_stone",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/upgrade_stone_advanced",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/wolf_pelt",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": true
+    },
+    {
+      "grade": "poco-comun",
+      "id": "items/wood",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "armor/boots",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "armor/chest",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "armor/gloves",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "armor/helmet",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "armor/necklace",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "armor/ring",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "armor/shield",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "armor/shoulders",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "weapons/axe",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "weapons/bow",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "weapons/dual_daggers",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "weapons/greatsword",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "weapons/spear",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "weapons/staff",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "weapons/sword",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "poco-comun",
+      "id": "weapons/wand_orb",
+      "framePixels": 30270,
+      "master": "poco-comun",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "items/ascension_core",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "items/bag_upgrade",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "items/blade_blank",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "items/boar_tusk",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "items/coal",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/crab_shell",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "items/fish",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "items/herb",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "items/hp_potion",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "items/ingot",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/ingot_copper",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/ingot_diamond",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/ingot_gold",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/ingot_iron",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/ingot_mithril",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/ingot_obsidian",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/ingot_silver",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/ingot_steel",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/leather",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "items/mp_potion",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "items/ore",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/ore_copper",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/ore_gold",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/ore_iron",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/ore_mithril",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/ore_silver",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/raw_diamond",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/raw_obsidian",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/seed",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "items/upgrade_stone",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/upgrade_stone_advanced",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/wolf_pelt",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": true
+    },
+    {
+      "grade": "raro",
+      "id": "items/wood",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "armor/boots",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "armor/chest",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "armor/gloves",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "armor/helmet",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "armor/necklace",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "armor/ring",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "armor/shield",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "armor/shoulders",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "weapons/axe",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "weapons/bow",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "weapons/dual_daggers",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "weapons/greatsword",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "weapons/spear",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "weapons/staff",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "weapons/sword",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "raro",
+      "id": "weapons/wand_orb",
+      "framePixels": 30270,
+      "master": "raro",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "items/ascension_core",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "items/bag_upgrade",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "items/blade_blank",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "items/boar_tusk",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "items/coal",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/crab_shell",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "items/fish",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "items/herb",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "items/hp_potion",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "items/ingot",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/ingot_copper",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/ingot_diamond",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/ingot_gold",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/ingot_iron",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/ingot_mithril",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/ingot_obsidian",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/ingot_silver",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/ingot_steel",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/leather",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "items/mp_potion",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "items/ore",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/ore_copper",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/ore_gold",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/ore_iron",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/ore_mithril",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/ore_silver",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/raw_diamond",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/raw_obsidian",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/seed",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "items/upgrade_stone",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/upgrade_stone_advanced",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/wolf_pelt",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": true
+    },
+    {
+      "grade": "epico",
+      "id": "items/wood",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "armor/boots",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "armor/chest",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "armor/gloves",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "armor/helmet",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "armor/necklace",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "armor/ring",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "armor/shield",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "armor/shoulders",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "weapons/axe",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "weapons/bow",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "weapons/dual_daggers",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "weapons/greatsword",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "weapons/spear",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "weapons/staff",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "weapons/sword",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "epico",
+      "id": "weapons/wand_orb",
+      "framePixels": 30270,
+      "master": "epico",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "items/ascension_core",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "items/bag_upgrade",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "items/blade_blank",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "items/boar_tusk",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "items/coal",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/crab_shell",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "items/fish",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "items/herb",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "items/hp_potion",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "items/ingot",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/ingot_copper",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/ingot_diamond",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/ingot_gold",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/ingot_iron",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/ingot_mithril",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/ingot_obsidian",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/ingot_silver",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/ingot_steel",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/leather",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "items/mp_potion",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "items/ore",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/ore_copper",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/ore_gold",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/ore_iron",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/ore_mithril",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/ore_silver",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/raw_diamond",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/raw_obsidian",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/seed",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "items/upgrade_stone",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/upgrade_stone_advanced",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/wolf_pelt",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": true
+    },
+    {
+      "grade": "legendario",
+      "id": "items/wood",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "armor/boots",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "armor/chest",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "armor/gloves",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "armor/helmet",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "armor/necklace",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "armor/ring",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "armor/shield",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "armor/shoulders",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "weapons/axe",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "weapons/bow",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "weapons/dual_daggers",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "weapons/greatsword",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "weapons/spear",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "weapons/staff",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "weapons/sword",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "legendario",
+      "id": "weapons/wand_orb",
+      "framePixels": 30270,
+      "master": "legendario",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "items/ascension_core",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "items/bag_upgrade",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "items/blade_blank",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "items/boar_tusk",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "items/coal",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/crab_shell",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "items/fish",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "items/herb",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "items/hp_potion",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "items/ingot",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/ingot_copper",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/ingot_diamond",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/ingot_gold",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/ingot_iron",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/ingot_mithril",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/ingot_obsidian",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/ingot_silver",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/ingot_steel",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/leather",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "items/mp_potion",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "items/ore",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/ore_copper",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/ore_gold",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/ore_iron",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/ore_mithril",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/ore_silver",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/raw_diamond",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/raw_obsidian",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/seed",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "items/upgrade_stone",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/upgrade_stone_advanced",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/wolf_pelt",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": true
+    },
+    {
+      "grade": "mitico",
+      "id": "items/wood",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "armor/boots",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "armor/chest",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "armor/gloves",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "armor/helmet",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "armor/necklace",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "armor/ring",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "armor/shield",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "armor/shoulders",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "weapons/axe",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "weapons/bow",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "weapons/dual_daggers",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "weapons/greatsword",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "weapons/spear",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "weapons/staff",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "weapons/sword",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    },
+    {
+      "grade": "mitico",
+      "id": "weapons/wand_orb",
+      "framePixels": 30270,
+      "master": "mitico",
+      "recomposed": false
+    }
+  ]
+}

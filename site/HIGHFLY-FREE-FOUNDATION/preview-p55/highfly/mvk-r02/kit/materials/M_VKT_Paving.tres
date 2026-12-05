@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://addons/medieval_kit/Shaders/KitTerrainPaving.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Cobble_BC.png" id="2"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Cobble_H.png" id="3"]
+
+[resource]
+resource_name = "M_VKT_Paving"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/cobble_map = ExtResource("2")
+shader_parameter/cobble_h = ExtResource("3")
+shader_parameter/proj_scale = 0.25
+shader_parameter/rough = 0.82
+shader_parameter/bump_strength = 0.55

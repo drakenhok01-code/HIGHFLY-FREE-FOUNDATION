@@ -1,0 +1,8 @@
+{
+  "version": "5.9.9",
+  "basePagesArtifact": 15325948114,
+  "originalSHA256": "cacc01dda3cf4a977ad28f386b87a5c70d84dcefda5be4d899d78026ab68ebb3",
+  "connectedSHA256": "15982cdef08c4f5368809cef1fe6e0903bcd68c4b82b48e20611b09573b30972",
+  "engine": "SUPREMA GPU C",
+  "scope": "connected R3 + full original Monolith (all modules and 11 landmarks), common SUPREMA post and shared save; native temple treads, pool physics and forest trunk capsules; remaining structures and Android performance still pending"
+}

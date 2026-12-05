@@ -1,0 +1,60 @@
+{
+  "version": "P581-R3-TOWER-B",
+  "commit": "a6a0ff62d906d6c9de14ae15ee4f6e35872887ca",
+  "baseCommit": "7f6db1ad2b55be656038e044584867f3d8dec086",
+  "floor1ExactExecutable": true,
+  "floor1Regions": 8,
+  "floor2Regions": 1,
+  "nativeWorldSize": 16384,
+  "playableZoneSize": 4096,
+  "physicalTerrainReduced": false,
+  "city": "Puertaria",
+  "cityPlacement": {
+    "seed": 3,
+    "x": 1500,
+    "z": 400,
+    "base": 0,
+    "scale": 1.760154738878143,
+    "bounds": {
+      "minX": 1179.1984483936592,
+      "maxX": 1901.1342020691848,
+      "minZ": 104.27369439071566,
+      "maxZ": 605.6943907156673
+    },
+    "localBounds": {
+      "minX": -284.8015516063408,
+      "maxX": 365.1342020691847,
+      "minZ": -259.72630560928434,
+      "maxZ": 169.6943907156673
+    },
+    "nativeSample": {
+      "landFraction": 0.7142857142857143,
+      "median": 8.941096488398324,
+      "spread": 7.119304222758944
+    },
+    "score": 133.16860389409075,
+    "maritime": true,
+    "transition": 36,
+    "sourceSeed": 258,
+    "city": "puertaria",
+    "files": 3000,
+    "previousBounds": {
+      "minX": 1179.1984483936592,
+      "maxX": 1981.4668525320287,
+      "minZ": 63.35009671179881,
+      "maxZ": 679.3568665377176
+    },
+    "offset": 0
+  },
+  "nativeHeightHashes": {
+    "world.json": "fb14fc54aaaf4ddbfd5daab17ff45c79a526e4db49fef8cef65f3cfece22c04c",
+    "core_h.bin": "23b1d3b44952ca5e765c21c6863fd9cd626ff4476641d2577f3cccc076e77402",
+    "region_h.bin": "e7618a4f0c5f168b0670f84983d080a7a87b72a47a975ce65778f47605eb80b2"
+  },
+  "changedBundleAnchors": {
+    "placementGuard": 1
+  },
+  "changedChunks": {
+    "index-CkfAuWVJ.js": "index-CkfAuWVJ-tower-p581-b.js"
+  }
+}

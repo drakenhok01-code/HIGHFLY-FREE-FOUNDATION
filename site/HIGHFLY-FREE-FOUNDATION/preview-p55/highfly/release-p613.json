@@ -1,0 +1,9 @@
+{
+  "version": "6.1.3",
+  "baseArtifact": 15341079003,
+  "worlds": [
+    "aetheria",
+    "floor_01",
+    "floor_02"
+  ]
+}

@@ -1,0 +1,274 @@
+{
+  "rows": [
+    {
+      "floor": 1,
+      "seed": 2,
+      "metrics": {
+        "region": {
+          "destination": null,
+          "beaconArrival": null,
+          "streaming": {
+            "approach": {
+              "seed": 2,
+              "now": 740.2873443926915,
+              "closest": 740.2873443926915,
+              "eta": null,
+              "approaching": false,
+              "prefetch": true,
+              "mount": false,
+              "speed": 0
+            },
+            "preparing": null,
+            "warmed": []
+          },
+          "surface": {
+            "clippedRoads": 10736,
+            "retainedDeckRoads": 2228,
+            "roadTriangles": 124128,
+            "stoneTriangles": 13922,
+            "dirtTriangles": 110206,
+            "skippedRoadFragments": 2228
+          },
+          "city": {
+            "id": "arvelia",
+            "name": "Arvelia",
+            "theme": "Pueblo de los Inicios",
+            "recommended": [
+              1,
+              15
+            ],
+            "activities": [
+              "gremio",
+              "caza básica",
+              "recolección",
+              "fabricación inicial"
+            ]
+          },
+          "trunkColliders": 700,
+          "seatCount": 178,
+          "resourceCount": 360,
+          "groundedFurniture": 600,
+          "steepFurniture": 68,
+          "nativeCover": true,
+          "nativeWaterMeshes": 62,
+          "seed": 2,
+          "visible": 50,
+          "total": 366,
+          "solids": 7,
+          "busy": false,
+          "loadMs": 10849.29999999996,
+          "lod": {
+            "originals": 284,
+            "generated": 372,
+            "sourceTriangles": 155282,
+            "lodTriangles": 44553
+          },
+          "levels": [
+            15,
+            14,
+            21
+          ],
+          "materialized": 50,
+          "queued": 0,
+          "vegetationDensity": {
+            "sourceTrees": 1082,
+            "sourceShrubs": 420,
+            "recycledTrees": 386,
+            "extraTrees": 109,
+            "keptSourceTrees": 314,
+            "keptSourceShrubs": 407,
+            "keptRecycledTrees": 386,
+            "keptExtraTrees": 0,
+            "urbanTrees": 35,
+            "ruralTrees": 279,
+            "removedTrees": 877,
+            "removedShrubs": 13
+          },
+          "nativeTreesInsideBeforeMount": 0,
+          "forest": {
+            "trees": 700,
+            "shrubs": 407,
+            "impostorBlocks": 29
+          },
+          "spawn": {
+            "x": -1333.004763125696,
+            "z": 593.0999355254675,
+            "road": true,
+            "y": 12.079054277224513,
+            "yaw": 5.497787143782138,
+            "exits": 8
+          },
+          "opaque": {
+            "calls": 269,
+            "triangles": 1744149,
+            "parts": {
+              "buildings": {
+                "calls": 0,
+                "triangles": 0
+              },
+              "terrain": {
+                "calls": 0,
+                "triangles": 0
+              },
+              "forest": {
+                "calls": 62,
+                "triangles": 261934
+              }
+            }
+          }
+        },
+        "population": {
+          "seed": 2,
+          "ready": true,
+          "population": 271,
+          "visible": 0,
+          "active": 0,
+          "drawBudget": 16,
+          "frameMs": 16,
+          "queuedBodies": 0,
+          "scanHour": null,
+          "scanRevision": 0,
+          "drawn": 0,
+          "hour": 12,
+          "wetRejected": 0,
+          "bodyErrors": [],
+          "fallbackClips": [],
+          "rigReport": {},
+          "unmounted": [],
+          "loadError": null
+        }
+      }
+    },
+    {
+      "floor": 2,
+      "seed": 3,
+      "metrics": {
+        "region": {
+          "destination": null,
+          "beaconArrival": null,
+          "streaming": {
+            "approach": null,
+            "preparing": null,
+            "warmed": []
+          },
+          "surface": {
+            "clippedRoads": 7332,
+            "retainedDeckRoads": 2099,
+            "roadTriangles": 82837,
+            "stoneTriangles": 8760,
+            "dirtTriangles": 74077,
+            "skippedRoadFragments": 2099
+          },
+          "city": {
+            "id": "puertaria",
+            "name": "Puertaria",
+            "theme": "Puerto pesquero",
+            "recommended": [
+              30,
+              50
+            ],
+            "activities": [
+              "pesca",
+              "cangrejos",
+              "mercancías perdidas",
+              "cuevas costeras"
+            ]
+          },
+          "trunkColliders": 422,
+          "seatCount": 95,
+          "resourceCount": 360,
+          "groundedFurniture": 273,
+          "steepFurniture": 58,
+          "nativeCover": true,
+          "nativeWaterMeshes": 74,
+          "seed": 3,
+          "visible": 42,
+          "total": 260,
+          "solids": 5,
+          "busy": false,
+          "loadMs": 5407.699999999953,
+          "lod": {
+            "originals": 240,
+            "generated": 316,
+            "sourceTriangles": 128615,
+            "lodTriangles": 36986
+          },
+          "levels": [
+            14,
+            10,
+            18
+          ],
+          "materialized": 42,
+          "queued": 0,
+          "vegetationDensity": {
+            "sourceTrees": 470,
+            "sourceShrubs": 194,
+            "recycledTrees": 346,
+            "extraTrees": 20,
+            "keptSourceTrees": 144,
+            "keptSourceShrubs": 191,
+            "keptRecycledTrees": 346,
+            "keptExtraTrees": 0,
+            "urbanTrees": 21,
+            "ruralTrees": 123,
+            "removedTrees": 346,
+            "removedShrubs": 3
+          },
+          "nativeTreesInsideBeforeMount": 0,
+          "forest": {
+            "trees": 490,
+            "shrubs": 191,
+            "impostorBlocks": 34
+          },
+          "spawn": {
+            "x": -494.81819027711447,
+            "z": -1192.4968962682349,
+            "road": true,
+            "y": 2.0223977381004876,
+            "yaw": 3.141592653589793,
+            "exits": 4
+          },
+          "opaque": {
+            "calls": 604,
+            "triangles": 1722246,
+            "parts": {
+              "buildings": {
+                "calls": 267,
+                "triangles": 206453
+              },
+              "terrain": {
+                "calls": 109,
+                "triangles": 200791
+              },
+              "forest": {
+                "calls": 50,
+                "triangles": 115160
+              }
+            }
+          }
+        },
+        "population": {
+          "seed": 3,
+          "ready": true,
+          "population": 145,
+          "visible": 0,
+          "active": 10,
+          "drawBudget": 17,
+          "frameMs": 16,
+          "queuedBodies": 0,
+          "scanHour": 12,
+          "scanRevision": 1,
+          "drawn": 0,
+          "hour": 12,
+          "wetRejected": 0,
+          "bodyErrors": [],
+          "fallbackClips": [],
+          "rigReport": {},
+          "unmounted": [],
+          "loadError": null
+        }
+      }
+    }
+  ],
+  "errors": []
+}

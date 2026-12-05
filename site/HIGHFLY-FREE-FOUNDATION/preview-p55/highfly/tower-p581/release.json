@@ -1,0 +1,44 @@
+{
+  "version": "P581-R3-TOWER-A",
+  "originalSize": 16384,
+  "floorSize": 4096,
+  "floors": [
+    {
+      "floor": 2,
+      "city": "Puertaria",
+      "seed": 3,
+      "size": 4096,
+      "coreSize": 2048,
+      "textureRes": 2048,
+      "bounds": {
+        "minX": -820.8015516063408,
+        "maxX": -98.86579793081523,
+        "minZ": -1595.7263056092843,
+        "maxZ": -1094.3056092843326
+      },
+      "scale": 1.760154738878143,
+      "wet": 0.18367346938775508,
+      "portal": {
+        "x": -499,
+        "y": 210.4,
+        "z": -70
+      }
+    }
+  ],
+  "baseCommit": "7f6db1ad2b55be656038e044584867f3d8dec086",
+  "commit": "e604092bb1511e479ddf8a61c138670464779e23",
+  "floor1ExactExecutable": true,
+  "floor1Regions": 8,
+  "floor2Regions": 1,
+  "originalHtmlSha256": "cacc01dda3cf4a977ad28f386b87a5c70d84dcefda5be4d899d78026ab68ebb3",
+  "changedBundleAnchors": {
+    "regionSize": 1,
+    "placementGuard": 1
+  },
+  "changedChunks": {
+    "index-CkfAuWVJ.js": "index-CkfAuWVJ-tower-p581.js"
+  },
+  "originalJS": {
+    "index-CkfAuWVJ.js": "a1ed6f03de07b482257636e0c1c92832872a885080d4c8510ea98495b0c8fb25"
+  }
+}

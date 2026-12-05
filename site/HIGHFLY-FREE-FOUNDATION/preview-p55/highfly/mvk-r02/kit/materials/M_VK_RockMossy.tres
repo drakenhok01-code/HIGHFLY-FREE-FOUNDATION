@@ -1,0 +1,43 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://addons/medieval_kit/Shaders/KitLit.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Rock_BC.png" id="2"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Rock_R.png" id="3"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Rock_N.png" id="4"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Moss_BC.png" id="5"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Moss_N.png" id="6"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Moss_R.png" id="7"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_Moss_H.png" id="8"]
+[ext_resource type="Shader" path="res://addons/medieval_kit/Shaders/KitLitCap.gdshader" id="9"]
+
+[sub_resource type="ShaderMaterial" id="sub_1"]
+resource_name = "M_VK_RockMossy_Cap"
+shader = ExtResource("9")
+shader_parameter/base_color = Color(1.0, 1.0, 1.0, 1.0)
+shader_parameter/albedo_map = ExtResource("2")
+
+[resource]
+resource_name = "M_VK_RockMossy"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/base_color = Color(1.0, 1.0, 1.0, 1.0)
+shader_parameter/albedo_map = ExtResource("2")
+shader_parameter/use_vertex_color = true
+shader_parameter/roughness = 0.5
+shader_parameter/use_rough_map = true
+shader_parameter/rough_map = ExtResource("3")
+shader_parameter/rough_scale = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.3162
+shader_parameter/use_normal_map = true
+shader_parameter/normal_map = ExtResource("4")
+shader_parameter/normal_strength = 1.1
+shader_parameter/use_moss = true
+shader_parameter/moss_map = ExtResource("5")
+shader_parameter/moss_normal = ExtResource("6")
+shader_parameter/moss_rough = ExtResource("7")
+shader_parameter/moss_height = ExtResource("8")
+shader_parameter/moss_tile = 1.5
+shader_parameter/moss_noise = Vector2(0.75, -0.375)
+shader_parameter/moss_range = Vector2(0.54, 0.78)
+next_pass = SubResource("sub_1")

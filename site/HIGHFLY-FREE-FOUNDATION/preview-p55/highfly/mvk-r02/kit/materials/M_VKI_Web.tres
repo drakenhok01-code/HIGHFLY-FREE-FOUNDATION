@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://addons/medieval_kit/Shaders/KitLitTwoSidedBlend.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VKI_Web_BC.png" id="2"]
+
+[resource]
+resource_name = "M_VKI_Web"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/base_color = Color(1.0, 1.0, 1.0, 1.0)
+shader_parameter/albedo_map = ExtResource("2")
+shader_parameter/use_vertex_color = false
+shader_parameter/roughness = 0.6
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/emission_color = Color(0.767376, 0.785777, 0.809468, 1.0)
+shader_parameter/emission_strength = 0.15

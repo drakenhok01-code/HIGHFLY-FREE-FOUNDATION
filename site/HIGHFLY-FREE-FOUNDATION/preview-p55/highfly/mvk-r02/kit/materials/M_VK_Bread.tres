@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://addons/medieval_kit/Shaders/KitLit.gdshader" id="1"]
+[ext_resource type="Shader" path="res://addons/medieval_kit/Shaders/KitLitCap.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="sub_1"]
+resource_name = "M_VK_Bread_Cap"
+shader = ExtResource("2")
+shader_parameter/base_color = Color(0.865042, 0.722027, 0.506386, 1.0)
+
+[resource]
+resource_name = "M_VK_Bread"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/base_color = Color(0.865042, 0.722027, 0.506386, 1.0)
+shader_parameter/use_vertex_color = true
+shader_parameter/roughness = 0.8
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+next_pass = SubResource("sub_1")

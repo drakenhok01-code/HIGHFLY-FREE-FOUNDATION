@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0.git",
+  "commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+  "license": "CC0-1.0",
+  "models": [
+    {
+      "id": "kaykit-archeryrange",
+      "name": "archeryrange",
+      "model": "building_archeryrange_red.gltf",
+      "sha256": "9dd286b1e4c3933578a6be17b7f85f645f7b6584f04ca2eb007657cbae99d3dd",
+      "bytes": 202372,
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0.git",
+      "commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "kaykit-barracks",
+      "name": "barracks",
+      "model": "building_barracks_red.gltf",
+      "sha256": "9968c3176de8c0c3d16c7efc59306183a531802b9728ef42c58c584538653b15",
+      "bytes": 229676,
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0.git",
+      "commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "kaykit-blacksmith",
+      "name": "blacksmith",
+      "model": "building_blacksmith_red.gltf",
+      "sha256": "7c2cc20a5def985cc7a2378d66fb606a8c830dd902d92ca0653a1699849b9c13",
+      "bytes": 123036,
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0.git",
+      "commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "kaykit-castle",
+      "name": "castle",
+      "model": "building_castle_red.gltf",
+      "sha256": "41423a51068adeadbb1630503d55c4088498200f12ff8286e949c316ab5cdada",
+      "bytes": 317732,
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0.git",
+      "commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "kaykit-church",
+      "name": "church",
+      "model": "building_church_red.gltf",
+      "sha256": "27849f3449092502cb18ca014825199a92073e87f00b877382c2f970a4733ada",
+      "bytes": 89736,
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0.git",
+      "commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "kaykit-home-a",
+      "name": "home_A",
+      "model": "building_home_A_red.gltf",
+      "sha256": "5d527ca5908c1bbbe80ffbd9443135e9387654bf2187a94796d018d00c6c5726",
+      "bytes": 55348,
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0.git",
+      "commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "kaykit-home-b",
+      "name": "home_B",
+      "model": "building_home_B_red.gltf",
+      "sha256": "4267fe933fff7c58649368f5273346908ad0b5300278e5faa9e923a524fd5c40",
+      "bytes": 82120,
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0.git",
+      "commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "kaykit-lumbermill",
+      "name": "lumbermill",
+      "model": "building_lumbermill_red.gltf",
+      "sha256": "ee99d690207c27c4df8070a50ab2ae5f2f76a23f21215a290c1b17031089b90c",
+      "bytes": 166284,
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0.git",
+      "commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "kaykit-market",
+      "name": "market",
+      "model": "building_market_red.gltf",
+      "sha256": "bd83dace5d97f01c74fbb21eac6844537f264359f3a40b1e25b168e6915b1a2a",
+      "bytes": 152160,
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0.git",
+      "commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "kaykit-mine",
+      "name": "mine",
+      "model": "building_mine_red.gltf",
+      "sha256": "1085c8f2c854f6309ae636da492102345091508ca2160793e67f9e63df9e6b53",
+      "bytes": 66020,
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0.git",
+      "commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "kaykit-tavern",
+      "name": "tavern",
+      "model": "building_tavern_red.gltf",
+      "sha256": "a197beeeb25efe3471a6263adcc824143689e7aa2ed5c3ec6fa12a063e6d6550",
+      "bytes": 170848,
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0.git",
+      "commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "kaykit-tower-a",
+      "name": "tower_A",
+      "model": "building_tower_A_red.gltf",
+      "sha256": "fb30b7d713c3c28a6c7113bafec5a0d6c0555803d35c20978bfb4fc84534bd12",
+      "bytes": 112860,
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0.git",
+      "commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "kaykit-tower-b",
+      "name": "tower_B",
+      "model": "building_tower_B_red.gltf",
+      "sha256": "258731d5116a6885f950fec0896b7412b2b133640178923790d390dbdad56c81",
+      "bytes": 130956,
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0.git",
+      "commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "kaykit-watermill",
+      "name": "watermill",
+      "model": "building_watermill_red.gltf",
+      "sha256": "4a625b4eeae54cc38bc1d44691d685c53611711d639d194961c0c5e6ca8bd9a8",
+      "bytes": 111336,
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0.git",
+      "commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "kaykit-well",
+      "name": "well",
+      "model": "building_well_red.gltf",
+      "sha256": "4c1502df214e4c571c14f60aa199a4a9d610f0161bc31e52065e70daeb311e3d",
+      "bytes": 42340,
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0.git",
+      "commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "kaykit-windmill",
+      "name": "windmill",
+      "model": "building_windmill_red.gltf",
+      "sha256": "2fa075b2a19a5c8811db95cb8e36402fda881e894de280bc424f33a1562f6dd5",
+      "bytes": 141680,
+      "source": "https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0.git",
+      "commit": "84fa4e91af6a88989be7c99e0891cede11f2ca38",
+      "license": "CC0-1.0"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "version": "6.3.0",
+  "base": "P5.9.9",
+  "backup": 15390815114,
+  "worlds": [
+    "aetheria",
+    "floor_01",
+    "floor_02"
+  ],
+  "status": "pilot"
+}

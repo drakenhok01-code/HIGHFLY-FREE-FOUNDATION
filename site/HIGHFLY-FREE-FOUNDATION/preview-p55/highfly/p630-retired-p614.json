@@ -1,0 +1,217 @@
+{
+  "backupArtifact": 15390815114,
+  "reason": "Pages quota; obsolete P614 experiment only",
+  "reclaimed": 2747832,
+  "archived": [
+    {
+      "path": "preview-p55/floor02-p614/assets/acropolis-CqMQsV8R.js",
+      "sha256": "891d5e34c2e5d3ceef5de7fb3e4d646eb9b966a40ebaf77c1985772a83607ede",
+      "bytes": 160706
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/aqueducts-BGwToVUe.js",
+      "sha256": "3b0c368134cd6994a991a6e96b10063af7beadcf302b8499e3719dba86886542",
+      "bytes": 47653
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/arch-DRIzdHr7.js",
+      "sha256": "819c52b4a073563bd9f396fb2899f024c7185e617b2a6ee5a0901ed09f13c8a5",
+      "bytes": 8881
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/banner-DXA-ZR7v.js",
+      "sha256": "d12f83b7bce4a71826f857ff4b33e06f6e35d6c1a8c908a9d9545541d4d68171",
+      "bytes": 33248
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/banners-55MHVHX1.js",
+      "sha256": "8c45fe8249f831a6368b71d875b6b5e15e39cc7fc33dcbdbc4ab6100f94f36f8",
+      "bytes": 12104
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/birds-NcjH4k3j.js",
+      "sha256": "5d8088b55a18ad925c728c30aaa08aafeebcb52e64c4ce4120530d55653d9d08",
+      "bytes": 6483
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/brazier-C4mUNjCd.js",
+      "sha256": "44a853e1a0d5a895f9cc9816b42426f7d4899b10ced4ff69129f9bda91d9c935",
+      "bytes": 9562
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/cache-DXvqPx_7.js",
+      "sha256": "0eec6819df132e4ca1c38472e1c79c354acdc288be34e7dd3af7009beaefa01a",
+      "bytes": 1317
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/camspace-LtWCWqqb.js",
+      "sha256": "fb6139079251882f58e0179a1a08a3f5c2c79d031f36df86f292a3e6cd958e05",
+      "bytes": 1422
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/city-BoBmdQNK.js",
+      "sha256": "d8df4ad47df0eea66f123d16bfc9690b3e2d7dffbb0bda48e5ef0a64cf417edd",
+      "bytes": 106640
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/fire-BBpkMoei.js",
+      "sha256": "2f4915e24ed52b5c0d9bdfa971de7ff5fcb145823f213870771b67f2c314f6bc",
+      "bytes": 7703
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/flora-BOaEYEyQ.js",
+      "sha256": "3f217e7edc7a25cde7f3828ae4d8e1ee3d8ce5dcd8cb9658fc487b0d2820d4d3",
+      "bytes": 55956
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/foliage-DZ_MM05x.js",
+      "sha256": "dfb55542a2e5ddb92c43e2d93f329618b78549730ff8b9bb928d1b6b753d996a",
+      "bytes": 11269
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/geobuilder-MicqBIva.js",
+      "sha256": "d23c06d43cffb03dea721690699fef33bcb57218634dde043d1366d24f53ddd0",
+      "bytes": 3798
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/ground-CTOQIB0O.js",
+      "sha256": "c1b3a5ed150911772649eb8e77f2eabc067638af495c43f1981cd8ca50dd5d88",
+      "bytes": 19517
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/hf-lod-worker-C7nyVN2B.js",
+      "sha256": "5b021ab614c58474124c421a35ffabcd0d67648b4c7d18b00f8279063c3c3f71",
+      "bytes": 108418
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/house-Ccply0sx.js",
+      "sha256": "40887a3b0ec76daa6bf5c3b626b69e1c4224f7793dca199337ba503dd8eecb13",
+      "bytes": 34254
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/index-BtcPgrjb.js",
+      "sha256": "40b8b4def9123e8a489b36eb551885a8437ff4a8534d1bcb41df43b67ab62cb9",
+      "bytes": 1343446
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/index-IwkJFc6y.css",
+      "sha256": "aaeb735871de42939716c0093749d9f95f265597e809373612440390acaf613b",
+      "bytes": 150512
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/instances-BuFTZuVg.js",
+      "sha256": "4ee2511b633527900c2b3fbef84f122a06fd82bf832e8d775a43698ab00a7224",
+      "bytes": 6023
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/library-BIBuzL8k.js",
+      "sha256": "babf28d963f9465ce0d6337f05362f7486d0e397ab0ee62f67818260756325c5",
+      "bytes": 35979
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/marble-mdOSgqEy.js",
+      "sha256": "e13c1cea9331cbf2ce87704699e4581e579ebad38f4e99c83fa5f76c4eda77aa",
+      "bytes": 16690
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/mesher-o0QPJONU.js",
+      "sha256": "24c32b6ef1ee53fa8c37178bf0ef5f9473e405ca60413db3f62081574922898c",
+      "bytes": 4870
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/metal-DDfwNssz.js",
+      "sha256": "f1b24d3a538aa17ad7cd798227e49fc929c031674fa8f4a9a539f0829ed7fc31",
+      "bytes": 3306
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/metals-DYKUZXxS.js",
+      "sha256": "e88bb686068ce50da5879c6953bb3af947b7a3a1b7ef056a26d146ed2269c00e",
+      "bytes": 5633
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/ruins-BQxXwZn5.js",
+      "sha256": "b3bd613d9d895bfcedb7245ce20e30542aee03abd7294e6f08d5c4efa8bf6107",
+      "bytes": 86857
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/ruins-D4xQYZP6.js",
+      "sha256": "61dae58e6564b9af0b1f899b2b4d5cbdcb5b4a282df910293b37074a7f77de50",
+      "bytes": 88211
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/scatter-83USB5ak.js",
+      "sha256": "07204538223651d3c172c8f24868b7883289e670c1a10afb6cc6ab4bf9524c40",
+      "bytes": 23252
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/sets-DnFzaogq.js",
+      "sha256": "74f258c5264305597f0fbda394717daed4a9c03e10888dd38ca8683c02446434",
+      "bytes": 18081
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/statues-CJ1YZB9P.js",
+      "sha256": "0e170f493222582ea33b7d061ac53563a724c252ae84a2967f2016a44d3d5422",
+      "bytes": 90455
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/temple-DITlsS5t.js",
+      "sha256": "e1daf4e7bda6926ee5ada7c80b0869338b1539ae7b95e072f1d0405169f488fe",
+      "bytes": 19662
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/terracotta-DRHuJ5I3.js",
+      "sha256": "e06329a563d9f89e120b6c1b2df6c7c6c9ed85898d395e054eadcc3ec57f434d",
+      "bytes": 8839
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/terrain-8OyqmqKP.js",
+      "sha256": "9afa201a59b2bf051d83d5d60dc0d191e6a9c7c96baa290de389f9b854ba2b18",
+      "bytes": 40609
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/trace-BnuZOUQi.js",
+      "sha256": "c0cf44f7f44b01dc4b9267c79728633c8f991a0f152ffa3a31b0a34cdd2c8e58",
+      "bytes": 8852
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/urn-CVlAXfem.js",
+      "sha256": "256b01ca79c05850d5166bac0bb60b8d4651d06644719fd5a6febf16888f693b",
+      "bytes": 12368
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/vegetation-BoS4YG4E.js",
+      "sha256": "279031651d4a57ad7a2a9cc5b351053a2d3e5b0c593cd50634224b212eebe5de",
+      "bytes": 3314
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/water-BsP029bU.js",
+      "sha256": "1bb14bbb52593152123fce2ba4b61448cc66e79e6d8e6ac7d2aeb5f45a0b5888",
+      "bytes": 45750
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/waterfalls-D4QyEKOB.js",
+      "sha256": "ab0b5296a93637c7061e1d1f9ea0cdd49cb13de12cc1d9c7d62f898720548560",
+      "bytes": 63185
+    },
+    {
+      "path": "preview-p55/floor02-p614/assets/worker-Co1cJrqH.js",
+      "sha256": "e39eba40db6b62fb16d604de0462ae3364f7bddd5efe65f95ab8639f8d45cb41",
+      "bytes": 34278
+    },
+    {
+      "path": "preview-p55/floor02-p614/index.html",
+      "sha256": "e71684acd82a6058e6e281a629639045d3c8474b6b04bb7f42a2007f6dd55aa9",
+      "bytes": 1517
+    },
+    {
+      "path": "preview-p55/play-p614.html",
+      "sha256": "69e5d649b16f3a0df69928aacd6ee45784b5666a494a8aceb0d37e4557f40c58",
+      "bytes": 5760
+    },
+    {
+      "path": "preview-p55/floor01-p599/tower-p614.html",
+      "sha256": "8ae1d020a30c78b0970aa51842a13e18fcc37066c021a65b37dccad028691d79",
+      "bytes": 1819
+    }
+  ]
+}

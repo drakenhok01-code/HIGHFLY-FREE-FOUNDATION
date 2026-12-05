@@ -1,0 +1,1062 @@
+{
+ "M_VKI_Ale": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Ale.tres"
+ },
+ "M_VKI_AncientBlock": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_AncientBlock.tres"
+ },
+ "M_VKI_AncientCap": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_AncientCap.tres"
+ },
+ "M_VKI_AncientFlag": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_AncientFlag.tres"
+ },
+ "M_VKI_AncientIn": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_AncientIn.tres"
+ },
+ "M_VKI_ApronCobble": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_ApronCobble.tres"
+ },
+ "M_VKI_ApronDirt": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_ApronDirt.tres"
+ },
+ "M_VKI_ApronGrass": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_ApronGrass.tres"
+ },
+ "M_VKI_Ash": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Ash.tres"
+ },
+ "M_VKI_AshlarBlock": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_AshlarBlock.tres"
+ },
+ "M_VKI_AshlarIn": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_AshlarIn.tres"
+ },
+ "M_VKI_BannerBlue": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_BannerBlue.tres"
+ },
+ "M_VKI_BannerRed": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_BannerRed.tres"
+ },
+ "M_VKI_Blood": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Blood.tres"
+ },
+ "M_VKI_BoardsDark_EW": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_BoardsDark_EW.tres"
+ },
+ "M_VKI_BoardsDark_NS": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_BoardsDark_NS.tres"
+ },
+ "M_VKI_BoardsPale_EW": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_BoardsPale_EW.tres"
+ },
+ "M_VKI_BoardsPale_NS": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_BoardsPale_NS.tres"
+ },
+ "M_VKI_BoardsV": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_BoardsV.tres"
+ },
+ "M_VKI_Boards_EW": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Boards_EW.tres"
+ },
+ "M_VKI_Boards_NS": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Boards_NS.tres"
+ },
+ "M_VKI_Bone": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Bone.tres"
+ },
+ "M_VKI_Books": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Books.tres"
+ },
+ "M_VKI_Brick": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Brick.tres"
+ },
+ "M_VKI_CaveCut": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_CaveCut.tres"
+ },
+ "M_VKI_CaveFloor": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_CaveFloor.tres"
+ },
+ "M_VKI_CaveRock": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_CaveRock.tres"
+ },
+ "M_VKI_CaveRockDamp": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_CaveRockDamp.tres"
+ },
+ "M_VKI_Daylight": {
+  "kind": "kitlit",
+  "notes": [
+   "casts no shadow: drawn in the transparent pass"
+  ],
+  "tres": "res://kit/materials/M_VKI_Daylight.tres"
+ },
+ "M_VKI_Dress": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Dress.tres"
+ },
+ "M_VKI_DungeonBlock": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_DungeonBlock.tres"
+ },
+ "M_VKI_DungeonCap": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_DungeonCap.tres"
+ },
+ "M_VKI_DungeonFlag": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_DungeonFlag.tres"
+ },
+ "M_VKI_DungeonFlagWarm": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_DungeonFlagWarm.tres"
+ },
+ "M_VKI_DungeonIn": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_DungeonIn.tres"
+ },
+ "M_VKI_DungeonInDamp": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_DungeonInDamp.tres"
+ },
+ "M_VKI_DungeonInWarm": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_DungeonInWarm.tres"
+ },
+ "M_VKI_DwarfBlock": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_DwarfBlock.tres"
+ },
+ "M_VKI_DwarfCap": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_DwarfCap.tres"
+ },
+ "M_VKI_DwarfFlag": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_DwarfFlag.tres"
+ },
+ "M_VKI_DwarfFloor": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_DwarfFloor.tres"
+ },
+ "M_VKI_DwarfIn": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_DwarfIn.tres"
+ },
+ "M_VKI_Earth": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Earth.tres"
+ },
+ "M_VKI_EarthDamp": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_EarthDamp.tres"
+ },
+ "M_VKI_EarthSooty": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_EarthSooty.tres"
+ },
+ "M_VKI_FX_Light": {
+  "kind": "kitlit",
+  "notes": [
+   "casts no shadow: drawn in the transparent pass"
+  ],
+  "tres": "res://kit/materials/M_VKI_FX_Light.tres"
+ },
+ "M_VKI_Flag": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Flag.tres"
+ },
+ "M_VKI_FlagRustic": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_FlagRustic.tres"
+ },
+ "M_VKI_FlagWarm": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_FlagWarm.tres"
+ },
+ "M_VKI_Foam": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Foam.tres"
+ },
+ "M_VKI_GlowIn": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_GlowIn.tres"
+ },
+ "M_VKI_Gold": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Gold.tres"
+ },
+ "M_VKI_Hide": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Hide.tres"
+ },
+ "M_VKI_IronOre": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_IronOre.tres"
+ },
+ "M_VKI_Lava": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Lava.tres"
+ },
+ "M_VKI_LavaCrust": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_LavaCrust.tres"
+ },
+ "M_VKI_Leaded_In": {
+  "kind": "kitlit",
+  "notes": [
+   "casts no shadow: drawn in the transparent pass"
+  ],
+  "tres": "res://kit/materials/M_VKI_Leaded_In.tres"
+ },
+ "M_VKI_MineWood": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_MineWood.tres"
+ },
+ "M_VKI_Moss": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Moss.tres"
+ },
+ "M_VKI_OrcLogs": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_OrcLogs.tres"
+ },
+ "M_VKI_PlasterCream": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_PlasterCream.tres"
+ },
+ "M_VKI_PlasterDaub": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_PlasterDaub.tres"
+ },
+ "M_VKI_PlasterOchre": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_PlasterOchre.tres"
+ },
+ "M_VKI_PlasterRed": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_PlasterRed.tres"
+ },
+ "M_VKI_PlasterWhite": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_PlasterWhite.tres"
+ },
+ "M_VKI_Puddle": {
+  "kind": "kitlit",
+  "notes": [
+   "casts no shadow: drawn in the transparent pass"
+  ],
+  "tres": "res://kit/materials/M_VKI_Puddle.tres"
+ },
+ "M_VKI_Quartz": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Quartz.tres"
+ },
+ "M_VKI_RuneGlow": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_RuneGlow.tres"
+ },
+ "M_VKI_Rust": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Rust.tres"
+ },
+ "M_VKI_SewerBlock": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_SewerBlock.tres"
+ },
+ "M_VKI_SewerBrick": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_SewerBrick.tres"
+ },
+ "M_VKI_SewerCap": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_SewerCap.tres"
+ },
+ "M_VKI_SewerFloor": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_SewerFloor.tres"
+ },
+ "M_VKI_SewerWater": {
+  "kind": "kitlit",
+  "notes": [
+   "casts no shadow: drawn in the transparent pass"
+  ],
+  "tres": "res://kit/materials/M_VKI_SewerWater.tres"
+ },
+ "M_VKI_Slag": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Slag.tres"
+ },
+ "M_VKI_Sludge": {
+  "kind": "kitlit",
+  "notes": [
+   "casts no shadow: drawn in the transparent pass"
+  ],
+  "tres": "res://kit/materials/M_VKI_Sludge.tres"
+ },
+ "M_VKI_Stained_In": {
+  "kind": "kitlit",
+  "notes": [
+   "casts no shadow: drawn in the transparent pass"
+  ],
+  "tres": "res://kit/materials/M_VKI_Stained_In.tres"
+ },
+ "M_VKI_Stained_Night": {
+  "kind": "kitlit",
+  "notes": [
+   "casts no shadow: drawn in the transparent pass"
+  ],
+  "tres": "res://kit/materials/M_VKI_Stained_Night.tres"
+ },
+ "M_VKI_StoneBlockIn": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_StoneBlockIn.tres"
+ },
+ "M_VKI_StoneIn": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_StoneIn.tres"
+ },
+ "M_VKI_StoneInCool": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_StoneInCool.tres"
+ },
+ "M_VKI_StoneInWarm": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_StoneInWarm.tres"
+ },
+ "M_VKI_Straw": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Straw.tres"
+ },
+ "M_VKI_StreamBed": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_StreamBed.tres"
+ },
+ "M_VKI_StreamWater": {
+  "kind": "kitlit",
+  "notes": [
+   "casts no shadow: drawn in the transparent pass"
+  ],
+  "tres": "res://kit/materials/M_VKI_StreamWater.tres"
+ },
+ "M_VKI_Textiles": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Textiles.tres"
+ },
+ "M_VKI_WaterFall": {
+  "kind": "kitlit",
+  "notes": [
+   "casts no shadow: drawn in the transparent pass"
+  ],
+  "tres": "res://kit/materials/M_VKI_WaterFall.tres"
+ },
+ "M_VKI_WaterMurky": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_WaterMurky.tres"
+ },
+ "M_VKI_WattleIn": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_WattleIn.tres"
+ },
+ "M_VKI_Wax": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_Wax.tres"
+ },
+ "M_VKI_Web": {
+  "kind": "kitlit",
+  "notes": [
+   "casts no shadow: drawn in the transparent pass"
+  ],
+  "tres": "res://kit/materials/M_VKI_Web.tres"
+ },
+ "M_VKI_Window_Day": {
+  "kind": "kitlit",
+  "notes": [
+   "casts no shadow: drawn in the transparent pass"
+  ],
+  "tres": "res://kit/materials/M_VKI_Window_Day.tres"
+ },
+ "M_VKI_Window_Night": {
+  "kind": "kitlit",
+  "notes": [
+   "casts no shadow: drawn in the transparent pass"
+  ],
+  "tres": "res://kit/materials/M_VKI_Window_Night.tres"
+ },
+ "M_VKI_WoodDark": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_WoodDark.tres"
+ },
+ "M_VKI_WoodScrubbed": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VKI_WoodScrubbed.tres"
+ },
+ "M_VKT_Curb": {
+  "kind": "kitterrain",
+  "notes": [
+   "KitTerrain paving: Blender's noise and bump as the Unity port's stand-ins"
+  ],
+  "tres": "res://kit/materials/M_VKT_Curb.tres"
+ },
+ "M_VKT_Paving": {
+  "kind": "kitterrain",
+  "notes": [
+   "KitTerrain paving: Blender's noise and bump as the Unity port's stand-ins"
+  ],
+  "tres": "res://kit/materials/M_VKT_Paving.tres"
+ },
+ "M_VKT_Stair": {
+  "kind": "kitterrain",
+  "notes": [
+   "KitTerrain stair: Blender's noise and bump as the Unity port's stand-ins"
+  ],
+  "tres": "res://kit/materials/M_VKT_Stair.tres"
+ },
+ "M_VKT_Water": {
+  "kind": "kitterrain",
+  "notes": [
+   "KitTerrain water: Blender's noise and bump as the Unity port's stand-ins"
+  ],
+  "tres": "res://kit/materials/M_VKT_Water.tres"
+ },
+ "M_VK_Apple": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Apple.tres"
+ },
+ "M_VK_Ashlar": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Ashlar.tres"
+ },
+ "M_VK_BarkBirch": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_BarkBirch.tres"
+ },
+ "M_VK_BarkMossy": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_BarkMossy.tres"
+ },
+ "M_VK_BarkOak": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_BarkOak.tres"
+ },
+ "M_VK_BarkPine": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_BarkPine.tres"
+ },
+ "M_VK_Bread": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Bread.tres"
+ },
+ "M_VK_Bronze": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Bronze.tres"
+ },
+ "M_VK_Burlap": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Burlap.tres"
+ },
+ "M_VK_Clay": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Clay.tres"
+ },
+ "M_VK_Clock": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Clock.tres"
+ },
+ "M_VK_Cloth_Blue": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Cloth_Blue.tres"
+ },
+ "M_VK_Cloth_Cream": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Cloth_Cream.tres"
+ },
+ "M_VK_Cloth_Green": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Cloth_Green.tres"
+ },
+ "M_VK_Cloth_Purple": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Cloth_Purple.tres"
+ },
+ "M_VK_Cloth_Red": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Cloth_Red.tres"
+ },
+ "M_VK_Cloth_White": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Cloth_White.tres"
+ },
+ "M_VK_Cloth_Yellow": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Cloth_Yellow.tres"
+ },
+ "M_VK_Coal": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Coal.tres"
+ },
+ "M_VK_Cotton": {
+  "kind": "kitlit",
+  "notes": [
+   "translucency 0.28 as backlight (Godot's own back-lighting term)",
+   "bump from the height map over the geometric normal (vkx keeps the flat card)"
+  ],
+  "tres": "res://kit/materials/M_VK_Cotton.tres"
+ },
+ "M_VK_Crops": {
+  "kind": "kitlit",
+  "notes": [
+   "translucency 0.25 as backlight (Godot's own back-lighting term)"
+  ],
+  "tres": "res://kit/materials/M_VK_Crops.tres"
+ },
+ "M_VK_EndGrain": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_EndGrain.tres"
+ },
+ "M_VK_FieldStone": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_FieldStone.tres"
+ },
+ "M_VK_Fireweed": {
+  "kind": "kitlit",
+  "notes": [
+   "translucency 0.28 as backlight (Godot's own back-lighting term)",
+   "bump from the height map over the geometric normal (vkx keeps the flat card)"
+  ],
+  "tres": "res://kit/materials/M_VK_Fireweed.tres"
+ },
+ "M_VK_FlowerPink": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_FlowerPink.tres"
+ },
+ "M_VK_FlowerYellow": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_FlowerYellow.tres"
+ },
+ "M_VK_Foliage": {
+  "kind": "kitlit",
+  "notes": [
+   "translucency 0.25 as backlight (Godot's own back-lighting term)"
+  ],
+  "tres": "res://kit/materials/M_VK_Foliage.tres"
+ },
+ "M_VK_Ghostpipe": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Ghostpipe.tres"
+ },
+ "M_VK_Glow": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Glow.tres"
+ },
+ "M_VK_GoblinHerb": {
+  "kind": "kitlit",
+  "notes": [
+   "translucency 0.28 as backlight (Godot's own back-lighting term)",
+   "bump from the height map over the geometric normal (vkx keeps the flat card)"
+  ],
+  "tres": "res://kit/materials/M_VK_GoblinHerb.tres"
+ },
+ "M_VK_Goods": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Goods.tres"
+ },
+ "M_VK_Hay": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Hay.tres"
+ },
+ "M_VK_HerbsCh2": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_HerbsCh2.tres"
+ },
+ "M_VK_HerbsCh3": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_HerbsCh3.tres"
+ },
+ "M_VK_Hewn": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Hewn.tres"
+ },
+ "M_VK_Hide": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Hide.tres"
+ },
+ "M_VK_Iron": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Iron.tres"
+ },
+ "M_VK_Leaf": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Leaf.tres"
+ },
+ "M_VK_Leaves": {
+  "kind": "kitlit",
+  "notes": [
+   "translucency 0.32 as backlight (Godot's own back-lighting term)",
+   "bump from the height map over the geometric normal (vkx keeps the flat card)"
+  ],
+  "tres": "res://kit/materials/M_VK_Leaves.tres"
+ },
+ "M_VK_Moss": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Moss.tres"
+ },
+ "M_VK_MushBrown": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_MushBrown.tres"
+ },
+ "M_VK_MushGlow": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_MushGlow.tres"
+ },
+ "M_VK_MushRed": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_MushRed.tres"
+ },
+ "M_VK_MushStem": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_MushStem.tres"
+ },
+ "M_VK_Net": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Net.tres"
+ },
+ "M_VK_OreCoal": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_OreCoal.tres"
+ },
+ "M_VK_OreCoalChunk": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_OreCoalChunk.tres"
+ },
+ "M_VK_OreIron": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_OreIron.tres"
+ },
+ "M_VK_OreIronChunk": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_OreIronChunk.tres"
+ },
+ "M_VK_OreSilver": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_OreSilver.tres"
+ },
+ "M_VK_OreSilverChunk": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_OreSilverChunk.tres"
+ },
+ "M_VK_Paper": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Paper.tres"
+ },
+ "M_VK_Pigskin": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Pigskin.tres"
+ },
+ "M_VK_Planks": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Planks.tres"
+ },
+ "M_VK_Plaster": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Plaster.tres"
+ },
+ "M_VK_Plaster_Daub": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Plaster_Daub.tres"
+ },
+ "M_VK_Plaster_Ochre": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Plaster_Ochre.tres"
+ },
+ "M_VK_Plaster_Rose": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Plaster_Rose.tres"
+ },
+ "M_VK_Plaster_Sage": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Plaster_Sage.tres"
+ },
+ "M_VK_Plaster_Sky": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Plaster_Sky.tres"
+ },
+ "M_VK_Plaster_White": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Plaster_White.tres"
+ },
+ "M_VK_Pumpkin": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Pumpkin.tres"
+ },
+ "M_VK_Rock": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Rock.tres"
+ },
+ "M_VK_RockMossy": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_RockMossy.tres"
+ },
+ "M_VK_RoofRed": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_RoofRed.tres"
+ },
+ "M_VK_Roof_Blue": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Roof_Blue.tres"
+ },
+ "M_VK_Roof_Green": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Roof_Green.tres"
+ },
+ "M_VK_Roof_Shingle": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Roof_Shingle.tres"
+ },
+ "M_VK_Roof_Slate": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Roof_Slate.tres"
+ },
+ "M_VK_Roof_Thatch": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Roof_Thatch.tres"
+ },
+ "M_VK_Shutter_Blue": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Shutter_Blue.tres"
+ },
+ "M_VK_Shutter_BlueWorn": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Shutter_BlueWorn.tres"
+ },
+ "M_VK_Shutter_Green": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Shutter_Green.tres"
+ },
+ "M_VK_Shutter_GreenWorn": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Shutter_GreenWorn.tres"
+ },
+ "M_VK_Shutter_Natural": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Shutter_Natural.tres"
+ },
+ "M_VK_Shutter_Red": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Shutter_Red.tres"
+ },
+ "M_VK_Shutter_RedWorn": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Shutter_RedWorn.tres"
+ },
+ "M_VK_Shutter_Teal": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Shutter_Teal.tres"
+ },
+ "M_VK_Shutter_TealWorn": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Shutter_TealWorn.tres"
+ },
+ "M_VK_Soil": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Soil.tres"
+ },
+ "M_VK_Stained": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Stained.tres"
+ },
+ "M_VK_Steel": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Steel.tres"
+ },
+ "M_VK_Stone": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Stone.tres"
+ },
+ "M_VK_StoneBlock": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_StoneBlock.tres"
+ },
+ "M_VK_StoneDressed": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_StoneDressed.tres"
+ },
+ "M_VK_StoneFresh": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_StoneFresh.tres"
+ },
+ "M_VK_Stone_Cool": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Stone_Cool.tres"
+ },
+ "M_VK_Stone_Dark": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Stone_Dark.tres"
+ },
+ "M_VK_Stone_Field": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Stone_Field.tres"
+ },
+ "M_VK_Stone_Warm": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Stone_Warm.tres"
+ },
+ "M_VK_Terrain": {
+  "kind": "kitterrain",
+  "notes": [
+   "KitTerrain terrain: Blender's noise and bump as the Unity port's stand-ins"
+  ],
+  "tres": "res://kit/materials/M_VK_Terrain.tres"
+ },
+ "M_VK_TerrainTown": {
+  "kind": "kitterrain",
+  "notes": [
+   "KitTerrain terrain: Blender's noise and bump as the Unity port's stand-ins"
+  ],
+  "tres": "res://kit/materials/M_VK_TerrainTown.tres"
+ },
+ "M_VK_Thatch": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Thatch.tres"
+ },
+ "M_VK_Void": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Void.tres"
+ },
+ "M_VK_Water": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Water.tres"
+ },
+ "M_VK_Wattle": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Wattle.tres"
+ },
+ "M_VK_WildGarlic": {
+  "kind": "kitlit",
+  "notes": [
+   "translucency 0.28 as backlight (Godot's own back-lighting term)",
+   "bump from the height map over the geometric normal (vkx keeps the flat card)"
+  ],
+  "tres": "res://kit/materials/M_VK_WildGarlic.tres"
+ },
+ "M_VK_Window": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Window.tres"
+ },
+ "M_VK_Window_Lit": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Window_Lit.tres"
+ },
+ "M_VK_Wood": {
+  "kind": "kitlit",
+  "notes": [],
+  "tres": "res://kit/materials/M_VK_Wood.tres"
+ },
+ "M_VK_Yarrow": {
+  "kind": "kitlit",
+  "notes": [
+   "translucency 0.28 as backlight (Godot's own back-lighting term)",
+   "bump from the height map over the geometric normal (vkx keeps the flat card)"
+  ],
+  "tres": "res://kit/materials/M_VK_Yarrow.tres"
+ }
+}

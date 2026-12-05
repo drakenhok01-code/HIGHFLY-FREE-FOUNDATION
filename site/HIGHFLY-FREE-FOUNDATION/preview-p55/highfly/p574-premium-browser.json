@@ -1,0 +1,106 @@
+{
+  "ok": true,
+  "screens": [
+    {
+      "tab": "bolsa",
+      "width": 915,
+      "height": 412,
+      "count": 26,
+      "double": 0,
+      "panelFit": true,
+      "bad": []
+    },
+    {
+      "tab": "personaje",
+      "width": 915,
+      "height": 412,
+      "count": 10,
+      "double": 0,
+      "panelFit": true,
+      "bad": []
+    },
+    {
+      "tab": "oficios",
+      "width": 915,
+      "height": 412,
+      "count": 16,
+      "double": 0,
+      "panelFit": true,
+      "bad": []
+    },
+    {
+      "tab": "forja",
+      "width": 915,
+      "height": 412,
+      "count": 19,
+      "double": 0,
+      "panelFit": true,
+      "bad": []
+    },
+    {
+      "tab": "bolsa",
+      "width": 800,
+      "height": 375,
+      "count": 26,
+      "double": 0,
+      "panelFit": true,
+      "bad": []
+    },
+    {
+      "tab": "personaje",
+      "width": 800,
+      "height": 375,
+      "count": 10,
+      "double": 0,
+      "panelFit": true,
+      "bad": []
+    },
+    {
+      "tab": "oficios",
+      "width": 800,
+      "height": 375,
+      "count": 16,
+      "double": 0,
+      "panelFit": true,
+      "bad": []
+    },
+    {
+      "tab": "forja",
+      "width": 800,
+      "height": 375,
+      "count": 19,
+      "double": 0,
+      "panelFit": true,
+      "bad": []
+    }
+  ],
+  "rarities": [
+    "comun",
+    "poco-comun",
+    "raro",
+    "epico",
+    "legendario",
+    "mitico"
+  ],
+  "errors": [],
+  "shields": [
+    {
+      "rarity": "Común",
+      "count": "x12"
+    },
+    {
+      "rarity": "Raro",
+      "count": "x1"
+    }
+  ],
+  "shieldChoices": [
+    {
+      "plus": 0,
+      "count": 11
+    },
+    {
+      "plus": 1,
+      "count": 1
+    }
+  ]
+}

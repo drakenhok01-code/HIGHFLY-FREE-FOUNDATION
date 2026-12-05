@@ -1,0 +1,394 @@
+[gd_resource type="Resource" script_class="KitWorld" format=3]
+
+[ext_resource type="Script" path="res://addons/medieval_kit/Runtime/KitWorldLevel.cs" id="1_7b24l"]
+[ext_resource type="Script" path="res://addons/medieval_kit/Runtime/KitWorldLink.cs" id="2_gy4d4"]
+[ext_resource type="Script" path="res://addons/medieval_kit/Runtime/KitWorld.cs" id="3_0oj3m"]
+
+[sub_resource type="Resource" id="Resource_pd6mk"]
+script = ExtResource("2_gy4d4")
+Id = "east"
+Kind = "passage"
+Target = "@return"
+
+[sub_resource type="Resource" id="Resource_7s5r0"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Cave_Breach"
+Kind = "Dungeon"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_pd6mk")])
+
+[sub_resource type="Resource" id="Resource_o4pdf"]
+script = ExtResource("2_gy4d4")
+Id = "west"
+Kind = "passage"
+Target = "VKI_Dungeon_B4"
+Arrive = "falls"
+
+[sub_resource type="Resource" id="Resource_qodic"]
+script = ExtResource("2_gy4d4")
+Id = "east"
+Kind = "passage"
+Target = "VK_ValleyTown"
+Arrive = "spring_cave"
+
+[sub_resource type="Resource" id="Resource_ekfhg"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Cave_Falls"
+Kind = "Dungeon"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_o4pdf"), SubResource("Resource_qodic")])
+
+[sub_resource type="Resource" id="Resource_xgev0"]
+script = ExtResource("2_gy4d4")
+Id = "front"
+Kind = "exit"
+Target = "@return"
+
+[sub_resource type="Resource" id="Resource_40ts4"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Chapel_F0"
+Kind = "Chapel"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_xgev0")])
+
+[sub_resource type="Resource" id="Resource_4p8wb"]
+script = ExtResource("2_gy4d4")
+Id = "front"
+Kind = "exit"
+Target = "@return"
+
+[sub_resource type="Resource" id="Resource_b4tut"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Cottage_F0"
+Kind = "Cottage"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_4p8wb")])
+
+[sub_resource type="Resource" id="Resource_dkibm"]
+script = ExtResource("2_gy4d4")
+Id = "surface"
+Kind = "stair_up"
+Target = "VK_ValleyTown"
+Arrive = "gaol_lockup"
+
+[sub_resource type="Resource" id="Resource_jvm5u"]
+script = ExtResource("2_gy4d4")
+Id = "crypt"
+Kind = "stair_down"
+Target = "VKI_Dungeon_B2"
+Arrive = "above"
+
+[sub_resource type="Resource" id="Resource_x6d27"]
+script = ExtResource("2_gy4d4")
+Id = "sewer"
+Kind = "passage"
+Target = "VKI_Sewer_S1"
+Arrive = "gaol"
+
+[sub_resource type="Resource" id="Resource_rda2w"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Dungeon_B1"
+Kind = "Dungeon"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_dkibm"), SubResource("Resource_jvm5u"), SubResource("Resource_x6d27")])
+
+[sub_resource type="Resource" id="Resource_t5nac"]
+script = ExtResource("2_gy4d4")
+Id = "above"
+Kind = "stair_up"
+Target = "VKI_Dungeon_B1"
+Arrive = "crypt"
+
+[sub_resource type="Resource" id="Resource_06pic"]
+script = ExtResource("2_gy4d4")
+Id = "temple"
+Kind = "passage"
+Target = "VKI_Dungeon_B3"
+Arrive = "crypt"
+
+[sub_resource type="Resource" id="Resource_6h3t3"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Dungeon_B2"
+Kind = "Dungeon"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_t5nac"), SubResource("Resource_06pic")])
+
+[sub_resource type="Resource" id="Resource_tje05"]
+script = ExtResource("2_gy4d4")
+Id = "crypt"
+Kind = "passage"
+Target = "VKI_Dungeon_B2"
+Arrive = "temple"
+
+[sub_resource type="Resource" id="Resource_cbgs8"]
+script = ExtResource("2_gy4d4")
+Id = "caverns"
+Kind = "passage"
+Target = "VKI_Dungeon_B4"
+Arrive = "temple"
+
+[sub_resource type="Resource" id="Resource_b43qs"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Dungeon_B3"
+Kind = "Dungeon"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_tje05"), SubResource("Resource_cbgs8")])
+
+[sub_resource type="Resource" id="Resource_hlku6"]
+script = ExtResource("2_gy4d4")
+Id = "temple"
+Kind = "passage"
+Target = "VKI_Dungeon_B3"
+Arrive = "caverns"
+
+[sub_resource type="Resource" id="Resource_4t1gj"]
+script = ExtResource("2_gy4d4")
+Id = "warren"
+Kind = "passage"
+Target = "VKI_Dungeon_B5"
+Arrive = "caverns"
+
+[sub_resource type="Resource" id="Resource_482rl"]
+script = ExtResource("2_gy4d4")
+Id = "falls"
+Kind = "passage"
+Target = "VKI_Cave_Falls"
+Arrive = "west"
+
+[sub_resource type="Resource" id="Resource_xaaea"]
+script = ExtResource("2_gy4d4")
+Id = "sewer"
+Kind = "passage"
+Target = "VKI_Sewer_S1"
+Arrive = "caverns"
+
+[sub_resource type="Resource" id="Resource_k1tq3"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Dungeon_B4"
+Kind = "Dungeon"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_hlku6"), SubResource("Resource_4t1gj"), SubResource("Resource_482rl"), SubResource("Resource_xaaea")])
+
+[sub_resource type="Resource" id="Resource_blvaj"]
+script = ExtResource("2_gy4d4")
+Id = "caverns"
+Kind = "passage"
+Target = "VKI_Dungeon_B4"
+Arrive = "warren"
+
+[sub_resource type="Resource" id="Resource_sxmqt"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Dungeon_B5"
+Kind = "Dungeon"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_blvaj")])
+
+[sub_resource type="Resource" id="Resource_ipnvi"]
+script = ExtResource("2_gy4d4")
+Id = "gate"
+Kind = "passage"
+Target = "VK_ValleyTown"
+Arrive = "dwarf_gate"
+
+[sub_resource type="Resource" id="Resource_f0qmv"]
+script = ExtResource("2_gy4d4")
+Id = "mines"
+Kind = "passage"
+Target = "VKI_Mine_M1"
+Arrive = "hall"
+
+[sub_resource type="Resource" id="Resource_vij66"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Dwarf_Hall"
+Kind = "Dwarf"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_ipnvi"), SubResource("Resource_f0qmv")])
+
+[sub_resource type="Resource" id="Resource_0bu4a"]
+script = ExtResource("2_gy4d4")
+Id = "front"
+Kind = "exit"
+Target = "@return"
+
+[sub_resource type="Resource" id="Resource_ll76n"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Hovel_F0"
+Kind = "Hovel"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_0bu4a")])
+
+[sub_resource type="Resource" id="Resource_m44jh"]
+script = ExtResource("2_gy4d4")
+Id = "surface"
+Kind = "passage"
+Target = "VK_ValleyTown"
+Arrive = "mine_adit"
+
+[sub_resource type="Resource" id="Resource_ht0it"]
+script = ExtResource("2_gy4d4")
+Id = "hall"
+Kind = "passage"
+Target = "VKI_Dwarf_Hall"
+Arrive = "mines"
+
+[sub_resource type="Resource" id="Resource_vthoa"]
+script = ExtResource("2_gy4d4")
+Id = "deep"
+Kind = "lift"
+Target = "@deep"
+
+[sub_resource type="Resource" id="Resource_hh781"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Mine_M1"
+Kind = "Mine"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_m44jh"), SubResource("Resource_ht0it"), SubResource("Resource_vthoa")])
+
+[sub_resource type="Resource" id="Resource_b672b"]
+script = ExtResource("2_gy4d4")
+Id = "gaol"
+Kind = "passage"
+Target = "VKI_Dungeon_B1"
+Arrive = "sewer"
+
+[sub_resource type="Resource" id="Resource_r1hn8"]
+script = ExtResource("2_gy4d4")
+Id = "street"
+Kind = "passage"
+Target = "VK_ValleyTown"
+Arrive = "sewer_grate"
+
+[sub_resource type="Resource" id="Resource_ugpjf"]
+script = ExtResource("2_gy4d4")
+Id = "caverns"
+Kind = "passage"
+Target = "VKI_Dungeon_B4"
+Arrive = "sewer"
+
+[sub_resource type="Resource" id="Resource_ciua6"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Sewer_S1"
+Kind = "Sewer"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_b672b"), SubResource("Resource_r1hn8"), SubResource("Resource_ugpjf")])
+
+[sub_resource type="Resource" id="Resource_fvccv"]
+script = ExtResource("2_gy4d4")
+Id = "front"
+Kind = "exit"
+Target = "@return"
+
+[sub_resource type="Resource" id="Resource_mue88"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Smithy_F0"
+Kind = "Smithy"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_fvccv")])
+
+[sub_resource type="Resource" id="Resource_3tvx4"]
+script = ExtResource("2_gy4d4")
+Id = "front"
+Kind = "exit"
+Target = "@return"
+
+[sub_resource type="Resource" id="Resource_xrxn1"]
+script = ExtResource("2_gy4d4")
+Id = "stairA"
+Kind = "stair_up"
+Target = "VKI_Tavern_F1"
+Arrive = "stairA"
+
+[sub_resource type="Resource" id="Resource_3pf6m"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Tavern_F0"
+Kind = "Tavern"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_3tvx4"), SubResource("Resource_xrxn1")])
+
+[sub_resource type="Resource" id="Resource_c1ohk"]
+script = ExtResource("2_gy4d4")
+Id = "stairA"
+Kind = "stair_down"
+Target = "VKI_Tavern_F0"
+Arrive = "stairA"
+
+[sub_resource type="Resource" id="Resource_foej4"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Tavern_F1"
+Kind = "Tavern"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_c1ohk")])
+
+[sub_resource type="Resource" id="Resource_x60ov"]
+script = ExtResource("2_gy4d4")
+Id = "front"
+Kind = "exit"
+Target = "@return"
+
+[sub_resource type="Resource" id="Resource_rkav5"]
+script = ExtResource("2_gy4d4")
+Id = "stairA"
+Kind = "stair_up"
+Target = "VKI_Townhouse_F1"
+Arrive = "stairA"
+
+[sub_resource type="Resource" id="Resource_bfwnx"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Townhouse_F0"
+Kind = "Townhouse"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_x60ov"), SubResource("Resource_rkav5")])
+
+[sub_resource type="Resource" id="Resource_wwcpp"]
+script = ExtResource("2_gy4d4")
+Id = "stairA"
+Kind = "stair_down"
+Target = "VKI_Townhouse_F0"
+Arrive = "stairA"
+
+[sub_resource type="Resource" id="Resource_gspso"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Townhouse_F1"
+Kind = "Townhouse"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_wwcpp")])
+
+[sub_resource type="Resource" id="Resource_41eje"]
+script = ExtResource("2_gy4d4")
+Id = "front"
+Kind = "exit"
+Target = "@return"
+
+[sub_resource type="Resource" id="Resource_15p06"]
+script = ExtResource("1_7b24l")
+Name = "VKI_Workshop_F0"
+Kind = "Workshop"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_41eje")])
+
+[sub_resource type="Resource" id="Resource_8oy67"]
+script = ExtResource("2_gy4d4")
+Id = "mine_adit"
+Kind = "passage"
+Target = "VKI_Mine_M1"
+Arrive = "surface"
+
+[sub_resource type="Resource" id="Resource_jpdi2"]
+script = ExtResource("2_gy4d4")
+Id = "dwarf_gate"
+Kind = "passage"
+Target = "VKI_Dwarf_Hall"
+Arrive = "gate"
+
+[sub_resource type="Resource" id="Resource_6k636"]
+script = ExtResource("2_gy4d4")
+Id = "spring_cave"
+Kind = "passage"
+Target = "VKI_Cave_Falls"
+Arrive = "east"
+
+[sub_resource type="Resource" id="Resource_17wt1"]
+script = ExtResource("2_gy4d4")
+Id = "sewer_grate"
+Kind = "passage"
+Target = "VKI_Sewer_S1"
+Arrive = "street"
+
+[sub_resource type="Resource" id="Resource_pku0x"]
+script = ExtResource("2_gy4d4")
+Id = "gaol_lockup"
+Kind = "stair_down"
+Target = "VKI_Dungeon_B1"
+Arrive = "surface"
+
+[sub_resource type="Resource" id="Resource_dga52"]
+script = ExtResource("1_7b24l")
+Name = "VK_ValleyTown"
+Kind = "exterior"
+Links = Array[ExtResource("2_gy4d4")]([SubResource("Resource_8oy67"), SubResource("Resource_jpdi2"), SubResource("Resource_6k636"), SubResource("Resource_17wt1"), SubResource("Resource_pku0x")])
+
+[resource]
+script = ExtResource("3_0oj3m")
+Start = "VK_ValleyTown"
+Levels = Array[ExtResource("1_7b24l")]([SubResource("Resource_7s5r0"), SubResource("Resource_ekfhg"), SubResource("Resource_40ts4"), SubResource("Resource_b4tut"), SubResource("Resource_rda2w"), SubResource("Resource_6h3t3"), SubResource("Resource_b43qs"), SubResource("Resource_k1tq3"), SubResource("Resource_sxmqt"), SubResource("Resource_vij66"), SubResource("Resource_ll76n"), SubResource("Resource_hh781"), SubResource("Resource_ciua6"), SubResource("Resource_mue88"), SubResource("Resource_3pf6m"), SubResource("Resource_foej4"), SubResource("Resource_bfwnx"), SubResource("Resource_gspso"), SubResource("Resource_15p06"), SubResource("Resource_dga52")])

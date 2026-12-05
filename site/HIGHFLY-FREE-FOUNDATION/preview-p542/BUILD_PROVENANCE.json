@@ -1,0 +1,9 @@
+{
+  "phase": "F0.11 COMBAT RECOVERY, ROLL/DASH AIM, ANCHORED CLIMB, QUATERNIUS UAL1/2 RETARGET",
+  "originalUnsungCommit": "9f61b0d80b18c6cf661f72372545b3f9214fb455",
+  "pagesBase": "/HIGHFLY-FREE-FOUNDATION/preview-p542/",
+  "worldAuthority": "UNSUNG",
+  "androidVisualQA": "NOT_RUN",
+  "kaykitQA": "GLB_CLIPS_AUDITED_VISUAL_PENDING",
+  "kaykitCommit": "672074b73ba276876a19e8816ecdc5241817ab47"
+}

@@ -1,0 +1,391 @@
+{
+  "schema": 1,
+  "author": "Quaternius",
+  "sources": "https://github.com/levy-street/world-of-claudecraft/blob/v0.44.7/CREDITS.md",
+  "originalPacks": [
+    "Quaternius Medieval Village Pack",
+    "Quaternius Fantasy Props MegaKit",
+    "Quaternius Stylized Nature MegaKit"
+  ],
+  "license": "CC0-1.0",
+  "models": [
+    {
+      "id": "qcc0-house_1",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/house_1.glb",
+      "size": 84484,
+      "gitBlob": "88f7b20a2b4376a53c6e9444910386b1a8a5f510",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Medieval Village Pack",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-house_2",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/house_2.glb",
+      "size": 103180,
+      "gitBlob": "fb45ec1b03e81dc37e133569e91a666e79d4470b",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Medieval Village Pack",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-house_3",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/house_3.glb",
+      "size": 43696,
+      "gitBlob": "5cece5805e034c57a1581645e8ddf1f2962ee269",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Medieval Village Pack",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-blacksmith",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/blacksmith.glb",
+      "size": 97444,
+      "gitBlob": "a654d0fb8cdaeca95e45a4a97086b0e072374a34",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Medieval Village Pack",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-inn",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/inn.glb",
+      "size": 92748,
+      "gitBlob": "e65e40883afe48b6c3f4da389d73efc9acd60290",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Medieval Village Pack",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-bell_tower",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/bell_tower.glb",
+      "size": 135736,
+      "gitBlob": "d4f2445324d80a6f0e6cbed835b7dd3501972334",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Medieval Village Pack",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-well",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/well.glb",
+      "size": 27788,
+      "gitBlob": "a80bb7f20e048621195e300e58a0aebbcc83af66",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Medieval Village Pack",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-market_stand_1",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/market_stand_1.glb",
+      "size": 25184,
+      "gitBlob": "4ebb2d66a07492f4fe5deeb267f1330e9442b66c",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Medieval Village Pack",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-market_stand_2",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/market_stand_2.glb",
+      "size": 18868,
+      "gitBlob": "4afa7eabde19d62893b43665cfcf7e1acd6a23d6",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Medieval Village Pack",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-cart",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/cart.glb",
+      "size": 30972,
+      "gitBlob": "91c23249fc858b54bbb5d726874e773410726ff4",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Medieval Village Pack",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-fence",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/fence.glb",
+      "size": 4836,
+      "gitBlob": "06ea27edea7e2c6fa817e95983900a81b4c67565",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Medieval Village Pack",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-bonfire",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/bonfire.glb",
+      "size": 13284,
+      "gitBlob": "8992b489620ec6289e223842b165309f62c09f68",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Medieval Village Pack",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-ore_rocks",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/ore_rocks.glb",
+      "size": 3356,
+      "gitBlob": "b885263a82829e84cc4613b83b6f75bf6d6c466b",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Medieval Village Pack",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-crate_wooden",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/crate_wooden.glb",
+      "size": 639276,
+      "gitBlob": "43e0f304b33f76bdfbed72f137e80475836d5f88",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Fantasy Props MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-farmcrate_apple",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/farmcrate_apple.glb",
+      "size": 1005288,
+      "gitBlob": "38ea0cd772828dd67c815b3664aa1223e4a9104d",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Fantasy Props MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-barrel",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/barrel.glb",
+      "size": 640992,
+      "gitBlob": "fd928be86579ac48f80248441df46f4a52a55aca",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Fantasy Props MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-anvil",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/anvil.glb",
+      "size": 330440,
+      "gitBlob": "7701bb306ba33e5c38d433ea6224cb5b6736432b",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Fantasy Props MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-weapon_stand",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/weapon_stand.glb",
+      "size": 637748,
+      "gitBlob": "387a46941fb6a87df36e645ad80963e7ab2d1412",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Fantasy Props MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-lantern_wall",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/props/lantern_wall.glb",
+      "size": 356616,
+      "gitBlob": "24034aef0be49250baf0ac55cface7e799e55c28",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Fantasy Props MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-pine_1",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/pine_1.glb",
+      "size": 331332,
+      "gitBlob": "43e0328735bcca037ac87f32c11a9b9b52cb11fa",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-pine_2",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/pine_2.glb",
+      "size": 329620,
+      "gitBlob": "2b7d076b03b5d7781c9ee434e0a0ef605772d924",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-pine_3",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/pine_3.glb",
+      "size": 376164,
+      "gitBlob": "975f082904aab296d9c9ff45b1a63235159beb20",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-pine_4",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/pine_4.glb",
+      "size": 329580,
+      "gitBlob": "228e41074eec07493bd3d2508f135e610bd43e94",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-pine_5",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/pine_5.glb",
+      "size": 309224,
+      "gitBlob": "88168b7d7f77b573598c1639d739f227f7832d9b",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-oak_1",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/oak_1.glb",
+      "size": 393512,
+      "gitBlob": "decbef02a1a2a5904232b60b1fae8e5c2fd1e5d3",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-oak_2",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/oak_2.glb",
+      "size": 377532,
+      "gitBlob": "a1cbaf1d21435940c02150686fb78ace950fd39b",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-oak_3",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/oak_3.glb",
+      "size": 361100,
+      "gitBlob": "eebb4317641a9d7fe185dbf98d14e58bb404710e",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-oak_4",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/oak_4.glb",
+      "size": 352140,
+      "gitBlob": "bf2a146dc427fc640030fe784b470be4bd0a177f",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-oak_5",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/oak_5.glb",
+      "size": 361568,
+      "gitBlob": "86a421a799c9b3524e7964beded8183f2277f097",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-twisted_1",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/twisted_1.glb",
+      "size": 516208,
+      "gitBlob": "f649826c05d7de2cf307917c073c3ed952fcc093",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-twisted_2",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/twisted_2.glb",
+      "size": 488792,
+      "gitBlob": "fbe8be1f0d30214d2f01527edf9dbd25f7ce25c4",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-twisted_3",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/twisted_3.glb",
+      "size": 513556,
+      "gitBlob": "e2e7524eb19d7b12775631ff2c223ef8be29c8d8",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-dead_1",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/dead_1.glb",
+      "size": 343376,
+      "gitBlob": "dcbd9ac2cc1a415ac24b933bb250cec816f14b7b",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-dead_2",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/dead_2.glb",
+      "size": 347272,
+      "gitBlob": "d8561d5ec3f134a277cf30750b65f79804d3ba44",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-dead_3",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/dead_3.glb",
+      "size": 344616,
+      "gitBlob": "1aebb8cdf41a391c926fff650aaf9f14d7f8464f",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-rock_1",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/rock_1.glb",
+      "size": 54048,
+      "gitBlob": "9a89d0ed1ddaadda62938c487c3279999c370c58",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-rock_2",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/rock_2.glb",
+      "size": 52852,
+      "gitBlob": "db29ee8461c9dd0fe88e00b4ee820bd231d60b17",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-rock_3",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/rock_3.glb",
+      "size": 56280,
+      "gitBlob": "cd2be9faf8b77f672692833e5329c6e57edbc6eb",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-bush",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/bush.glb",
+      "size": 49364,
+      "gitBlob": "724c8092d1bb73cce0b5ffbe0d09a59fbbbc326f",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-bush_flowers",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/bush_flowers.glb",
+      "size": 101296,
+      "gitBlob": "3b2eb7ac85a15f13d56c4df189e41ce5f7d047e5",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-fern",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/fern.glb",
+      "size": 62500,
+      "gitBlob": "96ad9486e50bd8cebc69aa2e6d0aae58107c1417",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    },
+    {
+      "id": "qcc0-mushroom",
+      "source": "https://raw.githubusercontent.com/levy-street/world-of-claudecraft/v0.44.7/public/models/foliage/mushroom.glb",
+      "size": 58676,
+      "gitBlob": "771087dc9d9b3b1ef4cdfdfcb04dddf7e2bffaee",
+      "license": "CC0-1.0",
+      "sourcePack": "Quaternius Stylized Nature MegaKit",
+      "redistribution": "Yes"
+    }
+  ]
+}

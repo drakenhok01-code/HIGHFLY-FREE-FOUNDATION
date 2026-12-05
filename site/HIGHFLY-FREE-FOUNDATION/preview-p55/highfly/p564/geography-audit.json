@@ -1,0 +1,245 @@
+{
+  "note": "32 m grid on native raster; slope <=0.65; native dry land only, no physical navigation validation. Candidates not applied and may overlap each other. Original P561 placements untouched.",
+  "regions": [
+    {
+      "seed": 1,
+      "center": [
+        1800,
+        2700
+      ],
+      "bounds": {
+        "minX": 1403.5912479580413,
+        "maxX": 2097.17430147021,
+        "minZ": 2338.795938104449,
+        "maxZ": 3036.649903288201
+      },
+      "nearest": "south3",
+      "edgeM": 2110,
+      "zones": {
+        "town": 1,
+        "harbour": 1,
+        "castle": 1,
+        "market": 1,
+        "farm": 10,
+        "fishing": 5,
+        "mine": 2,
+        "lumber": 3,
+        "monastery": 2,
+        "camp": 6,
+        "hamlet": 18
+      },
+      "currentRoute": null,
+      "candidates": []
+    },
+    {
+      "seed": 2,
+      "center": [
+        -2000,
+        -700
+      ],
+      "bounds": {
+        "minX": -2368.056051878602,
+        "maxX": -1735.9038487203725,
+        "minZ": -1102.127659574468,
+        "maxZ": -256.9487427466151
+      },
+      "nearest": "crown",
+      "edgeM": 749,
+      "zones": {
+        "town": 1,
+        "harbour": 1,
+        "castle": 1,
+        "market": 1,
+        "farm": 13,
+        "fishing": 7,
+        "mine": 1,
+        "lumber": 6,
+        "monastery": 3,
+        "camp": 3,
+        "hamlet": 11
+      },
+      "currentRoute": null,
+      "candidates": []
+    },
+    {
+      "seed": 3,
+      "center": [
+        1500,
+        400
+      ],
+      "bounds": {
+        "minX": 1179.1984483936592,
+        "maxX": 1981.4668525320287,
+        "minZ": 63.35009671179881,
+        "maxZ": 679.3568665377176
+      },
+      "nearest": "south3",
+      "edgeM": 662,
+      "zones": {
+        "town": 1,
+        "harbour": 1,
+        "castle": 1,
+        "market": 1,
+        "farm": 13,
+        "fishing": 7,
+        "mine": 1,
+        "lumber": 3,
+        "monastery": 1,
+        "camp": 3,
+        "hamlet": 16
+      },
+      "currentRoute": null,
+      "candidates": []
+    },
+    {
+      "seed": 4,
+      "center": [
+        -2000,
+        200
+      ],
+      "bounds": {
+        "minX": -2316.0761015791145,
+        "maxX": -1679.1984483936592,
+        "minZ": -185.7582205029014,
+        "maxZ": 528.4651837524177
+      },
+      "nearest": "crown",
+      "edgeM": 685,
+      "zones": {
+        "town": 1,
+        "harbour": 1,
+        "castle": 1,
+        "market": 1,
+        "farm": 14,
+        "fishing": 6,
+        "mine": 2,
+        "lumber": 2,
+        "monastery": 3,
+        "camp": 5,
+        "hamlet": 13
+      },
+      "currentRoute": null,
+      "candidates": []
+    },
+    {
+      "seed": 5,
+      "center": [
+        -200,
+        -3200
+      ],
+      "bounds": {
+        "minX": -539.7033517152452,
+        "maxX": 68.82160130685352,
+        "minZ": -3667.605415860735,
+        "maxZ": -2928.8278529980657
+      },
+      "nearest": "cantor",
+      "edgeM": 2438,
+      "zones": {
+        "town": 1,
+        "harbour": 1,
+        "castle": 1,
+        "market": 1,
+        "farm": 11,
+        "fishing": 4,
+        "mine": 1,
+        "lumber": 4,
+        "monastery": 3,
+        "camp": 5,
+        "hamlet": 16
+      },
+      "currentRoute": null,
+      "candidates": []
+    },
+    {
+      "seed": 6,
+      "center": [
+        1900,
+        -400
+      ],
+      "bounds": {
+        "minX": 1546.1202982030763,
+        "maxX": 2263.330601851376,
+        "minZ": -703.9110251450677,
+        "maxZ": -22.42649903288202
+      },
+      "nearest": "east",
+      "edgeM": 977,
+      "zones": {
+        "town": 1,
+        "harbour": 1,
+        "castle": 1,
+        "market": 1,
+        "farm": 9,
+        "fishing": 7,
+        "mine": 1,
+        "lumber": 2,
+        "monastery": 4,
+        "camp": 6,
+        "hamlet": 14
+      },
+      "currentRoute": null,
+      "candidates": []
+    },
+    {
+      "seed": 7,
+      "center": [
+        -800,
+        -2000
+      ],
+      "bounds": {
+        "minX": -1220.0360021780891,
+        "maxX": -460.2966482847548,
+        "minZ": -2303.9110251450675,
+        "maxZ": -1696.0889748549323
+      },
+      "nearest": "petal",
+      "edgeM": 1306,
+      "zones": {
+        "town": 1,
+        "harbour": 1,
+        "castle": 1,
+        "market": 1,
+        "farm": 13,
+        "fishing": 5,
+        "mine": 2,
+        "lumber": 2,
+        "monastery": 1,
+        "camp": 6,
+        "hamlet": 13
+      },
+      "currentRoute": null,
+      "candidates": []
+    },
+    {
+      "seed": 8,
+      "center": [
+        200,
+        3300
+      ],
+      "bounds": {
+        "minX": -139.70335171524522,
+        "maxX": 544.4288017424714,
+        "minZ": 2971.534816247582,
+        "maxZ": 3636.649903288201
+      },
+      "nearest": "aurel",
+      "edgeM": 2429,
+      "zones": {
+        "town": 1,
+        "harbour": 1,
+        "castle": 1,
+        "market": 1,
+        "farm": 14,
+        "fishing": 3,
+        "mine": 1,
+        "lumber": 4,
+        "monastery": 3,
+        "camp": 6,
+        "hamlet": 15
+      },
+      "currentRoute": null,
+      "candidates": []
+    }
+  ]
+}

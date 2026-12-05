@@ -1,0 +1,8 @@
+{
+  "version": "5.9.7",
+  "basePagesArtifact": 15321934728,
+  "originalSHA256": "cacc01dda3cf4a977ad28f386b87a5c70d84dcefda5be4d899d78026ab68ebb3",
+  "connectedSHA256": "7b7e748df495f078223154771f2c0d514489119e5fbe7173e51075f9858ecaf3",
+  "engine": "SUPREMA GPU C",
+  "scope": "connected R3 + full original Monolith (all modules and 11 landmarks), common SUPREMA post and shared save; native renderer parity and complete collision audit pending"
+}

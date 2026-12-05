@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://addons/medieval_kit/Shaders/KitLitTwoSided.gdshader" id="1"]
+
+[resource]
+resource_name = "M_VKI_WaterMurky"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/base_color = Color(0.303532, 0.322726, 0.282779, 1.0)
+shader_parameter/use_vertex_color = true
+shader_parameter/roughness = 0.6
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.3873

@@ -1,0 +1,5 @@
+Quaternius CC0 original 3D assets. These files are taken unmodified from the credited CC0 media pack outputs of World of ClaudeCraft v0.44.7.
+See https://github.com/levy-street/world-of-claudecraft/blob/v0.44.7/CREDITS.md
+Original packs https://quaternius.com/packs/medievalvillage.html , https://quaternius.com/packs/fantasypropsmegakit.html , https://quaternius.itch.io/stylized-nature-megakit
+CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+No WoC proprietary or With-the-project-only media included.

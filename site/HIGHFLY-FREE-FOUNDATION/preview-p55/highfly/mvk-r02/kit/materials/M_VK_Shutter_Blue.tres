@@ -1,0 +1,31 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://addons/medieval_kit/Shaders/KitLit.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VKX_VK_Shutter_Blue_BaseColor.png" id="2"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_PaintedWoodFresh_R.png" id="3"]
+[ext_resource type="Texture2D" path="res://kit/textures/T_VK_PaintedWoodFresh_N.png" id="4"]
+[ext_resource type="Shader" path="res://addons/medieval_kit/Shaders/KitLitCap.gdshader" id="5"]
+
+[sub_resource type="ShaderMaterial" id="sub_1"]
+resource_name = "M_VK_Shutter_Blue_Cap"
+shader = ExtResource("5")
+shader_parameter/base_color = Color(1.0, 1.0, 1.0, 1.0)
+shader_parameter/albedo_map = ExtResource("2")
+
+[resource]
+resource_name = "M_VK_Shutter_Blue"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/base_color = Color(1.0, 1.0, 1.0, 1.0)
+shader_parameter/albedo_map = ExtResource("2")
+shader_parameter/use_vertex_color = true
+shader_parameter/roughness = 0.5
+shader_parameter/use_rough_map = true
+shader_parameter/rough_map = ExtResource("3")
+shader_parameter/rough_scale = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.3162
+shader_parameter/use_normal_map = true
+shader_parameter/normal_map = ExtResource("4")
+shader_parameter/normal_strength = 1.0
+next_pass = SubResource("sub_1")
